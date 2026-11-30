@@ -280,5 +280,15 @@
   "Traduzione non disponibile: viene mostrato il testo originale.": "الترجمة غير متاحة: يُعرض النص الأصلي.",
   "Traduzione automatica: verifica il testo originale.": "ترجمة آلية: يرجى مراجعة النص الأصلي.",
   "Mostra testo originale": "إظهار النص الأصلي",
-  "Riprova traduzione": "إعادة محاولة الترجمة"
+  "Riprova traduzione": "إعادة محاولة الترجمة",
+  "Fermata nei dati disponibili": "محطة في البيانات المتاحة",
+  "Fermata da verificare (dati precedenti)": "محطة تحتاج إلى التحقق (بيانات سابقة)",
+  "Località nell’itinerario AMA": "موقع على مسار AMA",
+  "Il percorso può variare: verifica fermata e corse con AMA.": "قد يتغير المسار: تحقّق من المحطة والرحلات لدى AMA.",
+  "Fonte AMA": "مصدر AMA",
+  "Una via nel percorso non conferma una fermata: verifica con AMA.": "وجود شارع في المسار لا يؤكد وجود محطة: تحقّق من AMA.",
+  "Dati precedenti: fermata e servizio sono da verificare con AMA.": "بيانات سابقة: تحقّق من المحطة والخدمة لدى AMA.",
+  "Gli orari indicano partenze della linea, non passaggi alla fermata.": "الأوقات هي مواعيد انطلاق الخط، وليست أوقات مروره بالمحطة.",
+  "Ricerca limitata: dati aggiuntivi non disponibili.": "بحث محدود: البيانات الإضافية غير متاحة.",
+  "Fonti consultate il {date}": "تمت مراجعة المصادر في {date}"
 }

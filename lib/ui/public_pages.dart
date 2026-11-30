@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../i18n/app_language.dart';
 
@@ -203,8 +204,9 @@ class _HomePanel extends StatelessWidget {
 }
 
 class LinesPage extends StatefulWidget {
-  const LinesPage({required this.store, super.key});
+  const LinesPage({required this.store, this.loadSearchIndex, super.key});
   final JivaioStore store;
+  final Future<LineSearchIndex> Function()? loadSearchIndex;
 
   @override
   State<LinesPage> createState() => _LinesPageState();
@@ -213,10 +215,19 @@ class LinesPage extends StatefulWidget {
 class _LinesPageState extends State<LinesPage> {
   late final TextEditingController _search = TextEditingController();
   bool _routeArgumentRead = false;
+  LineSearchIndex _searchIndex = const LineSearchIndex.empty();
+  bool _searchIndexLoading = true;
 
   @override
   void initState() {
     super.initState();
+    (widget.loadSearchIndex ?? LineSearchIndex.load)().then((index) {
+      if (!mounted) return;
+      setState(() {
+        _searchIndex = index;
+        _searchIndexLoading = false;
+      });
+    });
   }
 
   @override
@@ -244,29 +255,19 @@ class _LinesPageState extends State<LinesPage> {
         builder: (context, _) {
           final query = _search.text.trim().toLowerCase();
           final lines = widget.store.visibleLines;
-          final matchingStopLines = query.isEmpty
-              ? <TransitLine>{}
-              : lines.where((line) => lineHasMatchingStop(line, query)).toSet();
           final pairs = <_LineDirectionPair>[];
           for (final line in lines) {
             final directions = _publicDirections(line);
             if (directions.isEmpty) continue;
-            final matchingDirections = directions.where(
-              (direction) =>
-                  '${direction.originName} ${direction.destinationName}'
-                      .toLowerCase()
-                      .contains(query),
-            );
-            if (query.isEmpty ||
-                '${line.code} ${line.name}'.toLowerCase().contains(query) ||
-                matchingStopLines.contains(line) ||
-                matchingDirections.isNotEmpty) {
+            final match = query.isEmpty
+                ? null
+                : searchLine(line, directions, query, _searchIndex);
+            if (query.isEmpty || match != null) {
               pairs.add(
                 _LineDirectionPair(
                   line,
-                  matchingDirections.isEmpty
-                      ? directions.first
-                      : matchingDirections.first,
+                  match?.direction ?? directions.first,
+                  match: match,
                 ),
               );
             }
@@ -287,7 +288,16 @@ class _LinesPageState extends State<LinesPage> {
                   onSearchChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 20),
-                if (widget.store.isLoading) ...[
+                if (query.isNotEmpty &&
+                    !_searchIndexLoading &&
+                    !_searchIndex.isAvailable) ...[
+                  const TText(
+                    'Ricerca limitata: dati aggiuntivi non disponibili.',
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (widget.store.isLoading ||
+                    (query.isNotEmpty && _searchIndexLoading)) ...[
                   const Center(
                     child: Padding(
                       padding: EdgeInsets.all(48),
@@ -539,6 +549,54 @@ class _LineCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (pair.match?.value != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                '${tr(context, switch (pair.match!.kind) {
+                  LineMatchKind.stop => 'Fermata nei dati disponibili',
+                  LineMatchKind.historicalStop => 'Fermata da verificare (dati precedenti)',
+                  LineMatchKind.itinerary => 'Località nell’itinerario AMA',
+                  _ => '',
+                })}: ${pair.match!.value}',
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              if (pair.match!.kind == LineMatchKind.itinerary ||
+                  pair.match!.kind == LineMatchKind.historicalStop ||
+                  pair.match!.kind == LineMatchKind.stop) ...[
+                const SizedBox(height: 4),
+                if (pair.match!.kind == LineMatchKind.itinerary)
+                  const TText(
+                    'Una via nel percorso non conferma una fermata: verifica con AMA.',
+                  )
+                else if (pair.match!.kind == LineMatchKind.historicalStop)
+                  const TText(
+                    'Dati precedenti: fermata e servizio sono da verificare con AMA.',
+                  )
+                else
+                  const TText(
+                    'Il percorso può variare: verifica fermata e corse con AMA.',
+                  ),
+                const TText(
+                  'Gli orari indicano partenze della linea, non passaggi alla fermata.',
+                ),
+                if (pair.match!.reviewedAt != null)
+                  Text(
+                    trFormat(context, 'Fonti consultate il {date}', {
+                      'date': pair.match!.reviewedAt!,
+                    }),
+                  ),
+                if (pair.match!.sourceUrl != null)
+                  TextButton.icon(
+                    onPressed: () => launchUrl(
+                      Uri.parse(pair.match!.sourceUrl!),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                    icon: const Icon(Icons.open_in_new, size: 16),
+                    label: const TText('Fonte AMA'),
+                  ),
+              ],
+            ],
             const SizedBox(height: 10),
             TText(
               'Prossime partenze',
@@ -1379,7 +1437,8 @@ class _LocalDataCaption extends StatelessWidget {
 }
 
 class _LineDirectionPair {
-  const _LineDirectionPair(this.line, this.direction);
+  const _LineDirectionPair(this.line, this.direction, {this.match});
+  final LineSearchMatch? match;
   final TransitLine line;
   final TransitDirection direction;
 }

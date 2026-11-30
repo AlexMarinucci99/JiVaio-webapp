@@ -19,6 +19,14 @@ Il selettore della lingua conserva la scelta nel browser. Per tradurre un avviso
 
 Il sito cerca prima la traduzione salvata nell’avviso, poi una corrispondenza esatta nel catalogo degli avvisi inclusi. Se entrambe mancano, per gli avvisi pubblicati richiede una traduzione automatica a MyMemory e la conserva nel browser. La traduzione è segnalata e il testo originale è consultabile nella pagina degli avvisi. Se il servizio non è disponibile o raggiunge il limite gratuito, resta visibile il testo originale. Le bozze non sono inviate al servizio e seguono lo stesso flusso di revisione.
 
+## Ricerca per fermate e vie
+
+La ricerca usa le fermate salvate nelle direzioni e nelle varianti delle corse, e un indice separato di località ricavate dagli itinerari pubblicati da [AMA](https://www.ama.laquila.it/linee-e-orari/elenco-linee-ama/). Per A, B e 1 include anche fermate del GTFS già nel progetto, solo quando il feed le associa alla stessa linea storica e il nome inizia con una via presente nell’itinerario AMA. Sono candidate da verificare: l’incrocio dei dati non conferma che la fermata sia ancora attiva o servita. La 14D include solo località documentate; la navetta notturna usa le fermate già presenti nelle corse.
+
+I percorsi sono stati consultati il 30 novembre 2026 e possono cambiare. Per la 14D la pagina itinerari e l’[avviso AMA del 16 settembre 2026](https://www.ama.laquila.it/nuovo-anno-scolastico-aggiornamenti-al-servizio-di-trasporto-pubblico/) riportano indicazioni discordanti su Sassa Scalo: il supplemento non usa quel tratto; gli eventuali dati già inseriti nel gestionale rimangono da verificare. I risultati distinguono le vie dalle fermate, indicano la fonte e non aggiungono orari o fermate alle corse. Le partenze nelle schede sono quelle della linea, non gli orari alla fermata cercata.
+
+L’indice è una fotografia statica, non un feed in tempo reale. Per aggiornarlo, confrontare le fonti ufficiali, modificare le associazioni in `tool/build_search_index.py`, eseguire `python3 tool/build_search_index.py` e verificare il file `assets/search/ama_search_index.json`. I nomi e gli identificativi delle linee devono corrispondere ai dati pubblicati; non associare automaticamente fermate solo perché sono geograficamente vicine.
+
 ## Tecnologie
 
 Flutter Web · Supabase Auth · PostgreSQL · Row Level Security

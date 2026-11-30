@@ -280,5 +280,15 @@
   "Traduzione non disponibile: viene mostrato il testo originale.": "Translation unavailable: the original text is shown.",
   "Traduzione automatica: verifica il testo originale.": "Machine translation: check the original text.",
   "Mostra testo originale": "Show original text",
-  "Riprova traduzione": "Retry translation"
+  "Riprova traduzione": "Retry translation",
+  "Fermata nei dati disponibili": "Stop in available data",
+  "Fermata da verificare (dati precedenti)": "Stop to verify (older data)",
+  "Località nell’itinerario AMA": "Place on AMA route",
+  "Il percorso può variare: verifica fermata e corse con AMA.": "Routes may change: check the stop and services with AMA.",
+  "Fonte AMA": "AMA source",
+  "Una via nel percorso non conferma una fermata: verifica con AMA.": "An itinerary does not confirm a stop: check with AMA.",
+  "Dati precedenti: fermata e servizio sono da verificare con AMA.": "Older data: check the stop and service with AMA.",
+  "Gli orari indicano partenze della linea, non passaggi alla fermata.": "Times shown are line departures, not stop passing times.",
+  "Ricerca limitata: dati aggiuntivi non disponibili.": "Limited search: additional data unavailable.",
+  "Fonti consultate il {date}": "Sources checked on {date}"
 }
