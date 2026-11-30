@@ -280,5 +280,15 @@
   "Traduzione non disponibile: viene mostrato il testo originale.": "Übersetzung nicht verfügbar: Der Originaltext wird angezeigt.",
   "Traduzione automatica: verifica il testo originale.": "Maschinelle Übersetzung: Bitte den Originaltext prüfen.",
   "Mostra testo originale": "Originaltext anzeigen",
-  "Riprova traduzione": "Übersetzung erneut versuchen"
+  "Riprova traduzione": "Übersetzung erneut versuchen",
+  "Fermata nei dati disponibili": "Haltestelle in den verfügbaren Daten",
+  "Fermata da verificare (dati precedenti)": "Haltestelle prüfen (ältere Daten)",
+  "Località nell’itinerario AMA": "Ort auf dem AMA-Linienweg",
+  "Il percorso può variare: verifica fermata e corse con AMA.": "Der Linienweg kann sich ändern: Haltestelle und Fahrten bei AMA prüfen.",
+  "Fonte AMA": "AMA-Quelle",
+  "Una via nel percorso non conferma una fermata: verifica con AMA.": "Ein Linienweg bestätigt keine Haltestelle: Bitte bei AMA prüfen.",
+  "Dati precedenti: fermata e servizio sono da verificare con AMA.": "Ältere Daten: Haltestelle und Bedienung bitte bei AMA prüfen.",
+  "Gli orari indicano partenze della linea, non passaggi alla fermata.": "Die Zeiten sind Linienabfahrten, keine Haltestellenzeiten.",
+  "Ricerca limitata: dati aggiuntivi non disponibili.": "Eingeschränkte Suche: zusätzliche Daten nicht verfügbar.",
+  "Fonti consultate il {date}": "Quellen geprüft am {date}"
 }

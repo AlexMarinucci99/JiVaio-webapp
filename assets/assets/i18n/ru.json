@@ -280,5 +280,15 @@
   "Traduzione non disponibile: viene mostrato il testo originale.": "Перевод недоступен: показан исходный текст.",
   "Traduzione automatica: verifica il testo originale.": "Машинный перевод: проверьте исходный текст.",
   "Mostra testo originale": "Показать исходный текст",
-  "Riprova traduzione": "Повторить перевод"
+  "Riprova traduzione": "Повторить перевод",
+  "Fermata nei dati disponibili": "Остановка в доступных данных",
+  "Fermata da verificare (dati precedenti)": "Остановка требует проверки (старые данные)",
+  "Località nell’itinerario AMA": "Место на маршруте AMA",
+  "Il percorso può variare: verifica fermata e corse con AMA.": "Маршрут может измениться: проверьте остановку и рейсы у AMA.",
+  "Fonte AMA": "Источник AMA",
+  "Una via nel percorso non conferma una fermata: verifica con AMA.": "Улица на маршруте не подтверждает наличие остановки: уточните в AMA.",
+  "Dati precedenti: fermata e servizio sono da verificare con AMA.": "Старые данные: проверьте остановку и обслуживание в AMA.",
+  "Gli orari indicano partenze della linea, non passaggi alla fermata.": "Указано время отправления маршрута, а не время прибытия на остановку.",
+  "Ricerca limitata: dati aggiuntivi non disponibili.": "Поиск ограничен: дополнительные данные недоступны.",
+  "Fonti consultate il {date}": "Источники проверены {date}"
 }
