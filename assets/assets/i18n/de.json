@@ -275,5 +275,10 @@
   "Questo calendario include {n} varianti di percorso; ogni corsa conserva il proprio elenco di fermate.": "Dieser Verkehrskalender enthält {n} Linienwegvarianten. Jede Fahrt hat ihre eigene Haltestellenliste.",
   "Nel GTFS mancano i metadati di route_id {id}. {n} corse lo usano.": "Für route_id {id} fehlen GTFS-Metadaten. {n} Fahrten verwenden diese ID.",
   "I trip_headsign suggeriscono la linea {value}, da confermare.": "Die trip_headsign-Werte deuten auf Linie {value} hin. Eine Bestätigung steht aus.",
-  "Il testo originale è cambiato: verifica e modifica la traduzione prima di pubblicarla.": "Der Originaltext wurde geändert. Prüfe und bearbeite die Übersetzung vor der Veröffentlichung."
+  "Il testo originale è cambiato: verifica e modifica la traduzione prima di pubblicarla.": "Der Originaltext wurde geändert. Prüfe und bearbeite die Übersetzung vor der Veröffentlichung.",
+  "Traduzione in corso…": "Übersetzung läuft…",
+  "Traduzione non disponibile: viene mostrato il testo originale.": "Übersetzung nicht verfügbar: Der Originaltext wird angezeigt.",
+  "Traduzione automatica: verifica il testo originale.": "Maschinelle Übersetzung: Bitte den Originaltext prüfen.",
+  "Mostra testo originale": "Originaltext anzeigen",
+  "Riprova traduzione": "Übersetzung erneut versuchen"
 }
