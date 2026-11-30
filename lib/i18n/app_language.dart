@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/transit_models.dart';
+import 'notice_translator.dart';
 
 const languageNames = <String, String>{
   'it': 'Italiano',
@@ -16,14 +19,38 @@ const languageNames = <String, String>{
 };
 
 class AppLanguage extends ChangeNotifier {
-  AppLanguage._(this.code, this._translations, this._notices);
+  AppLanguage._(
+    this.code,
+    this._translations,
+    this._notices, {
+    this._automatic = false,
+    NoticeTranslator? translator,
+  }) : _translator = translator ?? NoticeTranslator();
 
   @visibleForTesting
-  AppLanguage.forTesting() : this._('it', const {}, const {});
+  AppLanguage.forTesting({bool automatic = false, NoticeTranslator? translator})
+    : this._(
+        'it',
+        const {},
+        const {},
+        automatic: automatic,
+        translator: translator,
+      );
   final Map<String, Map<String, String>> _notices;
   String code;
   final Map<String, Map<String, String>> _translations;
   static const _preferenceKey = 'jivaio_language';
+  final bool _automatic;
+  final NoticeTranslator _translator;
+  final _requested = <String>{};
+  final _pending = <String>{};
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   static Future<AppLanguage> load() async {
     final maps = <String, Map<String, String>>{};
@@ -43,7 +70,7 @@ class AppLanguage extends ChangeNotifier {
     final notices = (jsonDecode(rawNotices) as Map<String, dynamic>).map(
       (key, value) => MapEntry(key, Map<String, String>.from(value as Map)),
     );
-    return AppLanguage._(code, maps, notices);
+    return AppLanguage._(code, maps, notices, automatic: kIsWeb);
   }
 
   // Compile dynamic label patterns once; route lists may contain many items.
@@ -108,12 +135,75 @@ class AppLanguage extends ChangeNotifier {
       ? source
       : translations[code]?[source] ?? _notices[code]?[source] ?? source;
 
-  String alertField(ServiceAlert alert, String field, String source) =>
-      code == 'it'
-      ? source
-      : alert.translationFor(code, field, source) ??
-            _notices[code]?[source] ??
-            source;
+  String _automaticKey(String locale, String source) =>
+      jsonEncode([locale, source]);
+
+  String alertField(
+    ServiceAlert alert,
+    String field,
+    String source, {
+    bool allowAutomatic = true,
+  }) {
+    if (code == 'it') return source;
+    final reviewed =
+        alert.translationFor(code, field, source) ?? _notices[code]?[source];
+    if (reviewed != null) return reviewed;
+    if (!_automatic ||
+        !allowAutomatic ||
+        !alert.isPublished ||
+        source.trim().isEmpty) {
+      return source;
+    }
+    final cached = _translator.cached(code, source);
+    if (cached != null) return cached;
+    final locale = code;
+    final key = _automaticKey(locale, source);
+    if (_requested.add(key)) {
+      _pending.add(key);
+      scheduleMicrotask(() async {
+        await _translator.translate(locale, source);
+        _pending.remove(key);
+        if (!_disposed) notifyListeners();
+      });
+    }
+    return source;
+  }
+
+  bool isAutomatic(ServiceAlert alert, String field, String source) =>
+      code != 'it' &&
+      alert.isPublished &&
+      alert.translationFor(code, field, source) == null &&
+      _notices[code]?[source] == null &&
+      _translator.cached(code, source) != null;
+
+  bool translationPending(ServiceAlert alert, String source) =>
+      alert.isPublished && _pending.contains(_automaticKey(code, source));
+
+  bool translationUnavailable(
+    ServiceAlert alert,
+    String field,
+    String source,
+  ) =>
+      code != 'it' &&
+      _automatic &&
+      alert.isPublished &&
+      source.trim().isNotEmpty &&
+      alert.translationFor(code, field, source) == null &&
+      _notices[code]?[source] == null &&
+      _translator.cached(code, source) == null &&
+      _requested.contains(_automaticKey(code, source)) &&
+      !_pending.contains(_automaticKey(code, source));
+
+  void retryAutomatic(ServiceAlert alert) {
+    for (final source in [alert.title, alert.summary, alert.details]) {
+      final key = _automaticKey(code, source);
+      if (!_pending.contains(key)) {
+        _requested.remove(key);
+        _translator.clearFailure(code, source);
+      }
+    }
+    notifyListeners();
+  }
 
   static final _missingMetadata = RegExp(
     r'^Nel GTFS mancano i metadati di route_id (.+?)\. (\d+) corse lo usano(?:; i trip_headsign suggeriscono la linea (.+?), da confermare)?\.$',

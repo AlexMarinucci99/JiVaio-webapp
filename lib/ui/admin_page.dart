@@ -1106,8 +1106,12 @@ class _AlertAdminRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                LanguageScope.of(context)
-                    .alertField(alert, 'title', alert.title),
+                LanguageScope.of(context).alertField(
+                  alert,
+                  'title',
+                  alert.title,
+                  allowAutomatic: false,
+                ),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               Text(

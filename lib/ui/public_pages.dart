@@ -90,12 +90,7 @@ class HomePage extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            subtitle: Text(
-                              LanguageScope.of(context)
-                                  .alertField(alert, 'summary', alert.summary),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                            subtitle: _NoticePreviewSummary(alert: alert),
                             trailing: const Icon(Icons.chevron_right),
                             onTap: () =>
                                 Navigator.of(context).pushNamed('/alerts'),
@@ -123,6 +118,40 @@ class HomePage extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _NoticePreviewSummary extends StatelessWidget {
+  const _NoticePreviewSummary({required this.alert});
+  final ServiceAlert alert;
+
+  @override
+  Widget build(BuildContext context) {
+    final language = LanguageScope.of(context);
+    final summary = language.alertField(alert, 'summary', alert.summary);
+    final fields = [('title', alert.title), ('summary', alert.summary)];
+    final automatic = fields.any(
+      (entry) => language.isAutomatic(alert, entry.$1, entry.$2),
+    );
+    final pending = fields.any(
+      (entry) => language.translationPending(alert, entry.$2),
+    );
+    final unavailable = fields.any(
+      (entry) => language.translationUnavailable(alert, entry.$1, entry.$2),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(summary, maxLines: 2, overflow: TextOverflow.ellipsis),
+        if (pending) const TText('Traduzione in corso…'),
+        if (unavailable)
+          const TText(
+            'Traduzione non disponibile: viene mostrato il testo originale.',
+          ),
+        if (automatic)
+          const TText('Traduzione automatica: verifica il testo originale.'),
+      ],
     );
   }
 }
@@ -1007,6 +1036,26 @@ class AlertCard extends StatelessWidget {
     final date = compact
         ? null
         : MaterialLocalizations.of(context).formatMediumDate(alert.startsAt);
+    final language = LanguageScope.of(context);
+    final title = language.alertField(alert, 'title', alert.title);
+    final summary = language.alertField(alert, 'summary', alert.summary);
+    final details = compact
+        ? ''
+        : language.alertField(alert, 'details', alert.details);
+    final fields = <(String, String)>[
+      ('title', alert.title),
+      ('summary', alert.summary),
+      if (!compact) ('details', alert.details),
+    ];
+    final automatic = fields.any(
+      (item) => language.isAutomatic(alert, item.$1, item.$2),
+    );
+    final pending = fields.any(
+      (item) => language.translationPending(alert, item.$2),
+    );
+    final unavailable = fields.any(
+      (item) => language.translationUnavailable(alert, item.$1, item.$2),
+    );
     return Card(
       child: Padding(
         padding: EdgeInsets.all(compact ? 18 : 22),
@@ -1038,8 +1087,7 @@ class AlertCard extends StatelessWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        LanguageScope.of(context)
-                            .alertField(alert, 'title', alert.title),
+                        title,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       _SmallPill(icon: Icons.circle, label: label, tint: color),
@@ -1047,18 +1095,54 @@ class AlertCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 7),
                   Text(
-                    LanguageScope.of(context)
-                        .alertField(alert, 'summary', alert.summary),
+                    summary,
                     style: Theme.of(context).textTheme.bodyLarge
                         ?.copyWith(fontSize: 15),
                   ),
                   if (!compact) ...[
                     const SizedBox(height: 11),
                     Text(
-                      LanguageScope.of(context)
-                          .alertField(alert, 'details', alert.details),
+                      details,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
+                  ],
+                  if (pending) ...[
+                    const SizedBox(height: 8),
+                    const TText('Traduzione in corso…'),
+                  ],
+                  if (unavailable) ...[
+                    const SizedBox(height: 8),
+                    const TText(
+                      'Traduzione non disponibile: viene mostrato il testo originale.',
+                    ),
+                    TextButton(
+                      onPressed: () => language.retryAutomatic(alert),
+                      child: const TText('Riprova traduzione'),
+                    ),
+                  ],
+                  if (automatic) ...[
+                    const SizedBox(height: 8),
+                    const TText(
+                      'Traduzione automatica: verifica il testo originale.',
+                    ),
+                    if (!compact)
+                      ExpansionTile(
+                        title: const TText('Mostra testo originale'),
+                        children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(alert.title),
+                          ),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(alert.summary),
+                          ),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(alert.details),
+                          ),
+                        ],
+                      ),
                   ],
                   if (!compact ||
                       alert.affectedLines.isNotEmpty ||

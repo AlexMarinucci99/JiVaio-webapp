@@ -17,7 +17,7 @@ Gli orari disponibili sono un’anteprima storica incompleta e devono essere ver
 
 Il selettore della lingua conserva la scelta nel browser. Per tradurre un avviso nuovo o già pubblicato, aprilo nel gestionale, espandi **Traduzioni**, scegli la lingua e compila titolo, riepilogo e dettagli. Salva l’avviso. Se modifichi un campo italiano, le traduzioni precedenti restano nel gestionale ma non vengono mostrate ai lettori finché non le verifichi e modifichi per il nuovo testo. Un messaggio segnala quelle da aggiornare.
 
-Il sito cerca prima la traduzione salvata nell’avviso, poi una corrispondenza esatta nel catalogo degli avvisi inclusi. Se entrambe mancano mostra il testo italiano originale. Le bozze provenienti da AMA seguono lo stesso flusso di revisione.
+Il sito cerca prima la traduzione salvata nell’avviso, poi una corrispondenza esatta nel catalogo degli avvisi inclusi. Se entrambe mancano, per gli avvisi pubblicati richiede una traduzione automatica a MyMemory e la conserva nel browser. La traduzione è segnalata e il testo originale è consultabile nella pagina degli avvisi. Se il servizio non è disponibile o raggiunge il limite gratuito, resta visibile il testo originale. Le bozze non sono inviate al servizio e seguono lo stesso flusso di revisione.
 
 ## Tecnologie
 

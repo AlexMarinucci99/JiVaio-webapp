@@ -16,6 +16,8 @@ La consultazione pubblica delle linee e degli avvisi è prevista senza registraz
 
 L'accesso al gestionale configurato usa Supabase Auth e richiede un account amministratore abilitato; l'autenticazione comporta il trattamento dei dati dell'account e della sessione. I dati del gestionale della preview sono locali e non sono ancora sincronizzati con il database condiviso.
 
+Per tradurre automaticamente gli avvisi pubblicati, il browser invia i testi pubblici al servizio MyMemory di Translated, che riceve anche i dati tecnici della richiesta, incluso l’indirizzo IP. Le traduzioni vengono memorizzate nel browser. Le bozze e gli avvisi non pubblicati non vengono inviati. I trattamenti del fornitore e gli eventuali trasferimenti devono essere verificati prima di completare questa informativa.
+
 Il progetto non include al momento un sistema applicativo di pubblicità o statistiche. Gli eventuali log e trattamenti dell'hosting, le richieste a fornitori esterni e le impostazioni effettive di Supabase devono essere verificati nella configurazione distribuita prima di descriverli nell'informativa definitiva.
 
 ## Prima della pubblicazione

@@ -275,5 +275,10 @@
   "Questo calendario include {n} varianti di percorso; ogni corsa conserva il proprio elenco di fermate.": "Цей календар містить варіанти маршруту ({n}). Кожен рейс має власний перелік зупинок.",
   "Nel GTFS mancano i metadati di route_id {id}. {n} corse lo usano.": "Відсутні метадані GTFS для route_id {id}. Кількість рейсів із цим ID: {n}.",
   "I trip_headsign suggeriscono la linea {value}, da confermare.": "Значення trip_headsign вказують на маршрут {value}. Потрібне підтвердження.",
-  "Il testo originale è cambiato: verifica e modifica la traduzione prima di pubblicarla.": "Оригінальний текст змінився. Перевірте та відредагуйте переклад перед публікацією."
+  "Il testo originale è cambiato: verifica e modifica la traduzione prima di pubblicarla.": "Оригінальний текст змінився. Перевірте та відредагуйте переклад перед публікацією.",
+  "Traduzione in corso…": "Переклад триває…",
+  "Traduzione non disponibile: viene mostrato il testo originale.": "Переклад недоступний: показано оригінальний текст.",
+  "Traduzione automatica: verifica il testo originale.": "Машинний переклад: перевірте оригінальний текст.",
+  "Mostra testo originale": "Показати оригінальний текст",
+  "Riprova traduzione": "Повторити переклад"
 }
