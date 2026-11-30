@@ -274,5 +274,6 @@
   "Linea da verificare (GTFS route_id {value})": "Route to verify (GTFS route_id {value})",
   "Questo calendario include {n} varianti di percorso; ogni corsa conserva il proprio elenco di fermate.": "This service calendar includes {n} route variants. Each trip retains its own stops.",
   "Nel GTFS mancano i metadati di route_id {id}. {n} corse lo usano.": "GTFS metadata is missing for route_id {id}, used by {n} trips.",
-  "I trip_headsign suggeriscono la linea {value}, da confermare.": "The trip_headsign values suggest route {value}. Confirmation is needed."
+  "I trip_headsign suggeriscono la linea {value}, da confermare.": "The trip_headsign values suggest route {value}. Confirmation is needed.",
+  "Il testo originale è cambiato: verifica e modifica la traduzione prima di pubblicarla.": "The original text has changed. Review and edit the translation before publishing it."
 }

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/transit_models.dart';
+
 const languageNames = <String, String>{
   'it': 'Italiano',
   'en': 'English',
@@ -15,6 +17,9 @@ const languageNames = <String, String>{
 
 class AppLanguage extends ChangeNotifier {
   AppLanguage._(this.code, this._translations, this._notices);
+
+  @visibleForTesting
+  AppLanguage.forTesting() : this._('it', const {}, const {});
   final Map<String, Map<String, String>> _notices;
   String code;
   final Map<String, Map<String, String>> _translations;
@@ -102,6 +107,13 @@ class AppLanguage extends ChangeNotifier {
       code == 'it'
       ? source
       : translations[code]?[source] ?? _notices[code]?[source] ?? source;
+
+  String alertField(ServiceAlert alert, String field, String source) =>
+      code == 'it'
+      ? source
+      : alert.translationFor(code, field, source) ??
+            _notices[code]?[source] ??
+            source;
 
   static final _missingMetadata = RegExp(
     r'^Nel GTFS mancano i metadati di route_id (.+?)\. (\d+) corse lo usano(?:; i trip_headsign suggeriscono la linea (.+?), da confermare)?\.$',

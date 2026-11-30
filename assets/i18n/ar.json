@@ -274,5 +274,6 @@
   "Linea da verificare (GTFS route_id {value})": "خط يتطلب التحقق (GTFS route_id {value})",
   "Questo calendario include {n} varianti di percorso; ogni corsa conserva il proprio elenco di fermate.": "يتضمن جدول التشغيل هذا {n} مسارات بديلة. لكل رحلة قائمة محطاتها الخاصة.",
   "Nel GTFS mancano i metadati di route_id {id}. {n} corse lo usano.": "بيانات GTFS الوصفية مفقودة للمعرّف route_id {id} الذي تستخدمه {n} رحلات.",
-  "I trip_headsign suggeriscono la linea {value}, da confermare.": "تشير قيم trip_headsign إلى الخط {value}، وهذا يتطلب تأكيدًا."
+  "I trip_headsign suggeriscono la linea {value}, da confermare.": "تشير قيم trip_headsign إلى الخط {value}، وهذا يتطلب تأكيدًا.",
+  "Il testo originale è cambiato: verifica e modifica la traduzione prima di pubblicarla.": "تغيّر النص الأصلي. راجع الترجمة وعدّلها قبل نشرها."
 }

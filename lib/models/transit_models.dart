@@ -373,6 +373,15 @@ String transitServiceLabel(String serviceId) => switch (serviceId) {
   _ => 'Calendario $serviceId',
 };
 
+class AlertFieldTranslation {
+  const AlertFieldTranslation({required this.source, required this.text});
+
+  final String source;
+  final String text;
+
+  Map<String, String> toJson() => {'source': source, 'text': text};
+}
+
 class ServiceAlert {
   const ServiceAlert({
     required this.id,
@@ -382,6 +391,7 @@ class ServiceAlert {
     required this.severity,
     required this.startsAt,
     this.translations = const {},
+    this.fieldTranslations = const {},
     this.endsAt,
     this.sourceName,
     this.sourceUrl,
@@ -395,6 +405,19 @@ class ServiceAlert {
   final String details;
   // Locale -> exact Italian source text -> editor-supplied translation.
   final Map<String, Map<String, String>> translations;
+  // Locale -> field name -> translation and the source it was reviewed for.
+  final Map<String, Map<String, AlertFieldTranslation>> fieldTranslations;
+
+  String? translationFor(String locale, String field, String source) {
+    final entry = fieldTranslations[locale]?[field];
+    if (entry != null) {
+      return entry.source == source && entry.text.trim().isNotEmpty
+          ? entry.text
+          : null;
+    }
+    return translations[locale]?[source];
+  }
+
   final String severity;
   final DateTime startsAt;
   final DateTime? endsAt;
@@ -412,6 +435,14 @@ class ServiceAlert {
     'summary': summary,
     'details': details,
     if (translations.isNotEmpty) 'translations': translations,
+    if (fieldTranslations.isNotEmpty)
+      'fieldTranslations': {
+        for (final locale in fieldTranslations.entries)
+          locale.key: {
+            for (final field in locale.value.entries)
+              field.key: field.value.toJson(),
+          },
+      },
     'severity': severity,
     'startsAt': startsAt.toIso8601String(),
     'endsAt': endsAt?.toIso8601String(),
@@ -427,6 +458,7 @@ class ServiceAlert {
     summary: json['summary'] as String? ?? '',
     details: json['details'] as String? ?? '',
     translations: _readTranslations(json['translations']),
+    fieldTranslations: _readFieldTranslations(json['fieldTranslations']),
     severity: json['severity'] as String? ?? 'info',
     startsAt:
         DateTime.tryParse(json['startsAt'] as String? ?? '') ?? DateTime.now(),
@@ -438,6 +470,27 @@ class ServiceAlert {
         .toList(),
     isPublished: json['isPublished'] as bool? ?? false,
   );
+
+  static Map<String, Map<String, AlertFieldTranslation>> _readFieldTranslations(
+    Object? raw,
+  ) {
+    if (raw is! Map) return {};
+    return {
+      for (final locale in raw.entries)
+        if (locale.key is String && locale.value is Map)
+          locale.key as String: {
+            for (final field in (locale.value as Map).entries)
+              if (field.key is String &&
+                  field.value is Map &&
+                  (field.value as Map)['source'] is String &&
+                  (field.value as Map)['text'] is String)
+                field.key as String: AlertFieldTranslation(
+                  source: (field.value as Map)['source'] as String,
+                  text: (field.value as Map)['text'] as String,
+                ),
+          },
+    };
+  }
 
   static Map<String, Map<String, String>> _readTranslations(Object? raw) {
     if (raw is! Map) return {};

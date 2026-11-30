@@ -481,7 +481,7 @@ class _AdminPageState extends State<AdminPage> {
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => _AlertEditor(
+      builder: (_) => AlertEditor(
         alert: alert,
         onSave: (result) => widget.store.saveAlert(
           result,
@@ -1020,7 +1020,10 @@ class _LineAdminRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(LanguageScope.of(context).routeName(line.name, line.id), style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                LanguageScope.of(context).routeName(line.name, line.id),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               TText(
                 '${tr(context, '${line.directions.length} gruppi ${line.isCircular ? 'circuito' : 'direzione'}/orario')} · ${tr(context, '${line.stopCount} fermate')}${line.isManual ? ' · ${tr(context, 'inserita a mano')}' : ''}',
                 style: Theme.of(context).textTheme.bodyMedium,
@@ -1103,15 +1106,21 @@ class _AlertAdminRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                LanguageScope.of(context).notice(alert.title, alert.translations),
+                LanguageScope.of(context)
+                    .alertField(alert, 'title', alert.title),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               Text(
                 [
                   tr(context, alert.isPublished ? 'Pubblicato' : 'Bozza'),
-                  if (alert.sourceName?.isNotEmpty == true) alert.sourceName! else tr(context, 'Manuale'),
+                  if (alert.sourceName?.isNotEmpty == true)
+                    alert.sourceName!
+                  else
+                    tr(context, 'Manuale'),
                   tr(context, alert.severity),
-                  alert.affectedLines.isEmpty ? tr(context, 'tutte le linee') : alert.affectedLines.join(', '),
+                  alert.affectedLines.isEmpty
+                      ? tr(context, 'tutte le linee')
+                      : alert.affectedLines.join(', '),
                 ].join(' · '),
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
@@ -2334,15 +2343,15 @@ String? _validateStopRows(String? value) {
   return null;
 }
 
-class _AlertEditor extends StatefulWidget {
-  const _AlertEditor({this.alert, required this.onSave});
+class AlertEditor extends StatefulWidget {
+  const AlertEditor({this.alert, required this.onSave, super.key});
   final ServiceAlert? alert;
   final Future<void> Function(ServiceAlert) onSave;
   @override
-  State<_AlertEditor> createState() => _AlertEditorState();
+  State<AlertEditor> createState() => _AlertEditorState();
 }
 
-class _AlertEditorState extends State<_AlertEditor> {
+class _AlertEditorState extends State<AlertEditor> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _title;
   late final TextEditingController _summary;
@@ -2351,6 +2360,8 @@ class _AlertEditorState extends State<_AlertEditor> {
   late final TextEditingController _source;
   late final TextEditingController _sourceUrl;
   final _translated = <String, List<TextEditingController>>{};
+  final _translationSources = <String, List<String>>{};
+  static const _fieldNames = ['title', 'summary', 'details'];
   List<TextEditingController> get _originals => [_title, _summary, _details];
   late DateTime _startsAt;
   DateTime? _endsAt;
@@ -2367,10 +2378,20 @@ class _AlertEditorState extends State<_AlertEditor> {
     _summary = TextEditingController(text: alert?.summary ?? '');
     _details = TextEditingController(text: alert?.details ?? '');
     for (final code in languageNames.keys.where((code) => code != 'it')) {
-      _translated[code] = [
-        for (final field in _originals)
-          TextEditingController(text: alert?.translations[code]?[field.text]),
-      ];
+      final fields = <TextEditingController>[];
+      final sources = <String>[];
+      for (var i = 0; i < _fieldNames.length; i++) {
+        final source = _originals[i].text.trim();
+        final stored = alert?.fieldTranslations[code]?[_fieldNames[i]];
+        fields.add(
+          TextEditingController(
+            text: stored?.text ?? alert?.translations[code]?[source] ?? '',
+          ),
+        );
+        sources.add(stored?.source ?? source);
+      }
+      _translated[code] = fields;
+      _translationSources[code] = sources;
     }
     _lines = TextEditingController(text: alert?.affectedLines.join(', ') ?? '');
     _source = TextEditingController(text: alert?.sourceName ?? '');
@@ -2429,8 +2450,9 @@ class _AlertEditorState extends State<_AlertEditor> {
                 padding: const EdgeInsets.all(24),
                 children: [
                   TextFormField(
+                    key: const ValueKey('alert-source-title'),
                     controller: _title,
-                    onChanged: (_) => _clearTranslations(0),
+                    onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       labelText: tr(context, 'Titolo'),
                     ),
@@ -2442,7 +2464,7 @@ class _AlertEditorState extends State<_AlertEditor> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _summary,
-                    onChanged: (_) => _clearTranslations(1),
+                    onChanged: (_) => setState(() {}),
                     minLines: 2,
                     maxLines: 3,
                     decoration: InputDecoration(
@@ -2456,7 +2478,7 @@ class _AlertEditorState extends State<_AlertEditor> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _details,
-                    onChanged: (_) => _clearTranslations(2),
+                    onChanged: (_) => setState(() {}),
                     minLines: 3,
                     maxLines: 6,
                     decoration: InputDecoration(
@@ -2473,10 +2495,30 @@ class _AlertEditorState extends State<_AlertEditor> {
                           children: [
                             for (var i = 0; i < entry.value.length; i++)
                               TextFormField(
+                                key: ValueKey(
+                                  'alert-translation-${entry.key}-${_fieldNames[i]}',
+                                ),
                                 controller: entry.value[i],
+                                onChanged: (_) => setState(() {
+                                  _translationSources[entry.key]![i] =
+                                      _originals[i].text.trim();
+                                }),
                                 maxLines: i == 0 ? 1 : null,
                                 decoration: InputDecoration(
-                                  labelText: tr(context, ['Titolo', 'Riepilogo', 'Dettagli'][i]),
+                                  labelText: tr(
+                                    context,
+                                    ['Titolo', 'Riepilogo', 'Dettagli'][i],
+                                  ),
+                                  helperText:
+                                      entry.value[i].text.isNotEmpty &&
+                                          _translationSources[entry.key]![i] !=
+                                              _originals[i].text.trim()
+                                      ? tr(
+                                          context,
+                                          'Il testo originale è cambiato: verifica e modifica la traduzione prima di pubblicarla.',
+                                        )
+                                      : null,
+                                  helperMaxLines: 3,
                                 ),
                               ),
                           ],
@@ -2609,25 +2651,23 @@ class _AlertEditorState extends State<_AlertEditor> {
     });
   }
 
-  void _clearTranslations(int index) {
-    for (final fields in _translated.values) {
-      fields[index].clear();
-    }
-  }
-
   Future<void> _save() async {
     if (_isSaving || !_formKey.currentState!.validate()) return;
     final now = DateTime.now();
     final alert = ServiceAlert(
       id: widget.alert?.id ?? 'manual-alert-${now.microsecondsSinceEpoch}',
-      translations: {
+      translations: widget.alert?.translations ?? const {},
+      fieldTranslations: {
+        ...?widget.alert?.fieldTranslations,
         for (final entry in _translated.entries)
-          if (entry.value.any((field) => field.text.trim().isNotEmpty))
-            entry.key: {
-              for (var i = 0; i < entry.value.length; i++)
-                if (_originals[i].text.trim().isNotEmpty && entry.value[i].text.trim().isNotEmpty)
-                  _originals[i].text.trim(): entry.value[i].text.trim(),
-            },
+          entry.key: {
+            ...?widget.alert?.fieldTranslations[entry.key],
+            for (var i = 0; i < entry.value.length; i++)
+              _fieldNames[i]: AlertFieldTranslation(
+                source: _translationSources[entry.key]![i],
+                text: entry.value[i].text.trim(),
+              ),
+          },
       },
       title: _title.text.trim(),
       summary: _summary.text.trim(),

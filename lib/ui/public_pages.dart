@@ -54,7 +54,8 @@ class HomePage extends StatelessWidget {
                             contentPadding: EdgeInsets.zero,
                             leading: _LineBadge(code: pair.line.code, size: 48),
                             title: Text(
-                              LanguageScope.of(context).routeName(pair.line.name, pair.line.id),
+                              LanguageScope.of(context)
+                                  .routeName(pair.line.name, pair.line.id),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -84,12 +85,14 @@ class HomePage extends StatelessWidget {
                               color: JivaioColors.blue,
                             ),
                             title: Text(
-                              LanguageScope.of(context).notice(alert.title, alert.translations),
+                              LanguageScope.of(context)
+                                  .alertField(alert, 'title', alert.title),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
                             subtitle: Text(
-                              LanguageScope.of(context).notice(alert.summary, alert.translations),
+                              LanguageScope.of(context)
+                                  .alertField(alert, 'summary', alert.summary),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -645,7 +648,8 @@ class _LineDetailPageState extends State<LineDetailPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              LanguageScope.of(context).routeName(line.name, line.id),
+                              LanguageScope.of(context)
+                                  .routeName(line.name, line.id),
                               style: Theme.of(context).textTheme.headlineSmall,
                             ),
                             TText(
@@ -1034,7 +1038,8 @@ class AlertCard extends StatelessWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        LanguageScope.of(context).notice(alert.title, alert.translations),
+                        LanguageScope.of(context)
+                            .alertField(alert, 'title', alert.title),
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       _SmallPill(icon: Icons.circle, label: label, tint: color),
@@ -1042,14 +1047,16 @@ class AlertCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 7),
                   Text(
-                    LanguageScope.of(context).notice(alert.summary, alert.translations),
+                    LanguageScope.of(context)
+                        .alertField(alert, 'summary', alert.summary),
                     style: Theme.of(context).textTheme.bodyLarge
                         ?.copyWith(fontSize: 15),
                   ),
                   if (!compact) ...[
                     const SizedBox(height: 11),
                     Text(
-                      LanguageScope.of(context).notice(alert.details, alert.translations),
+                      LanguageScope.of(context)
+                          .alertField(alert, 'details', alert.details),
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ],

@@ -15,7 +15,7 @@ Gli orari disponibili sono un’anteprima storica incompleta e devono essere ver
 
 ## Lingue e avvisi
 
-Il selettore della lingua conserva la scelta nel browser. Per tradurre un avviso nuovo o già pubblicato, aprilo nel gestionale, espandi **Traduzioni**, scegli la lingua e compila titolo, riepilogo e dettagli. Salva l’avviso. Se modifichi un campo italiano, ricontrolla e reinserisci le traduzioni di quel campo.
+Il selettore della lingua conserva la scelta nel browser. Per tradurre un avviso nuovo o già pubblicato, aprilo nel gestionale, espandi **Traduzioni**, scegli la lingua e compila titolo, riepilogo e dettagli. Salva l’avviso. Se modifichi un campo italiano, le traduzioni precedenti restano nel gestionale ma non vengono mostrate ai lettori finché non le verifichi e modifichi per il nuovo testo. Un messaggio segnala quelle da aggiornare.
 
 Il sito cerca prima la traduzione salvata nell’avviso, poi una corrispondenza esatta nel catalogo degli avvisi inclusi. Se entrambe mancano mostra il testo italiano originale. Le bozze provenienti da AMA seguono lo stesso flusso di revisione.
 
