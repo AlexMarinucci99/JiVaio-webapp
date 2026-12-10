@@ -319,5 +319,7 @@
   "Fermata da mantenere": "Stop to keep",
   "Unisci": "Merge",
   "Cerca fermata": "Search stops",
-  "Nessuna fermata trovata.": "No stops found."
+  "Nessuna fermata trovata.": "No stops found.",
+  "Nome fermata già in uso.": "Stop name already in use.",
+  "Il nome della fermata è obbligatorio.": "A stop name is required."
 }
