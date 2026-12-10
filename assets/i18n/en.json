@@ -290,5 +290,20 @@
   "Dati precedenti: fermata e servizio sono da verificare con AMA.": "Older data: check the stop and service with AMA.",
   "Gli orari indicano partenze della linea, non passaggi alla fermata.": "Times shown are line departures, not stop passing times.",
   "Ricerca limitata: dati aggiuntivi non disponibili.": "Limited search: additional data unavailable.",
-  "Fonti consultate il {date}": "Sources checked on {date}"
+  "Fonti consultate il {date}": "Sources checked on {date}",
+  "Festivo (domeniche e festività)": "Holiday service (Sundays and public holidays)",
+  "Vedi avvisi": "View notices",
+  "Capodanno": "New Year’s Day",
+  "Epifania": "Epiphany",
+  "Festa della Liberazione": "Liberation Day",
+  "Festa dei Lavoratori": "Labour Day",
+  "Festa della Repubblica": "Republic Day",
+  "Ferragosto": "Ferragosto",
+  "San Francesco d'Assisi": "Saint Francis of Assisi",
+  "Ognissanti": "All Saints’ Day",
+  "Immacolata Concezione": "Immaculate Conception",
+  "Natale": "Christmas Day",
+  "Santo Stefano": "Saint Stephen’s Day",
+  "San Massimo, patrono dell'Aquila": "Saint Maximus, patron of L’Aquila",
+  "Oggi è {festa}: sono attivi gli orari festivi, con possibili riduzioni. Controlla gli avvisi AMA prima di partire.": "Today is {festa}. Holiday timetables are in effect and service may be reduced. Check AMA notices before travelling."
 }

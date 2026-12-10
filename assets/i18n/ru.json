@@ -290,5 +290,20 @@
   "Dati precedenti: fermata e servizio sono da verificare con AMA.": "Старые данные: проверьте остановку и обслуживание в AMA.",
   "Gli orari indicano partenze della linea, non passaggi alla fermata.": "Указано время отправления маршрута, а не время прибытия на остановку.",
   "Ricerca limitata: dati aggiuntivi non disponibili.": "Поиск ограничен: дополнительные данные недоступны.",
-  "Fonti consultate il {date}": "Источники проверены {date}"
+  "Fonti consultate il {date}": "Источники проверены {date}",
+  "Festivo (domeniche e festività)": "Расписание выходных (воскресенья и праздники)",
+  "Vedi avvisi": "Смотреть уведомления",
+  "Capodanno": "Новый год",
+  "Epifania": "Богоявление",
+  "Festa della Liberazione": "День освобождения",
+  "Festa dei Lavoratori": "День труда",
+  "Festa della Repubblica": "День Республики",
+  "Ferragosto": "Феррагосто",
+  "San Francesco d'Assisi": "День святого Франциска Ассизского",
+  "Ognissanti": "День всех святых",
+  "Immacolata Concezione": "Непорочное зачатие",
+  "Natale": "Рождество",
+  "Santo Stefano": "День святого Стефана",
+  "San Massimo, patrono dell'Aquila": "День святого Максима, покровителя Л’Акуилы",
+  "Oggi è {festa}: sono attivi gli orari festivi, con possibili riduzioni. Controlla gli avvisi AMA prima di partire.": "Сегодня {festa}. Действует праздничное расписание, число рейсов может быть сокращено. Перед поездкой проверьте уведомления AMA."
 }

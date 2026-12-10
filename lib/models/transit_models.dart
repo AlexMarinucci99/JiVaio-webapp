@@ -367,7 +367,7 @@ bool _isKnownCircularLine(String code, String name) {
 String transitServiceLabel(String serviceId) => switch (serviceId) {
   '1' => 'Feriale (lun–ven)',
   '2' => 'Sabato',
-  'FESTIVO' => 'Festivo',
+  'FESTIVO' => 'Festivo (domeniche e festività)',
   'NIGHT_THSAT' => 'Notti gio–ven e sab–dom',
   '' => 'Orari generali',
   _ => 'Calendario $serviceId',

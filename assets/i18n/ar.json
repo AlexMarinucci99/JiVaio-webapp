@@ -290,5 +290,20 @@
   "Dati precedenti: fermata e servizio sono da verificare con AMA.": "بيانات سابقة: تحقّق من المحطة والخدمة لدى AMA.",
   "Gli orari indicano partenze della linea, non passaggi alla fermata.": "الأوقات هي مواعيد انطلاق الخط، وليست أوقات مروره بالمحطة.",
   "Ricerca limitata: dati aggiuntivi non disponibili.": "بحث محدود: البيانات الإضافية غير متاحة.",
-  "Fonti consultate il {date}": "تمت مراجعة المصادر في {date}"
+  "Fonti consultate il {date}": "تمت مراجعة المصادر في {date}",
+  "Festivo (domeniche e festività)": "خدمة العطلات (الأحد والعطلات الرسمية)",
+  "Vedi avvisi": "عرض التنبيهات",
+  "Capodanno": "رأس السنة",
+  "Epifania": "عيد الغطاس",
+  "Festa della Liberazione": "عيد التحرير",
+  "Festa dei Lavoratori": "عيد العمال",
+  "Festa della Repubblica": "عيد الجمهورية",
+  "Ferragosto": "عيد انتقال العذراء",
+  "San Francesco d'Assisi": "القديس فرنسيس الأسيزي",
+  "Ognissanti": "عيد جميع القديسين",
+  "Immacolata Concezione": "عيد الحبل بلا دنس",
+  "Natale": "عيد الميلاد",
+  "Santo Stefano": "عيد القديس إسطفانوس",
+  "San Massimo, patrono dell'Aquila": "القديس مكسيموس، شفيع لاكويلا",
+  "Oggi è {festa}: sono attivi gli orari festivi, con possibili riduzioni. Controlla gli avvisi AMA prima di partire.": "اليوم {festa}. يسري جدول العطلات وقد تنخفض الخدمة. راجع تنبيهات AMA قبل الانطلاق."
 }

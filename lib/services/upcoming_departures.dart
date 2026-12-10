@@ -1,4 +1,5 @@
 import '../models/transit_models.dart';
+import 'italian_holidays.dart';
 
 /// Converts an instant to the civil clock used by the L'Aquila timetable.
 /// The returned UTC value is a wall-clock representation, not a new instant.
@@ -83,7 +84,7 @@ UpcomingDepartures upcomingDepartures(
       final serviceDay = previousDay
           ? today.subtract(const Duration(days: 1))
           : today;
-      if (minute < currentMinute || !_runsOn(service, serviceDay.weekday)) {
+      if (minute < currentMinute || !_runsOn(service, serviceDay)) {
         continue;
       }
       matches.add((
@@ -110,10 +111,18 @@ UpcomingDepartures upcomingDepartures(
 bool _knownService(String service) =>
     const {'1', '2', 'FESTIVO', 'NIGHT_THSAT'}.contains(service);
 
-bool _runsOn(String service, int weekday) => switch (service) {
-  '1' => weekday >= DateTime.monday && weekday <= DateTime.friday,
-  '2' => weekday == DateTime.saturday,
-  'FESTIVO' => weekday == DateTime.sunday,
-  'NIGHT_THSAT' => weekday == DateTime.thursday || weekday == DateTime.saturday,
-  _ => false,
-};
+ItalianHoliday? holidayToday(DateTime instant) =>
+    italianHolidayOn(romeWallTime(instant));
+
+bool _runsOn(String service, DateTime serviceDay) {
+  final weekday = serviceDay.weekday;
+  final holiday = italianHolidayOn(serviceDay) != null;
+  return switch (service) {
+    '1' => !holiday && weekday >= DateTime.monday && weekday <= DateTime.friday,
+    '2' => !holiday && weekday == DateTime.saturday,
+    'FESTIVO' => holiday || weekday == DateTime.sunday,
+    'NIGHT_THSAT' =>
+      weekday == DateTime.thursday || weekday == DateTime.saturday,
+    _ => false,
+  };
+}
