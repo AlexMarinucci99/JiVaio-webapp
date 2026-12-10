@@ -319,5 +319,7 @@
   "Fermata da mantenere": "المحطة التي ستبقى",
   "Unisci": "دمج",
   "Cerca fermata": "البحث عن محطة",
-  "Nessuna fermata trovata.": "لم يتم العثور على محطات."
+  "Nessuna fermata trovata.": "لم يتم العثور على محطات.",
+  "Nome fermata già in uso.": "اسم المحطة مستخدم بالفعل.",
+  "Il nome della fermata è obbligatorio.": "اسم المحطة مطلوب."
 }

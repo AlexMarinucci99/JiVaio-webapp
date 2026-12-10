@@ -319,5 +319,7 @@
   "Fermata da mantenere": "Beizubehaltende Haltestelle",
   "Unisci": "Zusammenführen",
   "Cerca fermata": "Haltestelle suchen",
-  "Nessuna fermata trovata.": "Keine Haltestelle gefunden."
+  "Nessuna fermata trovata.": "Keine Haltestelle gefunden.",
+  "Nome fermata già in uso.": "Der Haltestellenname wird bereits verwendet.",
+  "Il nome della fermata è obbligatorio.": "Der Haltestellenname ist erforderlich."
 }

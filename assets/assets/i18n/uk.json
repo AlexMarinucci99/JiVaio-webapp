@@ -319,5 +319,7 @@
   "Fermata da mantenere": "Зупинка, яку слід залишити",
   "Unisci": "Об’єднати",
   "Cerca fermata": "Пошук зупинок",
-  "Nessuna fermata trovata.": "Зупинок не знайдено."
+  "Nessuna fermata trovata.": "Зупинок не знайдено.",
+  "Nome fermata già in uso.": "Назва зупинки вже використовується.",
+  "Il nome della fermata è obbligatorio.": "Вкажіть назву зупинки."
 }
