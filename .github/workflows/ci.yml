@@ -21,6 +21,7 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
+      - run: flutter test --platform chrome
   node:
     runs-on: ubuntu-latest
     steps:
