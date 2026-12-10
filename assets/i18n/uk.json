@@ -290,5 +290,20 @@
   "Dati precedenti: fermata e servizio sono da verificare con AMA.": "Старі дані: перевірте зупинку та обслуговування в AMA.",
   "Gli orari indicano partenze della linea, non passaggi alla fermata.": "Вказано час відправлення маршруту, а не час прибуття на зупинку.",
   "Ricerca limitata: dati aggiuntivi non disponibili.": "Пошук обмежено: додаткові дані недоступні.",
-  "Fonti consultate il {date}": "Джерела перевірено {date}"
+  "Fonti consultate il {date}": "Джерела перевірено {date}",
+  "Festivo (domeniche e festività)": "Святковий розклад (неділі та свята)",
+  "Vedi avvisi": "Переглянути сповіщення",
+  "Capodanno": "Новий рік",
+  "Epifania": "Богоявлення",
+  "Festa della Liberazione": "День визволення",
+  "Festa dei Lavoratori": "День праці",
+  "Festa della Repubblica": "День Республіки",
+  "Ferragosto": "Феррагосто",
+  "San Francesco d'Assisi": "День святого Франциска Ассізького",
+  "Ognissanti": "День усіх святих",
+  "Immacolata Concezione": "Непорочне зачаття",
+  "Natale": "Різдво",
+  "Santo Stefano": "День святого Стефана",
+  "San Massimo, patrono dell'Aquila": "День святого Максима, покровителя Л’Аквіли",
+  "Oggi è {festa}: sono attivi gli orari festivi, con possibili riduzioni. Controlla gli avvisi AMA prima di partire.": "Сьогодні {festa}. Діє святковий розклад, кількість рейсів може бути скорочена. Перед поїздкою перевірте сповіщення AMA."
 }

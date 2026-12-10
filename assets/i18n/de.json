@@ -290,5 +290,20 @@
   "Dati precedenti: fermata e servizio sono da verificare con AMA.": "Ältere Daten: Haltestelle und Bedienung bitte bei AMA prüfen.",
   "Gli orari indicano partenze della linea, non passaggi alla fermata.": "Die Zeiten sind Linienabfahrten, keine Haltestellenzeiten.",
   "Ricerca limitata: dati aggiuntivi non disponibili.": "Eingeschränkte Suche: zusätzliche Daten nicht verfügbar.",
-  "Fonti consultate il {date}": "Quellen geprüft am {date}"
+  "Fonti consultate il {date}": "Quellen geprüft am {date}",
+  "Festivo (domeniche e festività)": "Feiertagsfahrplan (Sonn- und Feiertage)",
+  "Vedi avvisi": "Meldungen ansehen",
+  "Capodanno": "Neujahr",
+  "Epifania": "Heilige Drei Könige",
+  "Festa della Liberazione": "Tag der Befreiung",
+  "Festa dei Lavoratori": "Tag der Arbeit",
+  "Festa della Repubblica": "Tag der Republik",
+  "Ferragosto": "Mariä Himmelfahrt",
+  "San Francesco d'Assisi": "Franz von Assisi",
+  "Ognissanti": "Allerheiligen",
+  "Immacolata Concezione": "Mariä Empfängnis",
+  "Natale": "Weihnachten",
+  "Santo Stefano": "Stephanstag",
+  "San Massimo, patrono dell'Aquila": "Heiliger Maximus, Schutzpatron von L’Aquila",
+  "Oggi è {festa}: sono attivi gli orari festivi, con possibili riduzioni. Controlla gli avvisi AMA prima di partire.": "Heute ist {festa}. Es gilt der Feiertagsfahrplan mit möglichen Einschränkungen. Prüfen Sie vor der Abfahrt die AMA-Meldungen."
 }

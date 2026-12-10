@@ -1743,7 +1743,7 @@ String _normalizeTime(String value) {
 const _serviceOptions = [
   ('1', 'Feriale (lun–ven)'),
   ('2', 'Sabato'),
-  ('FESTIVO', 'Festivo'),
+  ('FESTIVO', 'Festivo (domeniche e festività)'),
   ('NIGHT_THSAT', 'Notti gio–ven e sab–dom'),
 ];
 

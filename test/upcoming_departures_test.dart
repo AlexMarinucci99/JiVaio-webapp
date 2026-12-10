@@ -20,6 +20,46 @@ List<String> times(UpcomingDepartures result) =>
     result.departures.map((departure) => departure.time).toList();
 
 void main() {
+  test(
+    'sceglie il calendario festivo anche per il giorno di servizio precedente',
+    () {
+      final calendars = [
+        direction('1', ['10:00', '24:30']),
+        direction('2', ['11:00']),
+        direction('FESTIVO', ['12:00', '24:30']),
+        direction('NIGHT_THSAT', ['23:00']),
+      ];
+      expect(
+        times(upcomingDepartures(calendars, DateTime.utc(2026, 12, 25, 8))),
+        ['12:00'],
+      );
+      expect(
+        times(upcomingDepartures(calendars, DateTime.utc(2026, 12, 26, 8))),
+        ['12:00', '23:00'],
+      );
+      expect(
+        times(upcomingDepartures(calendars, DateTime.utc(2026, 1, 1, 22))),
+        ['23:00'],
+      );
+      final dawn = upcomingDepartures(
+        calendars,
+        DateTime.utc(2026, 12, 25, 23, 10),
+      );
+      expect(
+        dawn.departures
+            .where((departure) => departure.time == '24:30')
+            .single
+            .direction
+            .serviceId,
+        'FESTIVO',
+      );
+      expect(
+        times(upcomingDepartures(calendars, DateTime.utc(2026, 12, 9, 8))),
+        ['10:00'],
+      );
+    },
+  );
+
   group('partenze per il giorno corrente a L’Aquila', () {
     test('filtra il passato, include il minuto corrente, ordina e limita a quattro', () {
       final result = upcomingDepartures([

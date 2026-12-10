@@ -12,6 +12,7 @@ import '../services/upcoming_departures.dart';
 import '../services/timetable_order.dart';
 import '../services/line_stop_search.dart';
 import '../theme/jivaio_theme.dart';
+import 'holiday_notice.dart';
 import 'jivaio_app.dart';
 
 class HomePage extends StatelessWidget {
@@ -34,6 +35,7 @@ class HomePage extends StatelessWidget {
               ),
               const SizedBox(height: 32),
               PreviewNotice(store: store),
+              const HolidayNotice(),
               const SizedBox(height: 32),
               LayoutBuilder(
                 builder: (context, constraints) {
@@ -282,6 +284,7 @@ class _LinesPageState extends State<LinesPage> {
                 ),
                 const SizedBox(height: 24),
                 PreviewNotice(store: widget.store),
+                const HolidayNotice(compact: true),
                 const SizedBox(height: 18),
                 _LineFilters(
                   controller: _search,
