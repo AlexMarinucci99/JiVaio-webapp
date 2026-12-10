@@ -305,5 +305,19 @@
   "Natale": "Christmas Day",
   "Santo Stefano": "Saint Stephen’s Day",
   "San Massimo, patrono dell'Aquila": "Saint Maximus, patron of L’Aquila",
-  "Oggi è {festa}: sono attivi gli orari festivi, con possibili riduzioni. Controlla gli avvisi AMA prima di partire.": "Today is {festa}. Holiday timetables are in effect and service may be reduced. Check AMA notices before travelling."
+  "Oggi è {festa}: sono attivi gli orari festivi, con possibili riduzioni. Controlla gli avvisi AMA prima di partire.": "Today is {festa}. Holiday timetables are in effect and service may be reduced. Check AMA notices before travelling.",
+  "Calcolato dalle corse": "Calculated from trips",
+  "Nuova fermata: «{name}».": "New stop: “{name}”.",
+  "Se è un refuso, forse intendevi «{name}».": "If this is a typo, did you mean “{name}”?",
+  "Usa «{name}»": "Use “{name}”",
+  "Linee interessate: {count}": "Affected lines: {count}",
+  "Rinomina fermata": "Rename stop",
+  "Nome fermata": "Stop name",
+  "Rinomina": "Rename",
+  "Unisci con…": "Merge with…",
+  "Unisci «{name}»": "Merge “{name}”",
+  "Fermata da mantenere": "Stop to keep",
+  "Unisci": "Merge",
+  "Cerca fermata": "Search stops",
+  "Nessuna fermata trovata.": "No stops found."
 }
