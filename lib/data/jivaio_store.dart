@@ -9,6 +9,7 @@ import '../models/transit_models.dart';
 import 'cloud_transit_repository.dart';
 import 'gtfs_repository.dart';
 import 'supabase_config.dart';
+import '../services/stop_names.dart';
 
 class JivaioStore extends ChangeNotifier {
   JivaioStore({GtfsRepository? repository})
@@ -24,6 +25,28 @@ class JivaioStore extends ChangeNotifier {
   bool _writing = false;
   Map<String, int> _lineRevisions = {};
   Map<String, int> _alertRevisions = {};
+
+  Map<String, RegistryStop> stopRegistry = const {};
+  bool stopRegistryEnabled = false;
+
+  Future<void> loadStopRegistry() async {
+    final cloud = _cloud;
+    if (cloud == null) return;
+    final registry = await cloud.loadStopRegistry();
+    if (_disposed || !stopRegistryEnabled) return;
+    stopRegistry = Map.unmodifiable(registry);
+    _notify();
+  }
+
+  Future<void> renameStop(String id, String name) async {
+    await _write((cloud) => cloud.renameStop(id, name));
+    await refreshCloud();
+  }
+
+  Future<void> mergeStops(String keep, String drop) async {
+    await _write((cloud) => cloud.mergeStops(keep, drop));
+    await refreshCloud();
+  }
 
   List<TransitLine> lines = [];
   List<ServiceAlert> alerts = [];
@@ -142,6 +165,13 @@ class JivaioStore extends ChangeNotifier {
       _alertRevisions = snapshot.alertRevisions;
       loadError = null;
       _notify();
+      if (stopRegistryEnabled) {
+        try {
+          await loadStopRegistry();
+        } catch (_) {
+          // Il registro non impedisce di consultare o modificare le linee.
+        }
+      }
     } catch (_) {
       if (!_disposed && generation == _generation) {
         loadError = 'Connessione ai dati condivisi non riuscita. Riprova.';
@@ -152,6 +182,8 @@ class JivaioStore extends ChangeNotifier {
   }
 
   void clearCloudSession() {
+    stopRegistryEnabled = false;
+    stopRegistry = const {};
     if (!usesCloud) return;
     ++_generation;
     lines = lines.where((line) => line.isVisible).toList();
@@ -218,6 +250,9 @@ class JivaioStore extends ChangeNotifier {
         (cloud) => cloud.saveLine(updated, expectedRevision: revision),
       );
       _lineRevisions[updated.id] = newRevision;
+      await refreshCloud();
+      lastSavedAt = DateTime.now();
+      return;
     }
     final index = lines.indexWhere((line) => line.id == updated.id);
     if (index < 0) {
@@ -228,12 +263,7 @@ class JivaioStore extends ChangeNotifier {
       lines = changed;
     }
     lines.sort((a, b) => a.code.toLowerCase().compareTo(b.code.toLowerCase()));
-    if (usesCloud) {
-      lastSavedAt = DateTime.now();
-      _notify();
-    } else {
-      _saveLocal();
-    }
+    _saveLocal();
   }
 
   Future<void> importBackup({

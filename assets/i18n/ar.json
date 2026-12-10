@@ -305,5 +305,19 @@
   "Natale": "عيد الميلاد",
   "Santo Stefano": "عيد القديس إسطفانوس",
   "San Massimo, patrono dell'Aquila": "القديس مكسيموس، شفيع لاكويلا",
-  "Oggi è {festa}: sono attivi gli orari festivi, con possibili riduzioni. Controlla gli avvisi AMA prima di partire.": "اليوم {festa}. يسري جدول العطلات وقد تنخفض الخدمة. راجع تنبيهات AMA قبل الانطلاق."
+  "Oggi è {festa}: sono attivi gli orari festivi, con possibili riduzioni. Controlla gli avvisi AMA prima di partire.": "اليوم {festa}. يسري جدول العطلات وقد تنخفض الخدمة. راجع تنبيهات AMA قبل الانطلاق.",
+  "Calcolato dalle corse": "محسوب من الرحلات",
+  "Nuova fermata: «{name}».": "محطة جديدة: «{name}».",
+  "Se è un refuso, forse intendevi «{name}».": "إذا كان هذا خطأ مطبعياً، فهل تقصد «{name}»؟",
+  "Usa «{name}»": "استخدم «{name}»",
+  "Linee interessate: {count}": "الخطوط المتأثرة: {count}",
+  "Rinomina fermata": "إعادة تسمية المحطة",
+  "Nome fermata": "اسم المحطة",
+  "Rinomina": "إعادة تسمية",
+  "Unisci con…": "دمج مع…",
+  "Unisci «{name}»": "دمج «{name}»",
+  "Fermata da mantenere": "المحطة التي ستبقى",
+  "Unisci": "دمج",
+  "Cerca fermata": "البحث عن محطة",
+  "Nessuna fermata trovata.": "لم يتم العثور على محطات."
 }

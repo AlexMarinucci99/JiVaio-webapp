@@ -82,6 +82,7 @@ class _AdminAccessPageState extends State<AdminAccessPage> {
         await Supabase.instance.client.auth.signOut();
         return;
       }
+      widget.store.stopRegistryEnabled = true;
       await widget.store.refreshCloud(throwOnError: true);
       if (!mounted || version != _checkVersion) return;
       setState(() {

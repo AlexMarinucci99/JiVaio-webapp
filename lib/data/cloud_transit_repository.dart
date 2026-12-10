@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/transit_models.dart';
+import '../services/stop_names.dart';
 
 class CloudSnapshot {
   const CloudSnapshot({
@@ -26,6 +27,34 @@ class CloudConflict implements Exception {
 class CloudTransitRepository {
   CloudTransitRepository(this.client);
   final SupabaseClient client;
+
+  Future<Map<String, RegistryStop>> loadStopRegistry() async {
+    final rows = await client.rpc<List<dynamic>>('jivaio_stop_registry');
+    return {
+      for (final row in rows)
+        row['name_key'] as String: (
+          id: row['stop_id'] as String,
+          name: row['name'] as String,
+        ),
+    };
+  }
+
+  Future<void> renameStop(String id, String name) =>
+      _editStop('jivaio_rename_stop', {'p_stop_id': id, 'p_new_name': name});
+
+  Future<void> mergeStops(String keep, String drop) =>
+      _editStop('jivaio_merge_stops', {'p_keep': keep, 'p_drop': drop});
+
+  Future<void> _editStop(String rpc, Map<String, String> params) async {
+    try {
+      await client.rpc(rpc, params: params);
+    } on PostgrestException catch (error) {
+      if (const {'40001', '23505', 'P0002'}.contains(error.code)) {
+        throw const CloudConflict();
+      }
+      rethrow;
+    }
+  }
 
   Future<CloudSnapshot> load() async {
     final rows = await Future.wait([

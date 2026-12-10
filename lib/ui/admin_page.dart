@@ -15,6 +15,9 @@ import '../models/transit_models.dart';
 import '../theme/jivaio_theme.dart';
 import 'jivaio_app.dart';
 
+import '../services/stop_names.dart';
+import 'admin_stops_panel.dart';
+
 class AdminPage extends StatefulWidget {
   const AdminPage({required this.store, required this.onSignOut, super.key});
   final JivaioStore store;
@@ -101,17 +104,23 @@ class _AdminPageState extends State<AdminPage> {
                         _AdminNotice(usesCloud: widget.store.usesCloud),
                         const SizedBox(height: 20),
                         SegmentedButton<int>(
-                          segments: const [
-                            ButtonSegment(
+                          segments: [
+                            const ButtonSegment(
                               value: 0,
                               label: TText('Linee'),
                               icon: Icon(Icons.directions_bus_outlined),
                             ),
-                            ButtonSegment(
+                            const ButtonSegment(
                               value: 1,
                               label: TText('Avvisi'),
                               icon: Icon(Icons.campaign_outlined),
                             ),
+                            if (widget.store.usesCloud)
+                              const ButtonSegment(
+                                value: 2,
+                                label: TText('Fermate'),
+                                icon: Icon(Icons.place_outlined),
+                              ),
                           ],
                           selected: {_tab},
                           onSelectionChanged: (value) =>
@@ -124,8 +133,23 @@ class _AdminPageState extends State<AdminPage> {
                 ),
                 if (_tab == 0)
                   ..._linesPanel(context)
+                else if (_tab == 1)
+                  ..._alertsPanel(context)
                 else
-                  ..._alertsPanel(context),
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    sliver: SliverToBoxAdapter(
+                      child: AdminStopsPanel(
+                        registry: widget.store.stopRegistry,
+                        lines: widget.store.lines,
+                        onRename: (id, name) =>
+                            _runAction(() => widget.store.renameStop(id, name)),
+                        onMerge: (keep, drop) => _runAction(
+                          () => widget.store.mergeStops(keep, drop),
+                        ),
+                      ),
+                    ),
+                  ),
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(
                     24,
@@ -465,6 +489,8 @@ class _AdminPageState extends State<AdminPage> {
       barrierDismissible: false,
       builder: (_) => _LineEditor(
         line: line,
+        registry: widget.store.stopRegistry,
+        warnNewStops: widget.store.usesCloud,
         onSave: (result) => widget.store.saveLine(
           result,
           expectedRevision: revision,
@@ -1147,9 +1173,16 @@ class _AlertAdminRow extends StatelessWidget {
 }
 
 class _LineEditor extends StatefulWidget {
-  const _LineEditor({this.line, required this.onSave});
+  const _LineEditor({
+    this.line,
+    required this.onSave,
+    required this.registry,
+    required this.warnNewStops,
+  });
   final TransitLine? line;
   final Future<void> Function(TransitLine) onSave;
+  final Map<String, RegistryStop> registry;
+  final bool warnNewStops;
   @override
   State<_LineEditor> createState() => _LineEditorState();
 }
@@ -1158,7 +1191,6 @@ class _LineEditorState extends State<_LineEditor> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _code;
   late final TextEditingController _name;
-  late final TextEditingController _stopCount;
   late final List<_DirectionFields> _directions;
   late bool _isCircular;
   bool _isSaving = false;
@@ -1170,9 +1202,6 @@ class _LineEditorState extends State<_LineEditor> {
     final line = widget.line;
     _code = TextEditingController(text: line?.code ?? '');
     _name = TextEditingController(text: line?.name ?? '');
-    _stopCount = TextEditingController(
-      text: line == null ? '' : '${line.stopCount}',
-    );
     _isCircular = line?.isCircular ?? false;
     _directions = line != null && line.directions.isNotEmpty
         ? [
@@ -1198,6 +1227,13 @@ class _LineEditorState extends State<_LineEditor> {
             ),
           ];
   }
+
+  int get _calculatedStopCount => {
+    for (final direction in _directions)
+      for (final trip in direction.trips)
+        for (final stop in trip.stops)
+          widget.registry[stopNameKey(stop.name)]?.id ?? stopNameKey(stop.name),
+  }.length;
 
   _DirectionFields _fieldsFromDirection(
     TransitDirection direction,
@@ -1243,7 +1279,6 @@ class _LineEditorState extends State<_LineEditor> {
   void dispose() {
     _code.dispose();
     _name.dispose();
-    _stopCount.dispose();
     for (final direction in _directions) {
       direction.dispose();
     }
@@ -1285,6 +1320,7 @@ class _LineEditorState extends State<_LineEditor> {
                 children: [
                   LayoutBuilder(
                     builder: (context, constraints) {
+                      final count = '$_calculatedStopCount';
                       final fields = [
                         TextFormField(
                           controller: _code,
@@ -1317,15 +1353,13 @@ class _LineEditorState extends State<_LineEditor> {
                           },
                         ),
                         TextFormField(
-                          controller: _stopCount,
+                          key: ValueKey(count),
+                          initialValue: count,
+                          readOnly: true,
                           decoration: InputDecoration(
                             labelText: tr(context, 'Numero fermate'),
-                            hintText: tr(context, 'Es. 24'),
+                            helperText: tr(context, 'Calcolato dalle corse'),
                           ),
-                          keyboardType: TextInputType.number,
-                          validator: (v) => int.tryParse(v ?? '') == null
-                              ? tr(context, 'Inserisci un numero')
-                              : null,
                         ),
                       ];
                       if (constraints.maxWidth < 580) {
@@ -1482,7 +1516,7 @@ class _LineEditorState extends State<_LineEditor> {
       id: widget.line?.id ?? 'manual-${now.microsecondsSinceEpoch}',
       code: _code.text.trim(),
       name: _name.text.trim(),
-      stopCount: int.parse(_stopCount.text),
+      stopCount: _calculatedStopCount,
       directions: _directions
           .map(
             (fields) => fields.toDirection(
@@ -1550,6 +1584,8 @@ class _LineEditorState extends State<_LineEditor> {
       context: context,
       builder: (_) => _TripStopsEditor(
         stops: trip.stops,
+        registry: widget.registry,
+        warnNewStops: widget.warnNewStops,
         departureTime: trip.departureTime.text,
         headsign: trip.headsign.text,
       ),
@@ -2005,10 +2041,14 @@ class _TripRoute {
 class _TripStopsEditor extends StatefulWidget {
   const _TripStopsEditor({
     required this.stops,
+    required this.registry,
+    required this.warnNewStops,
     required this.departureTime,
     required this.headsign,
   });
   final List<TransitStopTime> stops;
+  final Map<String, RegistryStop> registry;
+  final bool warnNewStops;
   final String departureTime;
   final String headsign;
 
@@ -2045,6 +2085,9 @@ class _TripStopsEditorState extends State<_TripStopsEditor> {
   void _save() {
     if (!_formKey.currentState!.validate()) return;
     final parsedStops = <TransitStopTime>[];
+    final existingIds = {
+      for (final stop in widget.stops) stopNameKey(stop.name): stop.stopId,
+    };
     for (final line in _stops.text.split('\n')) {
       final value = line.trim();
       if (value.isEmpty) continue;
@@ -2061,7 +2104,10 @@ class _TripStopsEditorState extends State<_TripStopsEditor> {
           : _normalizeTime(enteredTime);
       parsedStops.add(
         TransitStopTime(
-          stopId: 'manual-${name.toLowerCase().hashCode}',
+          stopId:
+              widget.registry[stopNameKey(name)]?.id ??
+              existingIds[stopNameKey(name)] ??
+              '',
           name: name,
           time: time,
           isEstimated: isEstimated && time != '--:--',
@@ -2071,6 +2117,44 @@ class _TripStopsEditorState extends State<_TripStopsEditor> {
     Navigator.pop(
       context,
       _TripRoute(stops: parsedStops, headsign: _headsign.text.trim()),
+    );
+  }
+
+  List<Widget> _stopSuggestions() {
+    final lines = _stops.text.split('\n');
+    return [
+      for (final (index, line) in lines.indexed)
+        if (line.split('|').first.trim().isNotEmpty &&
+            !widget.registry.containsKey(stopNameKey(line.split('|').first)))
+          _suggestion(lines, index),
+    ];
+  }
+
+  Widget _suggestion(List<String> lines, int index) {
+    final line = lines[index];
+    final separator = line.indexOf('|');
+    final name = line.split('|').first.trim();
+    final suggestion = similarStop(stopNameKey(name), widget.registry);
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(trFormat(context, 'Nuova fermata: «{name}».', {'name': name})),
+        if (suggestion != null) ...[
+          Text(
+            ' ${trFormat(context, 'Se è un refuso, forse intendevi «{name}».', {'name': suggestion.name})}',
+          ),
+          TextButton(
+            onPressed: () {
+              lines[index] =
+                  '${suggestion.name}${separator < 0 ? '' : ' ${line.substring(separator)}'}';
+              setState(() => _stops.text = lines.join('\n'));
+            },
+            child: Text(
+              trFormat(context, 'Usa «{name}»', {'name': suggestion.name}),
+            ),
+          ),
+        ],
+      ],
     );
   }
 
@@ -2116,6 +2200,7 @@ class _TripStopsEditorState extends State<_TripStopsEditor> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _stops,
+              onChanged: (_) => setState(() {}),
               minLines: 9,
               maxLines: 16,
               decoration: InputDecoration(
@@ -2131,6 +2216,7 @@ class _TripStopsEditorState extends State<_TripStopsEditor> {
                 return error == null ? null : tr(context, error);
               },
             ),
+            if (widget.warnNewStops) ..._stopSuggestions(),
             const SizedBox(height: 8),
             TText(
               'Formato: Nome fermata | HH:MM, una fermata per riga. Usa ~ prima dell’orario se è stimato. Se lasci vuoto l’orario della prima fermata useremo quello di partenza.',
