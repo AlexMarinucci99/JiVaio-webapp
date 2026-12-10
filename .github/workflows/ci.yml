@@ -38,3 +38,24 @@ jobs:
         with:
           deno-version: v2.x
       - run: deno test --allow-env supabase/functions/ama-sync/
+  sql:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: local-ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: local-ci
+    steps:
+      - uses: actions/checkout@v4
+      - run: supabase/tests/run.sh

@@ -1,0 +1,1549 @@
+[
+  {
+    "id": "10",
+    "code": "1",
+    "name": "Terminal-L'aquilone",
+    "stopCount": 35,
+    "directions": [
+      {
+        "id": "0_1",
+        "originName": "TERMINALBUS",
+        "destinationName": "CAPOLINEA GDF varco3 Viale Fiamme Gialle",
+        "departures": [
+          "07:15",
+          "07:35",
+          "07:40",
+          "07:43",
+          "07:56",
+          "08:00",
+          "08:20",
+          "08:50",
+          "09:00",
+          "09:10",
+          "09:40",
+          "10:20",
+          "11:00",
+          "11:40",
+          "12:20",
+          "13:00",
+          "13:40",
+          "13:50",
+          "14:20",
+          "15:00",
+          "15:40",
+          "16:20",
+          "17:00",
+          "17:40",
+          "18:20",
+          "19:00",
+          "19:40",
+          "20:20"
+        ],
+        "stops": [
+          {
+            "stopId": "2",
+            "name": "TERMINALBUS",
+            "time": "07:40",
+            "isEstimated": false
+          },
+          {
+            "stopId": "74",
+            "name": "Via Della Crocetta - lato edicola",
+            "time": "07:41",
+            "isEstimated": false
+          },
+          {
+            "stopId": "72",
+            "name": "PIAZZALE CENCIONI stadio Gran Sasso A",
+            "time": "07:41",
+            "isEstimated": false
+          },
+          {
+            "stopId": "54",
+            "name": "VIA PANELLA lato caserma",
+            "time": "07:42",
+            "isEstimated": false
+          },
+          {
+            "stopId": "28",
+            "name": "Viale Gran Sasso lato Stadio Fattori",
+            "time": "07:42",
+            "isEstimated": false
+          },
+          {
+            "stopId": "53",
+            "name": "FONTANA LUMINOSA",
+            "time": "07:43",
+            "isEstimated": false
+          },
+          {
+            "stopId": "27",
+            "name": "Viale Gran Sasso lato Castello",
+            "time": "07:44",
+            "isEstimated": false
+          },
+          {
+            "stopId": "30",
+            "name": "Viale Croce Rossa bivio Via Moscardelli",
+            "time": "07:45",
+            "isEstimated": false
+          },
+          {
+            "stopId": "32",
+            "name": "VIALE CROCE ROSSA bv. Via Monte Camicia",
+            "time": "07:46",
+            "isEstimated": false
+          },
+          {
+            "stopId": "34",
+            "name": "VIALE CROCE ROSSA bivio Valle Pretara",
+            "time": "07:47",
+            "isEstimated": false
+          },
+          {
+            "stopId": "36",
+            "name": "VIALE CROCE ROSSA bivio Via San Sisto",
+            "time": "07:48",
+            "isEstimated": false
+          },
+          {
+            "stopId": "401",
+            "name": "VIA BETAO CESIDIO Santanza",
+            "time": "07:49",
+            "isEstimated": false
+          },
+          {
+            "stopId": "402",
+            "name": "VIA BEATO CESIDIO Piazza Italia",
+            "time": "07:50",
+            "isEstimated": false
+          },
+          {
+            "stopId": "404",
+            "name": "Via Paolucci S.Barbara piazza Ayala",
+            "time": "07:51",
+            "isEstimated": false
+          },
+          {
+            "stopId": "406",
+            "name": "VIA AMITERNUM incr. Piccinini fronte bar",
+            "time": "07:51",
+            "isEstimated": false
+          },
+          {
+            "stopId": "408",
+            "name": "VIA AMITERNUM lato Via Milonia/edicola",
+            "time": "07:52",
+            "isEstimated": false
+          },
+          {
+            "stopId": "410",
+            "name": "VIA DA VINCI fronte Regione Abruzzo",
+            "time": "07:53",
+            "isEstimated": false
+          },
+          {
+            "stopId": "412",
+            "name": "VIA DA VINCI lato cinema front scuole",
+            "time": "07:54",
+            "isEstimated": false
+          },
+          {
+            "stopId": "413",
+            "name": "Via Da Vinci A24 fronte Via Carducci",
+            "time": "07:54",
+            "isEstimated": false
+          },
+          {
+            "stopId": "428",
+            "name": "Ctr. Romani Via Carducci fronte scuole",
+            "time": "07:55",
+            "isEstimated": false
+          },
+          {
+            "stopId": "410",
+            "name": "VIA DA VINCI fronte Regione Abruzzo",
+            "time": "07:56",
+            "isEstimated": false
+          },
+          {
+            "stopId": "412",
+            "name": "VIA DA VINCI lato cinema front scuole",
+            "time": "07:57",
+            "isEstimated": false
+          },
+          {
+            "stopId": "413",
+            "name": "Via Da Vinci A24 fronte Via Carducci",
+            "time": "07:57",
+            "isEstimated": false
+          },
+          {
+            "stopId": "415",
+            "name": "V. COMUNITA' EUROPEA lato Via Australia",
+            "time": "07:57",
+            "isEstimated": false
+          },
+          {
+            "stopId": "417",
+            "name": "V. COMUNITA' EUROPEA lat Via Stati Uniti",
+            "time": "07:58",
+            "isEstimated": false
+          },
+          {
+            "stopId": "420",
+            "name": "VIA MANZONI fronte Via Madonna d. Grazie",
+            "time": "07:59",
+            "isEstimated": false
+          },
+          {
+            "stopId": "298",
+            "name": "UNIVERSITA' Via Vetoio",
+            "time": "08:00",
+            "isEstimated": false
+          },
+          {
+            "stopId": "296",
+            "name": "Via Vetoio fronte via Morgagni",
+            "time": "08:00",
+            "isEstimated": false
+          },
+          {
+            "stopId": "300",
+            "name": "Via Borsellino lato centro sportivo",
+            "time": "08:01",
+            "isEstimated": false
+          },
+          {
+            "stopId": "302",
+            "name": "VIA BORSELLINO lato Vigili del Fuoco",
+            "time": "08:02",
+            "isEstimated": false
+          },
+          {
+            "stopId": "339",
+            "name": "Viale Fiamme Gialle fronte Via Poppleto",
+            "time": "08:03",
+            "isEstimated": false
+          },
+          {
+            "stopId": "315",
+            "name": "Viale Fiamme Gialle varco1 fronte GDF",
+            "time": "08:04",
+            "isEstimated": false
+          },
+          {
+            "stopId": "316",
+            "name": "Viale Fiamme Gialle varco2 fronte GDF",
+            "time": "08:04",
+            "isEstimated": false
+          },
+          {
+            "stopId": "317",
+            "name": "VIALE FIAMME GIALLE varco3 fronte GDF",
+            "time": "08:05",
+            "isEstimated": false
+          },
+          {
+            "stopId": "320",
+            "name": "CAPOLINEA GDF varco3 Viale Fiamme Gialle",
+            "time": "08:10",
+            "isEstimated": false
+          }
+        ],
+        "serviceId": "1",
+        "serviceLabel": "Feriale (lun–ven)",
+        "dataWarning": "Questo calendario include 10 varianti di percorso; ogni corsa conserva il proprio elenco di fermate.",
+        "trips": [
+          {
+            "id": "31",
+            "departureTime": "07:15",
+            "headsign": "1G FINANZA",
+            "note": "",
+            "stops": [
+              {
+                "stopId": "2",
+                "name": "TERMINALBUS",
+                "time": "07:15",
+                "isEstimated": false
+              },
+              {
+                "stopId": "74",
+                "name": "Via Della Crocetta - lato edicola",
+                "time": "07:16",
+                "isEstimated": false
+              },
+              {
+                "stopId": "72",
+                "name": "PIAZZALE CENCIONI stadio Gran Sasso A",
+                "time": "07:17",
+                "isEstimated": false
+              },
+              {
+                "stopId": "54",
+                "name": "VIA PANELLA lato caserma",
+                "time": "07:19",
+                "isEstimated": false
+              },
+              {
+                "stopId": "28",
+                "name": "Viale Gran Sasso lato Stadio Fattori",
+                "time": "07:21",
+                "isEstimated": false
+              },
+              {
+                "stopId": "53",
+                "name": "FONTANA LUMINOSA",
+                "time": "07:21",
+                "isEstimated": false
+              },
+              {
+                "stopId": "27",
+                "name": "Viale Gran Sasso lato Castello",
+                "time": "07:22",
+                "isEstimated": false
+              },
+              {
+                "stopId": "30",
+                "name": "Viale Croce Rossa bivio Via Moscardelli",
+                "time": "07:24",
+                "isEstimated": false
+              },
+              {
+                "stopId": "32",
+                "name": "VIALE CROCE ROSSA bv. Via Monte Camicia",
+                "time": "07:25",
+                "isEstimated": false
+              },
+              {
+                "stopId": "34",
+                "name": "VIALE CROCE ROSSA bivio Valle Pretara",
+                "time": "07:26",
+                "isEstimated": false
+              },
+              {
+                "stopId": "36",
+                "name": "VIALE CROCE ROSSA bivio Via San Sisto",
+                "time": "07:28",
+                "isEstimated": false
+              },
+              {
+                "stopId": "401",
+                "name": "VIA BETAO CESIDIO Santanza",
+                "time": "07:31",
+                "isEstimated": false
+              },
+              {
+                "stopId": "402",
+                "name": "VIA BEATO CESIDIO Piazza Italia",
+                "time": "07:32",
+                "isEstimated": false
+              },
+              {
+                "stopId": "404",
+                "name": "Via Paolucci S.Barbara piazza Ayala",
+                "time": "07:32",
+                "isEstimated": false
+              },
+              {
+                "stopId": "406",
+                "name": "VIA AMITERNUM incr. Piccinini fronte bar",
+                "time": "07:33",
+                "isEstimated": false
+              },
+              {
+                "stopId": "408",
+                "name": "VIA AMITERNUM lato Via Milonia/edicola",
+                "time": "07:34",
+                "isEstimated": false
+              },
+              {
+                "stopId": "410",
+                "name": "VIA DA VINCI fronte Regione Abruzzo",
+                "time": "07:35",
+                "isEstimated": false
+              },
+              {
+                "stopId": "412",
+                "name": "VIA DA VINCI lato cinema front scuole",
+                "time": "07:35",
+                "isEstimated": false
+              },
+              {
+                "stopId": "413",
+                "name": "Via Da Vinci A24 fronte Via Carducci",
+                "time": "07:36",
+                "isEstimated": false
+              },
+              {
+                "stopId": "415",
+                "name": "V. COMUNITA' EUROPEA lato Via Australia",
+                "time": "07:37",
+                "isEstimated": false
+              },
+              {
+                "stopId": "417",
+                "name": "V. COMUNITA' EUROPEA lat Via Stati Uniti",
+                "time": "07:38",
+                "isEstimated": false
+              },
+              {
+                "stopId": "420",
+                "name": "VIA MANZONI fronte Via Madonna d. Grazie",
+                "time": "07:39",
+                "isEstimated": false
+              },
+              {
+                "stopId": "298",
+                "name": "UNIVERSITA' Via Vetoio",
+                "time": "07:40",
+                "isEstimated": false
+              },
+              {
+                "stopId": "296",
+                "name": "Via Vetoio fronte via Morgagni",
+                "time": "07:40",
+                "isEstimated": false
+              },
+              {
+                "stopId": "300",
+                "name": "Via Borsellino lato centro sportivo",
+                "time": "07:41",
+                "isEstimated": false
+              },
+              {
+                "stopId": "302",
+                "name": "VIA BORSELLINO lato Vigili del Fuoco",
+                "time": "07:42",
+                "isEstimated": false
+              },
+              {
+                "stopId": "339",
+                "name": "Viale Fiamme Gialle fronte Via Poppleto",
+                "time": "07:43",
+                "isEstimated": false
+              },
+              {
+                "stopId": "315",
+                "name": "Viale Fiamme Gialle varco1 fronte GDF",
+                "time": "07:44",
+                "isEstimated": false
+              },
+              {
+                "stopId": "316",
+                "name": "Viale Fiamme Gialle varco2 fronte GDF",
+                "time": "07:44",
+                "isEstimated": false
+              },
+              {
+                "stopId": "317",
+                "name": "VIALE FIAMME GIALLE varco3 fronte GDF",
+                "time": "07:44",
+                "isEstimated": false
+              },
+              {
+                "stopId": "320",
+                "name": "CAPOLINEA GDF varco3 Viale Fiamme Gialle",
+                "time": "07:45",
+                "isEstimated": false
+              }
+            ]
+          },
+          {
+            "id": "695",
+            "departureTime": "07:35",
+            "headsign": "1G FINANZA",
+            "note": "",
+            "stops": [
+              {
+                "stopId": "264",
+                "name": "PIAZZALE STAZIONE F.S.",
+                "time": "07:35",
+                "isEstimated": false
+              },
+              {
+                "stopId": "242",
+                "name": "VIALE XXV APRILE fronte Corte Appello",
+                "time": "07:36",
+                "isEstimated": false
+              },
+              {
+                "stopId": "240",
+                "name": "VIALE XXV APRILE fronte Via Carabba",
+                "time": "07:37",
+                "isEstimated": false
+              },
+              {
+                "stopId": "401",
+                "name": "VIA BETAO CESIDIO Santanza",
+                "time": "07:38",
+                "isEstimated": false
+              },
+              {
+                "stopId": "402",
+                "name": "VIA BEATO CESIDIO Piazza Italia",
+                "time": "07:39",
+                "isEstimated": false
+              },
+              {
+                "stopId": "404",
+                "name": "Via Paolucci S.Barbara piazza Ayala",
+                "time": "07:39",
+                "isEstimated": false
+              },
+              {
+                "stopId": "406",
+                "name": "VIA AMITERNUM incr. Piccinini fronte bar",
+                "time": "07:40",
+                "isEstimated": false
+              },
+              {
+                "stopId": "408",
+                "name": "VIA AMITERNUM lato Via Milonia/edicola",
+                "time": "07:41",
+                "isEstimated": false
+              },
+              {
+                "stopId": "410",
+                "name": "VIA DA VINCI fronte Regione Abruzzo",
+                "time": "07:42",
+                "isEstimated": false
+              },
+              {
+                "stopId": "412",
+                "name": "VIA DA VINCI lato cinema front scuole",
+                "time": "07:43",
+                "isEstimated": false
+              },
+              {
+                "stopId": "413",
+                "name": "Via Da Vinci A24 fronte Via Carducci",
+                "time": "07:44",
+                "isEstimated": false
+              },
+              {
+                "stopId": "415",
+                "name": "V. COMUNITA' EUROPEA lato Via Australia",
+                "time": "07:45",
+                "isEstimated": false
+              },
+              {
+                "stopId": "417",
+                "name": "V. COMUNITA' EUROPEA lat Via Stati Uniti",
+                "time": "07:46",
+                "isEstimated": false
+              },
+              {
+                "stopId": "420",
+                "name": "VIA MANZONI fronte Via Madonna d. Grazie",
+                "time": "07:47",
+                "isEstimated": false
+              },
+              {
+                "stopId": "298",
+                "name": "UNIVERSITA' Via Vetoio",
+                "time": "07:48",
+                "isEstimated": false
+              },
+              {
+                "stopId": "296",
+                "name": "Via Vetoio fronte via Morgagni",
+                "time": "07:49",
+                "isEstimated": false
+              },
+              {
+                "stopId": "300",
+                "name": "Via Borsellino lato centro sportivo",
+                "time": "07:50",
+                "isEstimated": false
+              },
+              {
+                "stopId": "302",
+                "name": "VIA BORSELLINO lato Vigili del Fuoco",
+                "time": "07:51",
+                "isEstimated": false
+              },
+              {
+                "stopId": "339",
+                "name": "Viale Fiamme Gialle fronte Via Poppleto",
+                "time": "07:52",
+                "isEstimated": false
+              },
+              {
+                "stopId": "315",
+                "name": "Viale Fiamme Gialle varco1 fronte GDF",
+                "time": "07:53",
+                "isEstimated": false
+              },
+              {
+                "stopId": "316",
+                "name": "Viale Fiamme Gialle varco2 fronte GDF",
+                "time": "07:54",
+                "isEstimated": false
+              },
+              {
+                "stopId": "317",
+                "name": "VIALE FIAMME GIALLE varco3 fronte GDF",
+                "time": "07:54",
+                "isEstimated": false
+              },
+              {
+                "stopId": "320",
+                "name": "CAPOLINEA GDF varco3 Viale Fiamme Gialle",
+                "time": "08:05",
+                "isEstimated": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "0_2",
+        "originName": "TERMINALBUS",
+        "destinationName": "CAPOLINEA GDF varco3 Viale Fiamme Gialle",
+        "departures": [
+          "07:15",
+          "07:35",
+          "07:43",
+          "07:56",
+          "08:00",
+          "08:20",
+          "08:50",
+          "09:10",
+          "09:40",
+          "11:00",
+          "12:20",
+          "13:40",
+          "13:50",
+          "15:00",
+          "16:20",
+          "17:40",
+          "19:00",
+          "20:20"
+        ],
+        "stops": [
+          {
+            "stopId": "2",
+            "name": "TERMINALBUS",
+            "time": "07:43",
+            "isEstimated": false
+          },
+          {
+            "stopId": "74",
+            "name": "Via Della Crocetta - lato edicola",
+            "time": "07:44",
+            "isEstimated": false
+          },
+          {
+            "stopId": "72",
+            "name": "PIAZZALE CENCIONI stadio Gran Sasso A",
+            "time": "07:44",
+            "isEstimated": false
+          },
+          {
+            "stopId": "54",
+            "name": "VIA PANELLA lato caserma",
+            "time": "07:45",
+            "isEstimated": false
+          },
+          {
+            "stopId": "28",
+            "name": "Viale Gran Sasso lato Stadio Fattori",
+            "time": "07:45",
+            "isEstimated": false
+          },
+          {
+            "stopId": "53",
+            "name": "FONTANA LUMINOSA",
+            "time": "07:46",
+            "isEstimated": false
+          },
+          {
+            "stopId": "27",
+            "name": "Viale Gran Sasso lato Castello",
+            "time": "07:47",
+            "isEstimated": false
+          },
+          {
+            "stopId": "30",
+            "name": "Viale Croce Rossa bivio Via Moscardelli",
+            "time": "07:48",
+            "isEstimated": false
+          },
+          {
+            "stopId": "32",
+            "name": "VIALE CROCE ROSSA bv. Via Monte Camicia",
+            "time": "07:48",
+            "isEstimated": false
+          },
+          {
+            "stopId": "34",
+            "name": "VIALE CROCE ROSSA bivio Valle Pretara",
+            "time": "07:49",
+            "isEstimated": false
+          },
+          {
+            "stopId": "36",
+            "name": "VIALE CROCE ROSSA bivio Via San Sisto",
+            "time": "07:50",
+            "isEstimated": false
+          },
+          {
+            "stopId": "401",
+            "name": "VIA BETAO CESIDIO Santanza",
+            "time": "07:51",
+            "isEstimated": false
+          },
+          {
+            "stopId": "402",
+            "name": "VIA BEATO CESIDIO Piazza Italia",
+            "time": "07:52",
+            "isEstimated": false
+          },
+          {
+            "stopId": "404",
+            "name": "Via Paolucci S.Barbara piazza Ayala",
+            "time": "07:53",
+            "isEstimated": false
+          },
+          {
+            "stopId": "406",
+            "name": "VIA AMITERNUM incr. Piccinini fronte bar",
+            "time": "07:53",
+            "isEstimated": false
+          },
+          {
+            "stopId": "408",
+            "name": "VIA AMITERNUM lato Via Milonia/edicola",
+            "time": "07:54",
+            "isEstimated": false
+          },
+          {
+            "stopId": "410",
+            "name": "VIA DA VINCI fronte Regione Abruzzo",
+            "time": "07:55",
+            "isEstimated": false
+          },
+          {
+            "stopId": "412",
+            "name": "VIA DA VINCI lato cinema front scuole",
+            "time": "07:56",
+            "isEstimated": false
+          },
+          {
+            "stopId": "413",
+            "name": "Via Da Vinci A24 fronte Via Carducci",
+            "time": "07:56",
+            "isEstimated": false
+          },
+          {
+            "stopId": "428",
+            "name": "Ctr. Romani Via Carducci fronte scuole",
+            "time": "07:57",
+            "isEstimated": false
+          },
+          {
+            "stopId": "410",
+            "name": "VIA DA VINCI fronte Regione Abruzzo",
+            "time": "07:58",
+            "isEstimated": false
+          },
+          {
+            "stopId": "412",
+            "name": "VIA DA VINCI lato cinema front scuole",
+            "time": "07:59",
+            "isEstimated": false
+          },
+          {
+            "stopId": "413",
+            "name": "Via Da Vinci A24 fronte Via Carducci",
+            "time": "08:00",
+            "isEstimated": false
+          },
+          {
+            "stopId": "278",
+            "name": "Via dei Medici lato Via Ficara",
+            "time": "08:02",
+            "isEstimated": false
+          },
+          {
+            "stopId": "277",
+            "name": "VIA FICARA I Scuola",
+            "time": "08:02",
+            "isEstimated": false
+          },
+          {
+            "stopId": "279",
+            "name": "Via Ficara (Piazza D'Arti)",
+            "time": "08:02",
+            "isEstimated": false
+          },
+          {
+            "stopId": "298",
+            "name": "UNIVERSITA' Via Vetoio",
+            "time": "08:03",
+            "isEstimated": false
+          },
+          {
+            "stopId": "296",
+            "name": "Via Vetoio fronte via Morgagni",
+            "time": "08:04",
+            "isEstimated": false
+          },
+          {
+            "stopId": "300",
+            "name": "Via Borsellino lato centro sportivo",
+            "time": "08:05",
+            "isEstimated": false
+          },
+          {
+            "stopId": "302",
+            "name": "VIA BORSELLINO lato Vigili del Fuoco",
+            "time": "08:06",
+            "isEstimated": false
+          },
+          {
+            "stopId": "339",
+            "name": "Viale Fiamme Gialle fronte Via Poppleto",
+            "time": "08:07",
+            "isEstimated": false
+          },
+          {
+            "stopId": "315",
+            "name": "Viale Fiamme Gialle varco1 fronte GDF",
+            "time": "08:08",
+            "isEstimated": false
+          },
+          {
+            "stopId": "316",
+            "name": "Viale Fiamme Gialle varco2 fronte GDF",
+            "time": "08:09",
+            "isEstimated": false
+          },
+          {
+            "stopId": "317",
+            "name": "VIALE FIAMME GIALLE varco3 fronte GDF",
+            "time": "08:10",
+            "isEstimated": false
+          },
+          {
+            "stopId": "320",
+            "name": "CAPOLINEA GDF varco3 Viale Fiamme Gialle",
+            "time": "08:20",
+            "isEstimated": false
+          }
+        ],
+        "serviceId": "2",
+        "serviceLabel": "Sabato",
+        "dataWarning": "Questo calendario include 8 varianti di percorso; ogni corsa conserva il proprio elenco di fermate.",
+        "trips": [
+          {
+            "id": "1487",
+            "departureTime": "07:15",
+            "headsign": "1G FINANZA",
+            "note": "",
+            "stops": [
+              {
+                "stopId": "2",
+                "name": "TERMINALBUS",
+                "time": "07:15",
+                "isEstimated": false
+              },
+              {
+                "stopId": "74",
+                "name": "Via Della Crocetta - lato edicola",
+                "time": "07:16",
+                "isEstimated": false
+              },
+              {
+                "stopId": "72",
+                "name": "PIAZZALE CENCIONI stadio Gran Sasso A",
+                "time": "07:17",
+                "isEstimated": false
+              },
+              {
+                "stopId": "54",
+                "name": "VIA PANELLA lato caserma",
+                "time": "07:19",
+                "isEstimated": false
+              },
+              {
+                "stopId": "28",
+                "name": "Viale Gran Sasso lato Stadio Fattori",
+                "time": "07:21",
+                "isEstimated": false
+              },
+              {
+                "stopId": "53",
+                "name": "FONTANA LUMINOSA",
+                "time": "07:21",
+                "isEstimated": false
+              },
+              {
+                "stopId": "27",
+                "name": "Viale Gran Sasso lato Castello",
+                "time": "07:22",
+                "isEstimated": false
+              },
+              {
+                "stopId": "30",
+                "name": "Viale Croce Rossa bivio Via Moscardelli",
+                "time": "07:24",
+                "isEstimated": false
+              },
+              {
+                "stopId": "32",
+                "name": "VIALE CROCE ROSSA bv. Via Monte Camicia",
+                "time": "07:25",
+                "isEstimated": false
+              },
+              {
+                "stopId": "34",
+                "name": "VIALE CROCE ROSSA bivio Valle Pretara",
+                "time": "07:26",
+                "isEstimated": false
+              },
+              {
+                "stopId": "36",
+                "name": "VIALE CROCE ROSSA bivio Via San Sisto",
+                "time": "07:28",
+                "isEstimated": false
+              },
+              {
+                "stopId": "401",
+                "name": "VIA BETAO CESIDIO Santanza",
+                "time": "07:31",
+                "isEstimated": false
+              },
+              {
+                "stopId": "402",
+                "name": "VIA BEATO CESIDIO Piazza Italia",
+                "time": "07:32",
+                "isEstimated": false
+              },
+              {
+                "stopId": "404",
+                "name": "Via Paolucci S.Barbara piazza Ayala",
+                "time": "07:32",
+                "isEstimated": false
+              },
+              {
+                "stopId": "406",
+                "name": "VIA AMITERNUM incr. Piccinini fronte bar",
+                "time": "07:33",
+                "isEstimated": false
+              },
+              {
+                "stopId": "408",
+                "name": "VIA AMITERNUM lato Via Milonia/edicola",
+                "time": "07:34",
+                "isEstimated": false
+              },
+              {
+                "stopId": "410",
+                "name": "VIA DA VINCI fronte Regione Abruzzo",
+                "time": "07:35",
+                "isEstimated": false
+              },
+              {
+                "stopId": "412",
+                "name": "VIA DA VINCI lato cinema front scuole",
+                "time": "07:35",
+                "isEstimated": false
+              },
+              {
+                "stopId": "413",
+                "name": "Via Da Vinci A24 fronte Via Carducci",
+                "time": "07:36",
+                "isEstimated": false
+              },
+              {
+                "stopId": "415",
+                "name": "V. COMUNITA' EUROPEA lato Via Australia",
+                "time": "07:37",
+                "isEstimated": false
+              },
+              {
+                "stopId": "417",
+                "name": "V. COMUNITA' EUROPEA lat Via Stati Uniti",
+                "time": "07:38",
+                "isEstimated": false
+              },
+              {
+                "stopId": "420",
+                "name": "VIA MANZONI fronte Via Madonna d. Grazie",
+                "time": "07:39",
+                "isEstimated": false
+              },
+              {
+                "stopId": "298",
+                "name": "UNIVERSITA' Via Vetoio",
+                "time": "07:40",
+                "isEstimated": false
+              },
+              {
+                "stopId": "296",
+                "name": "Via Vetoio fronte via Morgagni",
+                "time": "07:40",
+                "isEstimated": false
+              },
+              {
+                "stopId": "300",
+                "name": "Via Borsellino lato centro sportivo",
+                "time": "07:41",
+                "isEstimated": false
+              },
+              {
+                "stopId": "302",
+                "name": "VIA BORSELLINO lato Vigili del Fuoco",
+                "time": "07:42",
+                "isEstimated": false
+              },
+              {
+                "stopId": "339",
+                "name": "Viale Fiamme Gialle fronte Via Poppleto",
+                "time": "07:43",
+                "isEstimated": false
+              },
+              {
+                "stopId": "315",
+                "name": "Viale Fiamme Gialle varco1 fronte GDF",
+                "time": "07:44",
+                "isEstimated": false
+              },
+              {
+                "stopId": "316",
+                "name": "Viale Fiamme Gialle varco2 fronte GDF",
+                "time": "07:44",
+                "isEstimated": false
+              },
+              {
+                "stopId": "317",
+                "name": "VIALE FIAMME GIALLE varco3 fronte GDF",
+                "time": "07:44",
+                "isEstimated": false
+              },
+              {
+                "stopId": "320",
+                "name": "CAPOLINEA GDF varco3 Viale Fiamme Gialle",
+                "time": "07:45",
+                "isEstimated": false
+              }
+            ]
+          },
+          {
+            "id": "1444",
+            "departureTime": "07:35",
+            "headsign": "1G FINANZA",
+            "note": "",
+            "stops": [
+              {
+                "stopId": "264",
+                "name": "PIAZZALE STAZIONE F.S.",
+                "time": "07:35",
+                "isEstimated": false
+              },
+              {
+                "stopId": "242",
+                "name": "VIALE XXV APRILE fronte Corte Appello",
+                "time": "07:36",
+                "isEstimated": false
+              },
+              {
+                "stopId": "240",
+                "name": "VIALE XXV APRILE fronte Via Carabba",
+                "time": "07:37",
+                "isEstimated": false
+              },
+              {
+                "stopId": "401",
+                "name": "VIA BETAO CESIDIO Santanza",
+                "time": "07:38",
+                "isEstimated": false
+              },
+              {
+                "stopId": "402",
+                "name": "VIA BEATO CESIDIO Piazza Italia",
+                "time": "07:39",
+                "isEstimated": false
+              },
+              {
+                "stopId": "404",
+                "name": "Via Paolucci S.Barbara piazza Ayala",
+                "time": "07:39",
+                "isEstimated": false
+              },
+              {
+                "stopId": "406",
+                "name": "VIA AMITERNUM incr. Piccinini fronte bar",
+                "time": "07:40",
+                "isEstimated": false
+              },
+              {
+                "stopId": "408",
+                "name": "VIA AMITERNUM lato Via Milonia/edicola",
+                "time": "07:41",
+                "isEstimated": false
+              },
+              {
+                "stopId": "410",
+                "name": "VIA DA VINCI fronte Regione Abruzzo",
+                "time": "07:42",
+                "isEstimated": false
+              },
+              {
+                "stopId": "412",
+                "name": "VIA DA VINCI lato cinema front scuole",
+                "time": "07:43",
+                "isEstimated": false
+              },
+              {
+                "stopId": "413",
+                "name": "Via Da Vinci A24 fronte Via Carducci",
+                "time": "07:44",
+                "isEstimated": false
+              },
+              {
+                "stopId": "415",
+                "name": "V. COMUNITA' EUROPEA lato Via Australia",
+                "time": "07:45",
+                "isEstimated": false
+              },
+              {
+                "stopId": "417",
+                "name": "V. COMUNITA' EUROPEA lat Via Stati Uniti",
+                "time": "07:46",
+                "isEstimated": false
+              },
+              {
+                "stopId": "420",
+                "name": "VIA MANZONI fronte Via Madonna d. Grazie",
+                "time": "07:47",
+                "isEstimated": false
+              },
+              {
+                "stopId": "298",
+                "name": "UNIVERSITA' Via Vetoio",
+                "time": "07:48",
+                "isEstimated": false
+              },
+              {
+                "stopId": "296",
+                "name": "Via Vetoio fronte via Morgagni",
+                "time": "07:49",
+                "isEstimated": false
+              },
+              {
+                "stopId": "300",
+                "name": "Via Borsellino lato centro sportivo",
+                "time": "07:50",
+                "isEstimated": false
+              },
+              {
+                "stopId": "302",
+                "name": "VIA BORSELLINO lato Vigili del Fuoco",
+                "time": "07:51",
+                "isEstimated": false
+              },
+              {
+                "stopId": "339",
+                "name": "Viale Fiamme Gialle fronte Via Poppleto",
+                "time": "07:52",
+                "isEstimated": false
+              },
+              {
+                "stopId": "315",
+                "name": "Viale Fiamme Gialle varco1 fronte GDF",
+                "time": "07:53",
+                "isEstimated": false
+              },
+              {
+                "stopId": "316",
+                "name": "Viale Fiamme Gialle varco2 fronte GDF",
+                "time": "07:54",
+                "isEstimated": false
+              },
+              {
+                "stopId": "317",
+                "name": "VIALE FIAMME GIALLE varco3 fronte GDF",
+                "time": "07:54",
+                "isEstimated": false
+              },
+              {
+                "stopId": "320",
+                "name": "CAPOLINEA GDF varco3 Viale Fiamme Gialle",
+                "time": "08:05",
+                "isEstimated": false
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "updatedAt": null,
+    "isManual": false,
+    "dataWarning": null,
+    "isCircular": false,
+    "isVisible": true
+  },
+  {
+    "id": "fixture-AR",
+    "code": "fixture-AR",
+    "name": "fixture-AR",
+    "stopCount": 10,
+    "directions": [
+      {
+        "id": "0",
+        "serviceId": "1",
+        "serviceLabel": "",
+        "originName": "Piazza Duomo",
+        "destinationName": "Università",
+        "dataWarning": null,
+        "departures": [
+          "07:10"
+        ],
+        "stops": [
+          {
+            "name": "Piazza Duomo",
+            "stopId": "manual-fixture-a",
+            "time": "07:10",
+            "isEstimated": false
+          },
+          {
+            "name": "Università",
+            "stopId": "manual-fixture-u",
+            "time": "07:30",
+            "isEstimated": true
+          }
+        ],
+        "trips": [
+          {
+            "id": "trip",
+            "departureTime": "07:10",
+            "headsign": "Terminalbus",
+            "note": "",
+            "stops": [
+              {
+                "name": "Piazza Duomo",
+                "stopId": "manual-fixture-a",
+                "time": "07:10",
+                "isEstimated": false
+              },
+              {
+                "name": "Università",
+                "stopId": "manual-fixture-u",
+                "time": "07:30",
+                "isEstimated": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "0",
+        "serviceId": "2",
+        "serviceLabel": "",
+        "originName": "piazza  duomo",
+        "destinationName": "Universita'",
+        "dataWarning": null,
+        "departures": [
+          "07:10"
+        ],
+        "stops": [
+          {
+            "name": "piazza  duomo",
+            "stopId": "manual-fixture-b",
+            "time": "07:10",
+            "isEstimated": false
+          },
+          {
+            "name": "Universita'",
+            "stopId": "manual-fixture-v",
+            "time": "--:--",
+            "isEstimated": false
+          }
+        ],
+        "trips": [
+          {
+            "id": "trip",
+            "departureTime": "07:10",
+            "headsign": "Terminalbus",
+            "note": "",
+            "stops": [
+              {
+                "name": "piazza  duomo",
+                "stopId": "manual-fixture-b",
+                "time": "07:10",
+                "isEstimated": false
+              },
+              {
+                "name": "Universita'",
+                "stopId": "manual-fixture-v",
+                "time": "--:--",
+                "isEstimated": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "1",
+        "serviceId": "FESTIVO",
+        "serviceLabel": "",
+        "originName": "Piazza Duomo ",
+        "destinationName": "Università",
+        "dataWarning": null,
+        "departures": [
+          "07:10"
+        ],
+        "stops": [
+          {
+            "name": "Piazza Duomo ",
+            "stopId": "manual-fixture-c",
+            "time": "07:10",
+            "isEstimated": false
+          },
+          {
+            "name": "Università",
+            "stopId": "manual-fixture-u",
+            "time": "07:30",
+            "isEstimated": true
+          }
+        ],
+        "trips": [
+          {
+            "id": "trip",
+            "departureTime": "07:10",
+            "headsign": "Terminalbus",
+            "note": "",
+            "stops": [
+              {
+                "name": "Piazza Duomo ",
+                "stopId": "manual-fixture-c",
+                "time": "07:10",
+                "isEstimated": false
+              },
+              {
+                "name": "Università",
+                "stopId": "manual-fixture-u",
+                "time": "07:30",
+                "isEstimated": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "updatedAt": "2026-12-10T09:00:00.000",
+    "isManual": true,
+    "dataWarning": null,
+    "isCircular": false,
+    "isVisible": true
+  },
+  {
+    "id": "fixture-NB",
+    "code": "fixture-NB",
+    "name": "fixture-NB",
+    "stopCount": 10,
+    "directions": [
+      {
+        "id": "0",
+        "serviceId": "NIGHT_THSAT",
+        "serviceLabel": "",
+        "originName": "Piazza Duomo",
+        "destinationName": "Terminalbus",
+        "dataWarning": null,
+        "departures": [
+          "24:10"
+        ],
+        "stops": [
+          {
+            "name": "Piazza Duomo",
+            "stopId": "manual-fixture-a",
+            "time": "24:10",
+            "isEstimated": false
+          },
+          {
+            "name": "Terminalbus",
+            "stopId": "manual-fixture-terminal",
+            "time": "24:30",
+            "isEstimated": false
+          }
+        ],
+        "trips": [
+          {
+            "id": "trip",
+            "departureTime": "24:10",
+            "headsign": "Terminalbus",
+            "note": "Solo giovedì e sabato",
+            "stops": [
+              {
+                "name": "Piazza Duomo",
+                "stopId": "manual-fixture-a",
+                "time": "24:10",
+                "isEstimated": false
+              },
+              {
+                "name": "Terminalbus",
+                "stopId": "manual-fixture-terminal",
+                "time": "24:30",
+                "isEstimated": false
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "updatedAt": "2026-12-10T09:00:00.000",
+    "isManual": true,
+    "dataWarning": null,
+    "isCircular": false,
+    "isVisible": true
+  },
+  {
+    "id": "fixture-legacy",
+    "code": "fixture-legacy",
+    "name": "fixture-legacy",
+    "stopCount": 10,
+    "directions": [
+      {
+        "id": "0",
+        "serviceId": "1",
+        "serviceLabel": "",
+        "originName": "Piazza Duomo ",
+        "destinationName": "Università",
+        "dataWarning": null,
+        "departures": [
+          "07:10",
+          "08:10"
+        ],
+        "stops": [
+          {
+            "name": "Piazza Duomo ",
+            "stopId": "manual-fixture-c",
+            "time": "07:10",
+            "isEstimated": false
+          },
+          {
+            "name": "Università",
+            "stopId": "manual-fixture-u",
+            "time": "07:30",
+            "isEstimated": true
+          }
+        ]
+      }
+    ],
+    "updatedAt": "2026-12-10T09:00:00.000",
+    "isManual": true,
+    "dataWarning": null,
+    "isCircular": false,
+    "isVisible": false
+  },
+  {
+    "id": "fixture-A",
+    "code": "fixture-A",
+    "name": "fixture-A",
+    "stopCount": 10,
+    "directions": [
+      {
+        "id": "0",
+        "serviceId": "1",
+        "serviceLabel": "",
+        "originName": "Piazza Duomo",
+        "destinationName": "Università",
+        "dataWarning": null,
+        "departures": [
+          "07:10"
+        ],
+        "stops": [
+          {
+            "name": "Piazza Duomo",
+            "stopId": "manual-fixture-a",
+            "time": "07:10",
+            "isEstimated": false
+          },
+          {
+            "name": "Università",
+            "stopId": "manual-fixture-u",
+            "time": "07:30",
+            "isEstimated": true
+          }
+        ],
+        "trips": [
+          {
+            "id": "trip",
+            "departureTime": "07:10",
+            "headsign": "Terminalbus",
+            "note": "",
+            "stops": [
+              {
+                "name": "Piazza Duomo",
+                "stopId": "manual-fixture-a",
+                "time": "07:10",
+                "isEstimated": false
+              },
+              {
+                "name": "Università",
+                "stopId": "manual-fixture-u",
+                "time": "07:30",
+                "isEstimated": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "1",
+        "serviceId": "1",
+        "serviceLabel": "",
+        "originName": "piazza  duomo",
+        "destinationName": "Universita'",
+        "dataWarning": null,
+        "departures": [
+          "07:10"
+        ],
+        "stops": [
+          {
+            "name": "piazza  duomo",
+            "stopId": "manual-fixture-b",
+            "time": "07:10",
+            "isEstimated": false
+          },
+          {
+            "name": "Universita'",
+            "stopId": "manual-fixture-v",
+            "time": "--:--",
+            "isEstimated": false
+          }
+        ],
+        "trips": [
+          {
+            "id": "trip",
+            "departureTime": "07:10",
+            "headsign": "Terminalbus",
+            "note": "",
+            "stops": [
+              {
+                "name": "piazza  duomo",
+                "stopId": "manual-fixture-b",
+                "time": "07:10",
+                "isEstimated": false
+              },
+              {
+                "name": "Universita'",
+                "stopId": "manual-fixture-v",
+                "time": "--:--",
+                "isEstimated": false
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "updatedAt": "2026-12-10T09:00:00.000",
+    "isManual": true,
+    "dataWarning": null,
+    "isCircular": true,
+    "isVisible": true
+  }
+]
