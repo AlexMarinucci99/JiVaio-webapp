@@ -319,5 +319,7 @@
   "Fermata da mantenere": "Остановка, которую нужно сохранить",
   "Unisci": "Объединить",
   "Cerca fermata": "Поиск остановок",
-  "Nessuna fermata trovata.": "Остановки не найдены."
+  "Nessuna fermata trovata.": "Остановки не найдены.",
+  "Nome fermata già in uso.": "Название остановки уже используется.",
+  "Il nome della fermata è obbligatorio.": "Укажите название остановки."
 }

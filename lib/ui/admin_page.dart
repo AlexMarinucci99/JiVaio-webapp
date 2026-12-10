@@ -523,9 +523,11 @@ class _AdminPageState extends State<AdminPage> {
       await action();
     } catch (error) {
       if (!mounted) return;
-      final message = error is CloudConflict
-          ? error.toString()
-          : 'Operazione non riuscita. Controlla la connessione e riprova.';
+      final message = switch (error) {
+        StopNameInUse() => 'Nome fermata già in uso.',
+        CloudConflict() => error.toString(),
+        _ => 'Operazione non riuscita. Controlla la connessione e riprova.',
+      };
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: TText(message)));
     }
@@ -734,6 +736,17 @@ class _AdminPageState extends State<AdminPage> {
         final line = TransitLine.fromJson(row);
         if (line.id.trim().isEmpty) {
           throw const FormatException('Una linea non ha un identificativo.');
+        }
+        for (final direction in line.directions) {
+          final stops = [
+            ...direction.stops,
+            for (final trip in direction.trips) ...trip.stops,
+          ];
+          if (stops.any((stop) => stopNameKey(stop.name).isEmpty)) {
+            throw const FormatException(
+              'Il nome della fermata è obbligatorio.',
+            );
+          }
         }
         importedLines.add(line);
       }
@@ -2418,7 +2431,7 @@ String? _validateStopRows(String? value) {
     final row = rows[i].trim();
     if (row.isEmpty) continue;
     final parts = row.split('|');
-    if (parts.first.trim().isEmpty) {
+    if (stopNameKey(parts.first).isEmpty) {
       return 'Indica il nome della fermata alla riga ${i + 1}';
     }
     if (parts.length > 1) {

@@ -24,6 +24,10 @@ class CloudConflict implements Exception {
       'I dati sono cambiati in un altro browser. Ricarica e confronta le modifiche prima di salvare.';
 }
 
+class StopNameInUse implements Exception {
+  const StopNameInUse();
+}
+
 class CloudTransitRepository {
   CloudTransitRepository(this.client);
   final SupabaseClient client;
@@ -49,7 +53,10 @@ class CloudTransitRepository {
     try {
       await client.rpc(rpc, params: params);
     } on PostgrestException catch (error) {
-      if (const {'40001', '23505', 'P0002'}.contains(error.code)) {
+      if (rpc == 'jivaio_rename_stop' && error.code == 'J0001') {
+        throw const StopNameInUse();
+      }
+      if (const {'40001', 'P0002'}.contains(error.code)) {
         throw const CloudConflict();
       }
       rethrow;
