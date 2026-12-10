@@ -305,5 +305,19 @@
   "Natale": "Weihnachten",
   "Santo Stefano": "Stephanstag",
   "San Massimo, patrono dell'Aquila": "Heiliger Maximus, Schutzpatron von L’Aquila",
-  "Oggi è {festa}: sono attivi gli orari festivi, con possibili riduzioni. Controlla gli avvisi AMA prima di partire.": "Heute ist {festa}. Es gilt der Feiertagsfahrplan mit möglichen Einschränkungen. Prüfen Sie vor der Abfahrt die AMA-Meldungen."
+  "Oggi è {festa}: sono attivi gli orari festivi, con possibili riduzioni. Controlla gli avvisi AMA prima di partire.": "Heute ist {festa}. Es gilt der Feiertagsfahrplan mit möglichen Einschränkungen. Prüfen Sie vor der Abfahrt die AMA-Meldungen.",
+  "Calcolato dalle corse": "Aus den Fahrten berechnet",
+  "Nuova fermata: «{name}».": "Neue Haltestelle: „{name}“.",
+  "Se è un refuso, forse intendevi «{name}».": "Falls es ein Tippfehler ist: Meinten Sie „{name}“?",
+  "Usa «{name}»": "„{name}“ verwenden",
+  "Linee interessate: {count}": "Betroffene Linien: {count}",
+  "Rinomina fermata": "Haltestelle umbenennen",
+  "Nome fermata": "Haltestellenname",
+  "Rinomina": "Umbenennen",
+  "Unisci con…": "Zusammenführen mit…",
+  "Unisci «{name}»": "„{name}“ zusammenführen",
+  "Fermata da mantenere": "Beizubehaltende Haltestelle",
+  "Unisci": "Zusammenführen",
+  "Cerca fermata": "Haltestelle suchen",
+  "Nessuna fermata trovata.": "Keine Haltestelle gefunden."
 }

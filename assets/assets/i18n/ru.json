@@ -305,5 +305,19 @@
   "Natale": "Рождество",
   "Santo Stefano": "День святого Стефана",
   "San Massimo, patrono dell'Aquila": "День святого Максима, покровителя Л’Акуилы",
-  "Oggi è {festa}: sono attivi gli orari festivi, con possibili riduzioni. Controlla gli avvisi AMA prima di partire.": "Сегодня {festa}. Действует праздничное расписание, число рейсов может быть сокращено. Перед поездкой проверьте уведомления AMA."
+  "Oggi è {festa}: sono attivi gli orari festivi, con possibili riduzioni. Controlla gli avvisi AMA prima di partire.": "Сегодня {festa}. Действует праздничное расписание, число рейсов может быть сокращено. Перед поездкой проверьте уведомления AMA.",
+  "Calcolato dalle corse": "Рассчитано по рейсам",
+  "Nuova fermata: «{name}».": "Новая остановка: «{name}».",
+  "Se è un refuso, forse intendevi «{name}».": "Если это опечатка, возможно, имелось в виду «{name}».",
+  "Usa «{name}»": "Использовать «{name}»",
+  "Linee interessate: {count}": "Затронуто маршрутов: {count}",
+  "Rinomina fermata": "Переименовать остановку",
+  "Nome fermata": "Название остановки",
+  "Rinomina": "Переименовать",
+  "Unisci con…": "Объединить с…",
+  "Unisci «{name}»": "Объединить «{name}»",
+  "Fermata da mantenere": "Остановка, которую нужно сохранить",
+  "Unisci": "Объединить",
+  "Cerca fermata": "Поиск остановок",
+  "Nessuna fermata trovata.": "Остановки не найдены."
 }
