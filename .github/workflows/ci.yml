@@ -21,7 +21,7 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
-      - run: flutter test --platform chrome
+      - run: flutter test --platform chrome --reporter expanded test/*_ui_test.dart test/alert_editor_test.dart
   node:
     runs-on: ubuntu-latest
     steps:
