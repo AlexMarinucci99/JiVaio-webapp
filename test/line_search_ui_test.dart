@@ -79,4 +79,95 @@ void main() {
     expect(find.text('Fonte AMA'), findsWidgets);
     expect(find.text('Fonti consultate il 2026-11-30'), findsOneWidget);
   });
+  testWidgets('una fermata intermedia apre la variante che la serve', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final language = AppLanguage.forTesting();
+    final store = JivaioStore()..isLoading = false;
+    addTearDown(store.dispose);
+    addTearDown(language.dispose);
+    const origin = TransitStopTime(
+      stopId: 'origin',
+      name: 'Terminalbus',
+      time: '09:00',
+    );
+    const destination = TransitStopTime(
+      stopId: 'dest',
+      name: 'Aquilone',
+      time: '09:30',
+    );
+    const intermediate = TransitStopTime(
+      stopId: 'mid',
+      name: 'Via Amiternum',
+      time: '09:15',
+    );
+    store.lines = const [
+      TransitLine(
+        id: '10',
+        code: '1',
+        name: 'Terminalbus – Aquilone',
+        stopCount: 3,
+        directions: [
+          TransitDirection(
+            id: '0',
+            serviceId: '1',
+            originName: 'Terminalbus',
+            destinationName: 'Aquilone',
+            departures: ['08:00', '09:00'],
+            stops: [],
+            trips: [
+              TransitTrip(
+                id: 'prima',
+                departureTime: '08:00',
+                stops: [origin, destination],
+              ),
+              TransitTrip(
+                id: 'variante',
+                departureTime: '09:00',
+                stops: [origin, intermediate, destination],
+              ),
+            ],
+          ),
+        ],
+      ),
+    ];
+    await tester.pumpWidget(
+      LanguageScope(
+        language: language,
+        child: MaterialApp(
+          home: LinesPage(
+            store: store,
+            loadSearchIndex: () async => const LineSearchIndex.empty(),
+          ),
+          onGenerateRoute: (settings) => MaterialPageRoute<void>(
+            settings: settings,
+            builder: (context) => LineDetailPage(store: store, lineId: '10'),
+          ),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'amiternum');
+    await tester.pumpAndSettle();
+    expect(find.text('Orario alla fermata 09:15'), findsOneWidget);
+    final open = find.ancestor(
+      of: find.text('Apri corsa con questa fermata').last,
+      matching: find.byType(FilledButton),
+    );
+    await tester.ensureVisible(open);
+    await tester.tap(open);
+    await tester.pumpAndSettle();
+    expect(find.text('Corsa delle 09:00'), findsWidgets);
+    expect(find.text('Fermate e orari della corsa'), findsWidgets);
+    final jump = find.text('Vai alla fermata Via Amiternum');
+    await tester.ensureVisible(jump);
+    await tester.tap(jump);
+    await tester.pumpAndSettle();
+    expect(find.text('Via Amiternum'), findsOneWidget);
+    expect(find.text('09:15').hitTestable(), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
 }

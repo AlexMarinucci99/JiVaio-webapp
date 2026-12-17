@@ -11,12 +11,19 @@ class LineSearchMatch {
     this.kind, {
     this.value,
     this.direction,
+    this.trip,
+    this.stopIndex,
     this.sourceUrl,
     this.reviewedAt,
   });
   final LineMatchKind kind;
   final String? value;
   final TransitDirection? direction;
+  final TransitTrip? trip;
+  final int? stopIndex;
+
+  TransitStopTime? get stop =>
+      stopIndex == null ? null : (trip?.stops ?? direction!.stops)[stopIndex!];
   final String? sourceUrl;
   final String? reviewedAt;
 }
@@ -134,9 +141,10 @@ String _normalise(String value) {
   return text.trim().replaceAll(RegExp(r'\s+'), ' ');
 }
 
-bool searchTextMatches(String text, String query) {
-  final target = _normalise(text);
-  final normalisedQuery = _normalise(query);
+bool searchTextMatches(String text, String query) =>
+    _normalisedTextMatches(_normalise(text), _normalise(query));
+
+bool _normalisedTextMatches(String target, String normalisedQuery) {
   if (normalisedQuery.isEmpty) return false;
   if (target.contains(normalisedQuery)) return true;
   const generic = {
@@ -194,7 +202,56 @@ LineSearchMatch? searchLine(
   String query,
   LineSearchIndex index,
 ) {
-  if (_normalise(query).isEmpty) return null;
+  final term = _normalise(query);
+  if (term.isEmpty) return null;
+  final code = _normalise(line.code);
+  if (term == code || term == 'linea $code') {
+    return const LineSearchMatch(LineMatchKind.line);
+  }
+  if (RegExp(r'^(linea )?[0-9]+[a-z]?$').hasMatch(term)) return null;
+
+  // A line can have dozens of trips through the same stop. Score each name once.
+  final ranks = <String, int>{};
+  int rankName(String name) => ranks.putIfAbsent(name, () {
+    final target = _normalise(name);
+    if (target == term) return 3;
+    if (target.contains(term)) return 2;
+    return _normalisedTextMatches(target, term) ? 1 : 0;
+  });
+
+  var best = 0;
+  LineSearchMatch? match;
+  void visit(TransitDirection direction, TransitTrip? trip) {
+    final stops = trip?.stops ?? direction.stops;
+    for (final (i, stop) in stops.indexed) {
+      final rank = rankName(stop.name);
+      if (rank == 0) continue;
+      final intermediate = trip != null && i > 0 && i < stops.length - 1;
+      final score =
+          rank * 8 +
+          (trip == null ? 0 : 4) +
+          (intermediate ? 2 : 0) +
+          (stop.time.isNotEmpty && stop.time != '--:--' ? 1 : 0);
+      if (score <= best) continue;
+      best = score;
+      match = LineSearchMatch(
+        LineMatchKind.stop,
+        value: stop.name,
+        direction: direction,
+        trip: trip,
+        stopIndex: i,
+      );
+    }
+  }
+
+  for (final direction in directions) {
+    for (final trip in direction.trips) {
+      visit(direction, trip);
+    }
+    visit(direction, null);
+  }
+  if (match != null) return match;
+
   if (searchTextMatches('Linea ${line.code} ${line.name}', query)) {
     return const LineSearchMatch(LineMatchKind.line);
   }
@@ -204,21 +261,6 @@ LineSearchMatch? searchLine(
       query,
     )) {
       return LineSearchMatch(LineMatchKind.direction, direction: direction);
-    }
-  }
-  for (final direction in directions) {
-    final stops = [
-      ...direction.stops,
-      for (final trip in direction.trips) ...trip.stops,
-    ];
-    for (final stop in stops) {
-      if (searchTextMatches(stop.name, query)) {
-        return LineSearchMatch(
-          LineMatchKind.stop,
-          value: stop.name,
-          direction: direction,
-        );
-      }
     }
   }
   final extra = index.forLine(line);
