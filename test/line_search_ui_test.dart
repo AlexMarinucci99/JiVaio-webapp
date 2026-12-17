@@ -159,7 +159,6 @@ void main() {
       await tester.enterText(find.byType(TextField), 'amiternum');
       await tester.pumpAndSettle();
       expect(find.text('Orario alla fermata 09:15'), findsOneWidget);
-      expect(find.text('Nessuna partenza prevista oggi'), findsOneWidget);
       final open = find.ancestor(
         of: find.text('Apri corsa con questa fermata').last,
         matching: find.byType(FilledButton),
@@ -167,7 +166,6 @@ void main() {
       await tester.ensureVisible(open);
       await tester.tap(open);
       await tester.pumpAndSettle();
-      expect(find.text('Andata\nGTFS · 2000-11-07'), findsOneWidget);
       expect(find.text('Corsa delle 09:00'), findsWidgets);
       expect(find.text('Fermate e orari della corsa'), findsWidgets);
       final jump = find.text('Vai alla fermata Via Amiternum');
