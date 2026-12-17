@@ -373,5 +373,7 @@
   "Tocca un orario per vedere le fermate e i passaggi.": "Tippe auf eine Uhrzeit, um Haltestellen und Zeiten zu sehen.",
   "Verso {destination}": "Richtung {destination}",
   "Cancella ricerca": "Suche löschen",
-  "Cerca": "Suchen"
+  "Cerca": "Suchen",
+  "Feriale": "Werktag",
+  "Notturno": "Nacht"
 }

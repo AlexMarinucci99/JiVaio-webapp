@@ -264,10 +264,7 @@ void main() {
       // Sunday 20 December 2026, 08:00 in L'Aquila.
       await pumpLines(tester, DateTime.utc(2026, 12, 20, 7));
       expect(find.text('Nessun servizio oggi'), findsWidgets);
-      expect(
-        find.text('Prima partenza domani alle 07:00'),
-        findsOneWidget,
-      );
+      expect(find.text('Prima partenza domani alle 07:00'), findsOneWidget);
       await openLine(tester, 'Vedi orari e fermate');
       expect(
         find.text('Nessuna corsa oggi nei dati disponibili'),

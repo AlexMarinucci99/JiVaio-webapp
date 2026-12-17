@@ -14,6 +14,7 @@ import '../services/timetable_order.dart';
 import '../services/line_stop_search.dart';
 import '../services/display_names.dart';
 import '../theme/jivaio_theme.dart';
+import 'calendar_style.dart';
 import 'holiday_notice.dart';
 import 'jivaio_app.dart';
 import 'line_map_card.dart';
@@ -335,9 +336,17 @@ class _LinesPageState extends State<LinesPage> {
                     icon: Icons.search_off,
                   ),
                 ] else ...[
-                  TText(
-                    '${pairs.length} ${pairs.length == 1 ? 'linea' : 'linee'}',
-                    style: Theme.of(context).textTheme.bodyMedium,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 16,
+                    runSpacing: 6,
+                    children: [
+                      TText(
+                        '${pairs.length} ${pairs.length == 1 ? 'linea' : 'linee'}',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const CalendarLegend(),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   _LineGrid(pairs: pairs, store: widget.store),
@@ -609,6 +618,11 @@ class _LineCard extends StatelessWidget {
                             ),
                             _SmallPill(
                               icon: Icons.calendar_month_outlined,
+                              tint: line.isCircular
+                                  ? calendarColorOf(direction)
+                                  : today == null
+                                  ? JivaioColors.secondary
+                                  : calendarColorOf(today),
                               label: line.isCircular
                                   ? _directionServiceTitle(
                                       line,
@@ -775,6 +789,7 @@ class _LineCard extends StatelessWidget {
                           departure.direction,
                           departure.time,
                         ),
+                        color: calendarColorOf(departure.direction),
                       ),
                   ],
                 ),
@@ -1269,24 +1284,19 @@ class _ScheduleBanner extends StatelessWidget {
     final day = schedule.day;
     final isToday = day != null && day == romeServiceDay(currentInstant());
     final label = tr(context, scheduleDayLabel(direction));
+    final color = calendarColorOf(direction);
     if (isToday) {
       return Row(
         children: [
-          const Icon(
-            Icons.event_available_outlined,
-            size: 18,
-            color: JivaioColors.blue,
-          ),
+          Icon(Icons.event_available_outlined, size: 18, color: color),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               trFormat(context, 'Orario di oggi · {calendar}', {
                 'calendar': label,
               }),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: JivaioColors.blue,
-              ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(fontWeight: FontWeight.w700, color: color),
             ),
           ),
         ],
@@ -1427,6 +1437,7 @@ class _DirectionDetailState extends State<_DirectionDetail> {
     final departures = {for (final time in direction.departures) time.trim()}
         .toList();
     final departureOrder = timetableOrder(departures);
+    final calendarColor = calendarColorOf(direction);
     final selectedTrip = trips.isEmpty || _selectedTripIndex < 0
         ? null
         : trips[_selectedTripIndex.clamp(0, trips.length - 1).toInt()];
@@ -1466,12 +1477,22 @@ class _DirectionDetailState extends State<_DirectionDetail> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  trFormat(context, 'Orari di partenza · {calendar}', {
-                    'calendar': tr(context, scheduleDayLabel(direction)),
-                  }),
-                  style: Theme.of(context).textTheme.titleMedium,
+                Row(
+                  children: [
+                    CalendarDot(color: calendarColor, size: 12),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        trFormat(context, 'Orari di partenza · {calendar}', {
+                          'calendar': tr(context, scheduleDayLabel(direction)),
+                        }),
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                  ],
                 ),
+                const SizedBox(height: 6),
+                CalendarLegend(active: calendarKindOf(direction)),
                 if (trips.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   TText(
@@ -1496,6 +1517,7 @@ class _DirectionDetailState extends State<_DirectionDetail> {
                                     departures[index],
                                   ),
                                   large: true,
+                                  color: calendarColor,
                                 ),
                               )
                               .toList()
@@ -1510,6 +1532,15 @@ class _DirectionDetailState extends State<_DirectionDetail> {
                                   ),
                                 ),
                                 selected: i == _selectedTripIndex,
+                                selectedColor: calendarColor.withValues(
+                                  alpha: .14,
+                                ),
+                                checkmarkColor: calendarColor,
+                                side: BorderSide(
+                                  color: i == _selectedTripIndex
+                                      ? calendarColor
+                                      : JivaioColors.border,
+                                ),
                                 onSelected: (_) {
                                   setState(() => _selectedTripIndex = i);
                                   widget.onTripSelected(i);
@@ -1870,9 +1901,14 @@ class _SmallPill extends StatelessWidget {
 }
 
 class _TimePill extends StatelessWidget {
-  const _TimePill({required this.time, this.large = false});
+  const _TimePill({
+    required this.time,
+    this.large = false,
+    this.color = JivaioColors.blue,
+  });
   final String time;
   final bool large;
+  final Color color;
   @override
   Widget build(BuildContext context) => Container(
     padding: EdgeInsets.symmetric(
@@ -1880,7 +1916,7 @@ class _TimePill extends StatelessWidget {
       vertical: large ? 9 : 6,
     ),
     decoration: BoxDecoration(
-      color: JivaioColors.blue,
+      color: color,
       borderRadius: BorderRadius.circular(12),
     ),
     child: TText(

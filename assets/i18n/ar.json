@@ -373,5 +373,7 @@
   "Tocca un orario per vedere le fermate e i passaggi.": "اضغط على موعد لعرض المحطات وأوقات المرور.",
   "Verso {destination}": "باتجاه {destination}",
   "Cancella ricerca": "مسح البحث",
-  "Cerca": "بحث"
+  "Cerca": "بحث",
+  "Feriale": "أيام العمل",
+  "Notturno": "ليلي"
 }
