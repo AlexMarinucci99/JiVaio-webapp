@@ -203,6 +203,7 @@
   "{value} (scolastica)": "{value} (школьный рейс)",
   "{value} (stimato)": "{value} (примерно)",
   "{value}\norario previsto (stima)": "{value}\nожидаемое время (примерно)",
+  "Calendario": "Расписание",
   "Calendario {value}": "Расписание {value}",
   "Circuito {value}": "Кольцевой маршрут {value}",
   "Inizio: {value}": "Начало: {value}",

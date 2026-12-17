@@ -716,16 +716,21 @@ class LineDetailPage extends StatefulWidget {
 
 class _LineDetailPageState extends State<LineDetailPage> {
   final _selectedTrips = ValueNotifier<Map<String, int>>({});
+  final _selectedSchedules = ValueNotifier<Map<String, String>>({});
 
   @override
   void didUpdateWidget(LineDetailPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.lineId != widget.lineId) _selectedTrips.value = {};
+    if (oldWidget.lineId != widget.lineId) {
+      _selectedTrips.value = {};
+      _selectedSchedules.value = {};
+    }
   }
 
   @override
   void dispose() {
     _selectedTrips.dispose();
+    _selectedSchedules.dispose();
     super.dispose();
   }
 
@@ -753,11 +758,13 @@ class _LineDetailPageState extends State<LineDetailPage> {
               stopMatch?.direction?.id ??
               (arguments is String ? arguments : null);
           final directions = _publicDirections(line);
-          final initial = directions.indexWhere(
-            (d) => d.id == requestedDirection,
+          final groups = _directionGroups(line, directions);
+          final initial = groups.indexWhere(
+            (group) => group.schedules.any((d) => d.id == requestedDirection),
           );
           return DefaultTabController(
-            length: directions.length,
+            key: ValueKey(line.id),
+            length: groups.length,
             initialIndex: initial < 0 ? 0 : initial,
             child: PageFrame(
               width: 1040,
@@ -796,8 +803,10 @@ class _LineDetailPageState extends State<LineDetailPage> {
                               style: Theme.of(context).textTheme.bodyLarge,
                             ),
                             _SelectedTripNote(
-                              directions: directions,
+                              groups: groups,
+                              selectedSchedules: _selectedSchedules,
                               selectedTrips: _selectedTrips,
+                              requestedDirection: requestedDirection,
                               stopMatch: stopMatch,
                             ),
                           ],
@@ -826,47 +835,72 @@ class _LineDetailPageState extends State<LineDetailPage> {
                     Builder(
                       builder: (context) {
                         final tabs = [
-                          for (var i = 0; i < directions.length; i++)
-                            Tab(
-                              text: tr(
-                                context,
-                                line.isCircular
-                                    ? _directionServiceTitle(
-                                        line,
-                                        directions[i],
-                                        i,
-                                      )
-                                    : _normalDirectionTitle(directions[i], i),
-                              ),
-                            ),
+                          for (final group in groups)
+                            Tab(text: tr(context, group.title)),
                         ];
+                        final controller = DefaultTabController.of(context);
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             TabBar(isScrollable: true, tabs: tabs),
                             const SizedBox(height: 18),
                             AnimatedBuilder(
-                              animation: DefaultTabController.of(context),
+                              animation: Listenable.merge([
+                                controller,
+                                _selectedSchedules,
+                              ]),
                               builder: (context, _) {
-                                final direction =
-                                    directions[DefaultTabController.of(context)
-                                        .index];
-                                return _DirectionDetail(
-                                  key: ValueKey(direction.id),
-                                  direction: direction,
-                                  line: line,
-                                  publicLines: widget.store.visibleLines,
-                                  isCircular: line.isCircular,
-                                  initialTripIndex:
-                                      _selectedTrips.value[direction.id] ??
-                                      _initialTripIndex(direction, stopMatch),
-                                  stopMatch: stopMatch,
-                                  onTripSelected: (index) {
-                                    _selectedTrips.value = {
-                                      ..._selectedTrips.value,
-                                      direction.id: index,
-                                    };
-                                  },
+                                final group = groups[controller.index];
+                                final direction = _activeSchedule(
+                                  group,
+                                  _selectedSchedules.value,
+                                  requestedDirection,
+                                );
+                                if (direction == null) {
+                                  return const _EmptyState(
+                                    title: 'Orari non disponibili',
+                                    subtitle: 'Nessun orario disponibile per questa direzione.',
+                                    icon: Icons.schedule_outlined,
+                                  );
+                                }
+                                return Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (group.schedules.length > 1) ...[
+                                      _SchedulePicker(
+                                        schedules: group.schedules,
+                                        current: direction,
+                                        onChanged: (id) {
+                                          _selectedSchedules.value = {
+                                            ..._selectedSchedules.value,
+                                            group.title: id,
+                                          };
+                                        },
+                                      ),
+                                      const SizedBox(height: 12),
+                                    ],
+                                    _DirectionDetail(
+                                      key: ValueKey(direction.id),
+                                      direction: direction,
+                                      line: line,
+                                      publicLines: widget.store.visibleLines,
+                                      isCircular: line.isCircular,
+                                      initialTripIndex:
+                                          _selectedTrips.value[direction.id] ??
+                                          _initialTripIndex(
+                                            direction,
+                                            stopMatch,
+                                          ),
+                                      stopMatch: stopMatch,
+                                      onTripSelected: (index) {
+                                        _selectedTrips.value = {
+                                          ..._selectedTrips.value,
+                                          direction.id: index,
+                                        };
+                                      },
+                                    ),
+                                  ],
                                 );
                               },
                             ),
@@ -905,25 +939,34 @@ int _initialTripIndex(TransitDirection direction, LineSearchMatch? match) {
 
 class _SelectedTripNote extends StatelessWidget {
   const _SelectedTripNote({
-    required this.directions,
+    required this.groups,
+    required this.selectedSchedules,
     required this.selectedTrips,
+    required this.requestedDirection,
     this.stopMatch,
   });
 
-  final List<TransitDirection> directions;
+  final List<_DirectionGroup> groups;
+  final ValueNotifier<Map<String, String>> selectedSchedules;
   final LineSearchMatch? stopMatch;
   final ValueNotifier<Map<String, int>> selectedTrips;
+  final String? requestedDirection;
 
   @override
   Widget build(BuildContext context) {
     final tabs = DefaultTabController.of(context);
     return AnimatedBuilder(
-      animation: Listenable.merge([tabs, selectedTrips]),
+      animation: Listenable.merge([tabs, selectedSchedules, selectedTrips]),
       builder: (context, _) {
-        if (directions.isEmpty) return const SizedBox.shrink();
-        final direction =
-            directions[tabs.index.clamp(0, directions.length - 1)];
-        if (direction.trips.isEmpty) return const SizedBox.shrink();
+        if (groups.isEmpty) return const SizedBox.shrink();
+        final direction = _activeSchedule(
+          groups[tabs.index],
+          selectedSchedules.value,
+          requestedDirection,
+        );
+        if (direction == null || direction.trips.isEmpty) {
+          return const SizedBox.shrink();
+        }
         final activeIndex =
             selectedTrips.value[direction.id] ??
             _initialTripIndex(direction, stopMatch);
@@ -944,6 +987,51 @@ class _SelectedTripNote extends StatelessWidget {
       },
     );
   }
+}
+
+class _SchedulePicker extends StatelessWidget {
+  const _SchedulePicker({
+    required this.schedules,
+    required this.current,
+    required this.onChanged,
+  });
+
+  final List<TransitDirection> schedules;
+  final TransitDirection current;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: InputDecorator(
+        decoration: InputDecoration(labelText: tr(context, 'Calendario')),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            isExpanded: true,
+            isDense: true,
+            value: current.id,
+            items: [
+              for (final schedule in schedules)
+                DropdownMenuItem(
+                  value: schedule.id,
+                  child: TText(
+                    schedule.serviceLabel.isEmpty
+                        ? 'Orari generali'
+                        : schedule.serviceLabel,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: (id) {
+              if (id != null) onChanged(id);
+            },
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _DirectionDetail extends StatefulWidget {
@@ -1672,19 +1760,51 @@ List<TransitDirection> _publicDirections(TransitLine line) {
   }).toList();
 }
 
-String _normalDirectionTitle(TransitDirection direction, int index) {
+typedef _DirectionGroup = ({String title, List<TransitDirection> schedules});
+
+List<_DirectionGroup> _directionGroups(
+  TransitLine line,
+  List<TransitDirection> directions,
+) {
+  if (directions.isEmpty) return [];
+  if (line.isCircular) {
+    return [
+      for (final (index, direction) in directions.indexed)
+        (
+          title: _directionServiceTitle(line, direction, index),
+          schedules: [direction],
+        ),
+    ];
+  }
+  final outbound = <TransitDirection>[];
+  final inbound = <TransitDirection>[];
+  for (final (index, direction) in directions.indexed) {
+    (_isReturnDirection(direction, index) ? inbound : outbound).add(direction);
+  }
+  return [
+    (title: 'Andata', schedules: outbound),
+    (title: 'Ritorno', schedules: inbound),
+  ];
+}
+
+TransitDirection? _activeSchedule(
+  _DirectionGroup group,
+  Map<String, String> selected,
+  String? requested,
+) {
+  final id = selected[group.title] ?? requested;
+  for (final direction in group.schedules) {
+    if (direction.id == id) return direction;
+  }
+  return group.schedules.firstOrNull;
+}
+
+bool _isReturnDirection(TransitDirection direction, int index) {
   final id = direction.id.toLowerCase();
   final isReturn =
       id.contains('return') || id.contains('inbound') || id.startsWith('1');
   final isOutbound = id.contains('outbound') || id.startsWith('0');
-  final name = isReturn
-      ? 'Ritorno'
-      : isOutbound
-      ? 'Andata'
-      : (index.isEven ? 'Andata' : 'Ritorno');
-  return direction.serviceLabel.isEmpty
-      ? name
-      : '$name\n${direction.serviceLabel}';
+  return isReturn || (!isOutbound && index.isOdd);
 }
 
 String _directionServiceTitle(

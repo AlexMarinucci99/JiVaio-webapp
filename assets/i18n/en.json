@@ -203,6 +203,7 @@
   "{value} (scolastica)": "{value} (school service)",
   "{value} (stimato)": "{value} (estimated)",
   "{value}\norario previsto (stima)": "{value}\nexpected time (estimate)",
+  "Calendario": "Service calendar",
   "Calendario {value}": "Schedule {value}",
   "Circuito {value}": "Loop {value}",
   "Inizio: {value}": "Start: {value}",

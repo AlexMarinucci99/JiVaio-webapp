@@ -113,7 +113,23 @@ void main() {
           stopCount: 3,
           directions: [
             TransitDirection(
-              id: '0',
+              id: 'manual-outbound',
+              serviceLabel: 'Feriale',
+              originName: 'Terminalbus',
+              destinationName: 'Aquilone',
+              departures: ['07:00'],
+              stops: [],
+            ),
+            TransitDirection(
+              id: 'manual-return',
+              serviceLabel: 'Feriale',
+              originName: 'Aquilone',
+              destinationName: 'Terminalbus',
+              departures: ['10:00'],
+              stops: [],
+            ),
+            TransitDirection(
+              id: '1-gtfs-test',
               serviceLabel: 'GTFS · 2000-11-07',
               gtfsCalendar: GtfsServiceCalendar(
                 startDate: '2000-11-07',
@@ -166,6 +182,19 @@ void main() {
       await tester.ensureVisible(open);
       await tester.tap(open);
       await tester.pumpAndSettle();
+      expect(find.widgetWithText(Tab, 'Andata'), findsOneWidget);
+      expect(find.widgetWithText(Tab, 'Ritorno'), findsOneWidget);
+      expect(tester.widget<TabBar>(find.byType(TabBar)).tabs, hasLength(2));
+      expect(
+        DefaultTabController.of(tester.element(find.byType(TabBar))).index,
+        1,
+      );
+      expect(
+        tester
+            .widget<DropdownButton<String>>(find.byType(DropdownButton<String>))
+            .value,
+        '1-gtfs-test',
+      );
       expect(find.text('Corsa delle 09:00'), findsWidgets);
       expect(find.text('Fermate e orari della corsa'), findsWidgets);
       final jump = find.text('Vai alla fermata Via Amiternum');
@@ -174,6 +203,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Via Amiternum'), findsOneWidget);
       expect(find.text('09:15').hitTestable(), findsWidgets);
+      final calendar = find.byType(DropdownButton<String>);
+      await tester.ensureVisible(calendar);
+      await tester.tap(calendar);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Feriale').last);
+      await tester.pumpAndSettle();
+      expect(find.text('10:00'), findsWidgets);
+      expect(find.text('Vai alla fermata Via Amiternum'), findsNothing);
+
+      final outbound = find.widgetWithText(Tab, 'Andata');
+      await tester.ensureVisible(outbound);
+      await tester.tap(outbound);
+      await tester.pumpAndSettle();
+      expect(find.byType(DropdownButton<String>), findsNothing);
+      expect(find.text('07:00'), findsWidgets);
       expect(tester.takeException(), isNull);
     },
   );
