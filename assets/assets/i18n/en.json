@@ -322,5 +322,12 @@
   "Nessuna fermata trovata.": "No stops found.",
   "Nome fermata già in uso.": "Stop name already in use.",
   "Il nome della fermata è obbligatorio.": "A stop name is required.",
-  "Arrivo {arrival} · Partenza {departure}": "Arrival {arrival} · Departure {departure}"
+  "Arrivo {arrival} · Partenza {departure}": "Arrival {arrival} · Departure {departure}",
+  "Corsa delle {departure} · {origin} → {destination}": "Trip at {departure} · {origin} → {destination}",
+  "Orario alla fermata {time}": "Stop time {time}",
+  "Apri corsa con questa fermata": "Open trip with this stop",
+  "Vai alla fermata {stop}": "Go to stop {stop}",
+  "Fermate e orari della corsa": "Trip stops and times",
+  "Orario non disponibile": "Time unavailable",
+  "Prossime partenze dal capolinea": "Next departures from the terminus"
 }
