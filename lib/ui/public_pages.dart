@@ -15,6 +15,7 @@ import '../services/line_stop_search.dart';
 import '../theme/jivaio_theme.dart';
 import 'holiday_notice.dart';
 import 'jivaio_app.dart';
+import 'line_map_card.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({required this.store, super.key});
@@ -809,13 +810,19 @@ class _LineDetailPageState extends State<LineDetailPage> {
                     _PublicDataWarning(text: line.dataWarning!),
                     const SizedBox(height: 16),
                   ],
-                  if (directions.isEmpty)
+                  if (directions.isEmpty) ...[
+                    LineMapCard(
+                      line: line,
+                      lines: widget.store.visibleLines,
+                      stops: const [],
+                    ),
+                    const SizedBox(height: 12),
                     const _EmptyState(
                       title: 'Orari non disponibili',
                       subtitle: 'Gli orari della linea sono in aggiornamento.',
                       icon: Icons.schedule_outlined,
-                    )
-                  else
+                    ),
+                  ] else
                     Builder(
                       builder: (context) {
                         final tabs = [
@@ -848,6 +855,7 @@ class _LineDetailPageState extends State<LineDetailPage> {
                                   key: ValueKey(direction.id),
                                   direction: direction,
                                   line: line,
+                                  publicLines: widget.store.visibleLines,
                                   isCircular: line.isCircular,
                                   initialTripIndex:
                                       _selectedTrips.value[direction.id] ??
@@ -942,6 +950,7 @@ class _DirectionDetail extends StatefulWidget {
   const _DirectionDetail({
     required this.direction,
     required this.line,
+    required this.publicLines,
     required this.isCircular,
     required this.initialTripIndex,
     required this.onTripSelected,
@@ -950,6 +959,7 @@ class _DirectionDetail extends StatefulWidget {
   });
   final TransitDirection direction;
   final TransitLine line;
+  final List<TransitLine> publicLines;
   final bool isCircular;
   final int initialTripIndex;
   final ValueChanged<int> onTripSelected;
@@ -990,6 +1000,14 @@ class _DirectionDetailState extends State<_DirectionDetail> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        LineMapCard(
+          line: widget.line,
+          lines: widget.publicLines,
+          stops: stops.isEmpty
+              ? trips.expand((trip) => trip.stops).toList()
+              : stops,
+        ),
+        const SizedBox(height: 12),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(20),
