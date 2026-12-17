@@ -14,6 +14,7 @@ import '../services/timetable_order.dart';
 import '../services/line_stop_search.dart';
 import '../services/display_names.dart';
 import '../theme/jivaio_theme.dart';
+import 'calendar_style.dart';
 import 'holiday_notice.dart';
 import 'jivaio_app.dart';
 import 'line_map_card.dart';
@@ -77,7 +78,7 @@ class HomePage extends StatelessWidget {
                   );
                   final alerts = _HomePanel(
                     title: 'Avvisi di servizio',
-                    icon: Icons.notifications_none_outlined,
+                    icon: Icons.campaign_outlined,
                     action: 'Tutti gli avvisi',
                     onAction: () => Navigator.of(context).pushNamed('/alerts'),
                     children: [
@@ -335,9 +336,17 @@ class _LinesPageState extends State<LinesPage> {
                     icon: Icons.search_off,
                   ),
                 ] else ...[
-                  TText(
-                    '${pairs.length} ${pairs.length == 1 ? 'linea' : 'linee'}',
-                    style: Theme.of(context).textTheme.bodyMedium,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 16,
+                    runSpacing: 6,
+                    children: [
+                      TText(
+                        '${pairs.length} ${pairs.length == 1 ? 'linea' : 'linee'}',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const CalendarLegend(),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   _LineGrid(pairs: pairs, store: widget.store),
@@ -382,9 +391,20 @@ class _LineFilters extends StatelessWidget {
   Widget build(BuildContext context) => TextField(
     controller: controller,
     onChanged: onSearchChanged,
+    textInputAction: TextInputAction.search,
     decoration: InputDecoration(
       prefixIcon: const Icon(Icons.search),
       hintText: tr(context, 'Cerca linea, fermata o destinazione'),
+      suffixIcon: controller.text.isEmpty
+          ? null
+          : IconButton(
+              tooltip: tr(context, 'Cancella ricerca'),
+              icon: const Icon(Icons.close),
+              onPressed: () {
+                controller.clear();
+                onSearchChanged('');
+              },
+            ),
     ),
   );
 }
@@ -539,220 +559,290 @@ class _LineCard extends StatelessWidget {
     final next = upcoming.departures.isEmpty
         ? nextDeparture(schedules, now)
         : null;
+    final today0 = romeServiceDay(now);
+    final nextIsTomorrow =
+        next != null &&
+        next.day == DateTime.utc(today0.year, today0.month, today0.day + 1);
+    final minutesToFirst = upcoming.departures.isEmpty
+        ? null
+        : _minutesUntil(upcoming.departures.first.time, now);
+    void open() => Navigator.of(context).pushNamed(
+      '/line/${Uri.encodeComponent(line.id)}',
+      arguments: pair.match?.kind == LineMatchKind.stop
+          ? pair.match
+          : (today ?? direction).id,
+    );
+    // The whole card opens the line: a large target is easier to hit than
+    // the button alone. The button stays as the visible call to action.
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _LineBadge(code: line.code, size: 48),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _lineTitle(context, line),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      if (_showsCodeLabel(context, line)) ...[
-                        const SizedBox(height: 3),
-                        TText(
-                          'Linea ${line.code}',
-                          style: Theme.of(context).textTheme.bodyMedium,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: open,
+        excludeFromSemantics: true,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _LineBadge(code: line.code, size: 48),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _lineTitle(context, line),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
-                      ],
-                      const SizedBox(height: 7),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          _SmallPill(
-                            icon: Icons.location_on,
-                            label:
-                                '${direction.stops.isEmpty ? line.stopCount : direction.stops.length} fermate',
-                          ),
-                          _SmallPill(
-                            icon: Icons.calendar_month_outlined,
-                            label: line.isCircular
-                                ? _directionServiceTitle(
-                                    line,
-                                    direction,
-                                    directionIndex,
-                                  )
-                                : today == null
-                                ? 'Nessun servizio oggi'
-                                : trFormat(context, 'Oggi · {calendar}', {
-                                    'calendar': tr(
-                                      context,
-                                      scheduleDayLabel(today),
-                                    ),
-                                  }),
+                        if (_showsCodeLabel(context, line)) ...[
+                          const SizedBox(height: 3),
+                          TText(
+                            'Linea ${line.code}',
+                            style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            if (pair.match?.value != null) ...[
-              const SizedBox(height: 10),
-              Text(
-                '${tr(context, switch (pair.match!.kind) {
-                  LineMatchKind.stop => 'Fermata nei dati disponibili',
-                  LineMatchKind.historicalStop => 'Fermata da verificare (dati precedenti)',
-                  LineMatchKind.itinerary => 'Località nell’itinerario AMA',
-                  _ => '',
-                })}: ${pair.match!.value}',
-                style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              if (pair.match!.kind == LineMatchKind.itinerary ||
-                  pair.match!.kind == LineMatchKind.historicalStop ||
-                  pair.match!.kind == LineMatchKind.stop) ...[
-                const SizedBox(height: 4),
-                if (pair.match!.kind == LineMatchKind.itinerary)
-                  const TText(
-                    'Una via nel percorso non conferma una fermata: verifica con AMA.',
-                  )
-                else if (pair.match!.kind == LineMatchKind.historicalStop)
-                  const TText(
-                    'Dati precedenti: fermata e servizio sono da verificare con AMA.',
-                  )
-                else
-                  const TText(
-                    'Il percorso può variare: verifica fermata e corse con AMA.',
-                  ),
-                if (pair.match!.trip case final trip?
-                    when trip.departureTime.isNotEmpty)
-                  Text(
-                    trFormat(
-                      context,
-                      'Corsa delle {departure} · {origin} → {destination}',
-                      {
-                        'departure': _serviceTimeLabel(
-                          direction,
-                          trip.departureTime,
+                        const SizedBox(height: 7),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            _SmallPill(
+                              icon: Icons.location_on,
+                              label:
+                                  '${direction.stops.isEmpty ? line.stopCount : direction.stops.length} fermate',
+                            ),
+                            _SmallPill(
+                              icon: Icons.calendar_month_outlined,
+                              tint: line.isCircular
+                                  ? calendarColorOf(direction)
+                                  : today == null
+                                  ? JivaioColors.secondary
+                                  : calendarColorOf(today),
+                              label: line.isCircular
+                                  ? _directionServiceTitle(
+                                      line,
+                                      direction,
+                                      directionIndex,
+                                    )
+                                  : today == null
+                                  ? 'Nessun servizio oggi'
+                                  : trFormat(context, 'Oggi · {calendar}', {
+                                      'calendar': tr(
+                                        context,
+                                        scheduleDayLabel(today),
+                                      ),
+                                    }),
+                            ),
+                          ],
                         ),
-                        'origin': trip.stops.first.name,
-                        'destination': trip.stops.last.name,
-                      },
+                      ],
                     ),
                   ),
-                if (pair.match!.trip != null && pair.match!.stop != null)
-                  Text(
-                    _matchedStopTime(
-                      context,
-                      line,
-                      direction,
-                      pair.match!.trip!,
-                      pair.match!.stop!,
-                    ),
-                  )
-                else
-                  const TText(
-                    'Gli orari indicano partenze della linea, non passaggi alla fermata.',
-                  ),
-                if (pair.match!.reviewedAt != null)
-                  Text(
-                    trFormat(context, 'Fonti consultate il {date}', {
-                      'date': pair.match!.reviewedAt!,
-                    }),
-                  ),
-                if (pair.match!.sourceUrl != null)
-                  TextButton.icon(
-                    onPressed: () => launchUrl(
-                      Uri.parse(pair.match!.sourceUrl!),
-                      mode: LaunchMode.externalApplication,
-                    ),
-                    icon: const Icon(Icons.open_in_new, size: 16),
-                    label: const TText('Fonte AMA'),
-                  ),
-              ],
-            ],
-            const SizedBox(height: 10),
-            TText(
-              pair.match?.trip == null
-                  ? 'Prossime partenze'
-                  : 'Prossime partenze dal capolinea',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: JivaioColors.muted,
-              ),
-            ),
-            const SizedBox(height: 6),
-            if (upcoming.departures.isEmpty) ...[
-              TText(
-                switch (upcoming.emptyReason) {
-                  UpcomingEmptyReason.noTimes => 'Orari da aggiornare',
-                  UpcomingEmptyReason.calendarUnknown =>
-                    'Calendario da verificare',
-                  UpcomingEmptyReason.noneToday =>
-                    'Nessuna partenza prevista oggi',
-                },
-                style: const TextStyle(
-                  color: JivaioColors.secondary,
-                  fontSize: 14,
-                ),
-              ),
-              if (next != null &&
-                  upcoming.emptyReason == UpcomingEmptyReason.noneToday) ...[
-                const SizedBox(height: 4),
-                Text(
-                  trFormat(context, 'Prima partenza {day} alle {time}', {
-                    'day': _dayName(context, next.day),
-                    'time': _departureLabel(line, next.direction, next.time),
-                  }),
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(fontWeight: FontWeight.w600),
-                ),
-              ],
-            ] else
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final departure in upcoming.departures)
-                    _TimePill(
-                      time: _departureLabel(
-                        line,
-                        departure.direction,
-                        departure.time,
-                      ),
-                    ),
                 ],
               ),
-            const SizedBox(height: 10),
-            const Spacer(),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, 44),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  tapTargetSize: MaterialTapTargetSize.padded,
+              if (pair.match?.value != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  '${tr(context, switch (pair.match!.kind) {
+                    LineMatchKind.stop => 'Fermata nei dati disponibili',
+                    LineMatchKind.historicalStop => 'Fermata da verificare (dati precedenti)',
+                    LineMatchKind.itinerary => 'Località nell’itinerario AMA',
+                    _ => '',
+                  })}: ${pair.match!.value}',
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
-                onPressed: () => Navigator.of(context).pushNamed(
-                  '/line/${Uri.encodeComponent(line.id)}',
-                  arguments: pair.match?.kind == LineMatchKind.stop
-                      ? pair.match
-                      : (today ?? direction).id,
-                ),
-                icon: const Icon(Icons.open_in_new, size: 18),
-                label: TText(
-                  pair.match?.trip == null
-                      ? 'Apri linea completa'
-                      : 'Apri corsa con questa fermata',
+                if (pair.match!.kind == LineMatchKind.itinerary ||
+                    pair.match!.kind == LineMatchKind.historicalStop ||
+                    pair.match!.kind == LineMatchKind.stop) ...[
+                  const SizedBox(height: 4),
+                  if (pair.match!.kind == LineMatchKind.itinerary)
+                    const TText(
+                      'Una via nel percorso non conferma una fermata: verifica con AMA.',
+                    )
+                  else if (pair.match!.kind == LineMatchKind.historicalStop)
+                    const TText(
+                      'Dati precedenti: fermata e servizio sono da verificare con AMA.',
+                    )
+                  else
+                    const TText(
+                      'Il percorso può variare: verifica fermata e corse con AMA.',
+                    ),
+                  if (pair.match!.trip case final trip?
+                      when trip.departureTime.isNotEmpty)
+                    Text(
+                      trFormat(
+                        context,
+                        'Corsa delle {departure} · {origin} → {destination}',
+                        {
+                          'departure': _serviceTimeLabel(
+                            direction,
+                            trip.departureTime,
+                          ),
+                          'origin': trip.stops.first.name,
+                          'destination': trip.stops.last.name,
+                        },
+                      ),
+                    ),
+                  if (pair.match!.trip != null && pair.match!.stop != null)
+                    Text(
+                      _matchedStopTime(
+                        context,
+                        line,
+                        direction,
+                        pair.match!.trip!,
+                        pair.match!.stop!,
+                      ),
+                    )
+                  else
+                    const TText(
+                      'Gli orari indicano partenze della linea, non passaggi alla fermata.',
+                    ),
+                  if (pair.match!.reviewedAt != null)
+                    Text(
+                      trFormat(context, 'Fonti consultate il {date}', {
+                        'date': pair.match!.reviewedAt!,
+                      }),
+                    ),
+                  if (pair.match!.sourceUrl != null)
+                    TextButton.icon(
+                      onPressed: () => launchUrl(
+                        Uri.parse(pair.match!.sourceUrl!),
+                        mode: LaunchMode.externalApplication,
+                      ),
+                      icon: const Icon(Icons.open_in_new, size: 16),
+                      label: const TText('Fonte AMA'),
+                    ),
+                ],
+              ],
+              const SizedBox(height: 10),
+              TText(
+                pair.match?.trip == null
+                    ? 'Prossime partenze'
+                    : 'Prossime partenze dal capolinea',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: JivaioColors.muted,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 6),
+              if (upcoming.departures.isEmpty) ...[
+                TText(
+                  switch (upcoming.emptyReason) {
+                    UpcomingEmptyReason.noTimes => 'Orari da aggiornare',
+                    UpcomingEmptyReason.calendarUnknown =>
+                      'Calendario da verificare',
+                    UpcomingEmptyReason.noneToday =>
+                      'Nessuna partenza prevista oggi',
+                  },
+                  style: const TextStyle(
+                    color: JivaioColors.secondary,
+                    fontSize: 14,
+                  ),
+                ),
+                if (next != null &&
+                    upcoming.emptyReason == UpcomingEmptyReason.noneToday) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    nextIsTomorrow
+                        ? trFormat(
+                            context,
+                            'Prima partenza domani alle {time}',
+                            {
+                              'time': _departureLabel(
+                                line,
+                                next.direction,
+                                next.time,
+                              ),
+                            },
+                          )
+                        : trFormat(
+                            context,
+                            'Prima partenza {day} alle {time}',
+                            {
+                              'day': _dayName(context, next.day),
+                              'time': _departureLabel(
+                                line,
+                                next.direction,
+                                next.time,
+                              ),
+                            },
+                          ),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ] else
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final departure in upcoming.departures)
+                      _TimePill(
+                        time: _departureLabel(
+                          line,
+                          departure.direction,
+                          departure.time,
+                        ),
+                        color: calendarColorOf(departure.direction),
+                      ),
+                  ],
+                ),
+              if (minutesToFirst != null && minutesToFirst < 120) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.schedule,
+                      size: 18,
+                      color: JivaioColors.success,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        minutesToFirst == 0
+                            ? tr(context, 'La prossima parte adesso')
+                            : trFormat(
+                                context,
+                                'La prossima parte tra {minutes} min',
+                                {'minutes': '$minutesToFirst'},
+                              ),
+                        style: const TextStyle(
+                          color: JivaioColors.success,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 10),
+              const Spacer(),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    tapTargetSize: MaterialTapTargetSize.padded,
+                  ),
+                  onPressed: open,
+                  icon: const Icon(Icons.arrow_forward, size: 20),
+                  label: TText(
+                    pair.match?.trip == null
+                        ? 'Vedi orari e fermate'
+                        : 'Apri corsa con questa fermata',
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -867,7 +957,16 @@ class _LineDetailPageState extends State<LineDetailPage>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   TextButton.icon(
-                    onPressed: () => Navigator.of(context).maybePop(),
+                    // Opened from a shared link there is nothing to go
+                    // back to: the button then opens the list of lines.
+                    onPressed: () {
+                      final navigator = Navigator.of(context);
+                      if (navigator.canPop()) {
+                        navigator.pop();
+                      } else {
+                        navigator.pushReplacementNamed('/lines');
+                      }
+                    },
                     icon: const Icon(Icons.arrow_back),
                     label: const TText('Torna alle linee'),
                   ),
@@ -892,7 +991,8 @@ class _LineDetailPageState extends State<LineDetailPage>
                               ),
                             ),
                             TText(
-                              line.code.trim().length > 6
+                              line.code.trim().length > 6 ||
+                                      !_showsCodeLabel(context, line)
                                   ? (line.isCircular
                                         ? 'Circolare · ${line.stopCount} fermate'
                                         : '${line.stopCount} fermate')
@@ -941,8 +1041,11 @@ class _LineDetailPageState extends State<LineDetailPage>
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            TabBar(isScrollable: true, tabs: tabs),
-                            const SizedBox(height: 18),
+                            // A single circuit needs no tab to choose.
+                            if (tabs.length > 1) ...[
+                              TabBar(isScrollable: true, tabs: tabs),
+                              const SizedBox(height: 18),
+                            ],
                             AnimatedBuilder(
                               animation: controller,
                               builder: (context, _) {
@@ -981,6 +1084,15 @@ class _LineDetailPageState extends State<LineDetailPage>
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
+                                    if (!line.isCircular &&
+                                        direction.destinationName
+                                            .trim()
+                                            .isNotEmpty) ...[
+                                      _DestinationLine(
+                                        destination: direction.destinationName,
+                                      ),
+                                      const SizedBox(height: 8),
+                                    ],
                                     _ScheduleBanner(schedule: schedule),
                                     const SizedBox(height: 12),
                                     _DirectionDetail(
@@ -1023,12 +1135,24 @@ class _LineDetailPageState extends State<LineDetailPage>
   }
 }
 
+/// The trip shown when the page opens: the next one leaving today, so the
+/// stops and times on screen are those of the bus the person can still
+/// take. After the last trip, or for another day, the first of the day.
 int _firstTripIndex(TransitDirection direction) {
   final distinct = distinctTripIndexes(direction);
   if (distinct.isEmpty) return 0;
-  return distinct[timetableOrder([
-    for (final index in distinct) direction.trips[index].departureTime,
-  ]).first];
+  final ordered = [
+    for (final position in timetableOrder([
+      for (final index in distinct) direction.trips[index].departureTime,
+    ]))
+      distinct[position],
+  ];
+  final now = romeWallTime(currentInstant());
+  for (final index in ordered) {
+    final time = direction.trips[index].departureTime;
+    if (upcomingServiceMinute(direction, time, now) != null) return index;
+  }
+  return ordered.first;
 }
 
 bool _sameStop(TransitStopTime a, TransitStopTime b) =>
@@ -1122,6 +1246,18 @@ _DaySchedule _scheduleFor(List<TransitDirection> schedules, DateTime instant) {
   return (direction: schedules.firstOrNull, day: null);
 }
 
+/// Minutes from now (Rome time) to a departure later today, or null.
+int? _minutesUntil(String time, DateTime instant) {
+  final match = RegExp(r'^(\d{1,2}):([0-5]\d)').firstMatch(time.trim());
+  if (match == null) return null;
+  final minute =
+      (int.parse(match.group(1)!) * 60 + int.parse(match.group(2)!)) %
+      (24 * 60);
+  final now = romeWallTime(instant);
+  final diff = minute - (now.hour * 60 + now.minute);
+  return diff < 0 ? null : diff;
+}
+
 const _amaTimetablesUrl =
     'https://www.ama.laquila.it/linee-e-orari/elenco-linee-ama/';
 
@@ -1148,24 +1284,19 @@ class _ScheduleBanner extends StatelessWidget {
     final day = schedule.day;
     final isToday = day != null && day == romeServiceDay(currentInstant());
     final label = tr(context, scheduleDayLabel(direction));
+    final color = calendarColorOf(direction);
     if (isToday) {
       return Row(
         children: [
-          const Icon(
-            Icons.event_available_outlined,
-            size: 18,
-            color: JivaioColors.blue,
-          ),
+          Icon(Icons.event_available_outlined, size: 18, color: color),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               trFormat(context, 'Orario di oggi · {calendar}', {
                 'calendar': label,
               }),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: JivaioColors.blue,
-              ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(fontWeight: FontWeight.w700, color: color),
             ),
           ),
         ],
@@ -1184,6 +1315,27 @@ class _ScheduleBanner extends StatelessWidget {
   }
 }
 
+class _DestinationLine extends StatelessWidget {
+  const _DestinationLine({required this.destination});
+  final String destination;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      const Icon(Icons.east, size: 20, color: JivaioColors.navy),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Text(
+          trFormat(context, 'Verso {destination}', {
+            'destination': displayStopName(destination),
+          }),
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+      ),
+    ],
+  );
+}
+
 class _NoServiceNotice extends StatelessWidget {
   const _NoServiceNotice({required this.title, required this.subtitle});
   final String title;
@@ -1193,14 +1345,14 @@ class _NoServiceNotice extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: const Color(0xFFFFF7E8),
+      color: JivaioColors.noticeSurface,
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: const Color(0xFFF2DDAE)),
+      border: Border.all(color: JivaioColors.noticeBorder),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.event_busy_outlined, color: Color(0xFF755214)),
+        const Icon(Icons.event_busy_outlined, color: JivaioColors.noticeText),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -1209,14 +1361,17 @@ class _NoServiceNotice extends StatelessWidget {
               TText(
                 title,
                 style: const TextStyle(
-                  color: Color(0xFF755214),
+                  color: JivaioColors.noticeText,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 4),
               TText(
                 subtitle,
-                style: const TextStyle(color: Color(0xFF755214), height: 1.4),
+                style: const TextStyle(
+                  color: JivaioColors.noticeText,
+                  height: 1.4,
+                ),
               ),
               TextButton.icon(
                 style: TextButton.styleFrom(padding: EdgeInsets.zero),
@@ -1282,6 +1437,7 @@ class _DirectionDetailState extends State<_DirectionDetail> {
     final departures = {for (final time in direction.departures) time.trim()}
         .toList();
     final departureOrder = timetableOrder(departures);
+    final calendarColor = calendarColorOf(direction);
     final selectedTrip = trips.isEmpty || _selectedTripIndex < 0
         ? null
         : trips[_selectedTripIndex.clamp(0, trips.length - 1).toInt()];
@@ -1321,12 +1477,29 @@ class _DirectionDetailState extends State<_DirectionDetail> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  trFormat(context, 'Orari di partenza · {calendar}', {
-                    'calendar': tr(context, scheduleDayLabel(direction)),
-                  }),
-                  style: Theme.of(context).textTheme.titleMedium,
+                Row(
+                  children: [
+                    CalendarDot(color: calendarColor, size: 12),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        trFormat(context, 'Orari di partenza · {calendar}', {
+                          'calendar': tr(context, scheduleDayLabel(direction)),
+                        }),
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                  ],
                 ),
+                const SizedBox(height: 6),
+                CalendarLegend(active: calendarKindOf(direction)),
+                if (trips.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  TText(
+                    'Tocca un orario per vedere le fermate e i passaggi.',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
                 const SizedBox(height: 14),
                 if (trips.isEmpty && direction.departures.isEmpty)
                   const TText('Nessun orario disponibile per questa direzione.')
@@ -1344,6 +1517,7 @@ class _DirectionDetailState extends State<_DirectionDetail> {
                                     departures[index],
                                   ),
                                   large: true,
+                                  color: calendarColor,
                                 ),
                               )
                               .toList()
@@ -1358,6 +1532,15 @@ class _DirectionDetailState extends State<_DirectionDetail> {
                                   ),
                                 ),
                                 selected: i == _selectedTripIndex,
+                                selectedColor: calendarColor.withValues(
+                                  alpha: .14,
+                                ),
+                                checkmarkColor: calendarColor,
+                                side: BorderSide(
+                                  color: i == _selectedTripIndex
+                                      ? calendarColor
+                                      : JivaioColors.border,
+                                ),
                                 onSelected: (_) {
                                   setState(() => _selectedTripIndex = i);
                                   widget.onTripSelected(i);
@@ -1706,7 +1889,7 @@ class _SmallPill extends StatelessWidget {
           child: TText(
             label,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 13,
               fontWeight: FontWeight.w700,
               color: tint,
             ),
@@ -1718,9 +1901,14 @@ class _SmallPill extends StatelessWidget {
 }
 
 class _TimePill extends StatelessWidget {
-  const _TimePill({required this.time, this.large = false});
+  const _TimePill({
+    required this.time,
+    this.large = false,
+    this.color = JivaioColors.blue,
+  });
   final String time;
   final bool large;
+  final Color color;
   @override
   Widget build(BuildContext context) => Container(
     padding: EdgeInsets.symmetric(
@@ -1728,7 +1916,7 @@ class _TimePill extends StatelessWidget {
       vertical: large ? 9 : 6,
     ),
     decoration: BoxDecoration(
-      color: JivaioColors.blue,
+      color: color,
       borderRadius: BorderRadius.circular(12),
     ),
     child: TText(
@@ -1888,7 +2076,7 @@ class _LocalDataCaption extends StatelessWidget {
       const Expanded(
         child: TText(
           'JiVaio è un progetto indipendente. Verifica sempre gli orari ufficiali AMA prima di partire.',
-          style: TextStyle(color: JivaioColors.muted, fontSize: 12),
+          style: TextStyle(color: JivaioColors.muted, fontSize: 13),
         ),
       ),
     ],
@@ -2075,13 +2263,13 @@ class _PublicDataWarning extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: const Color(0xFFFFF7E8),
+      color: JivaioColors.noticeSurface,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: const Color(0xFFF2DDAE)),
+      border: Border.all(color: JivaioColors.noticeBorder),
     ),
     child: TText(
       text,
-      style: const TextStyle(color: Color(0xFF755214), height: 1.4),
+      style: const TextStyle(color: JivaioColors.noticeText, height: 1.4),
     ),
   );
 }

@@ -365,5 +365,15 @@
   "venerdì": "пʼятниця",
   "sabato": "субота",
   "domenica": "неділя",
-  "Caricamento linea": "Завантаження маршруту"
+  "Caricamento linea": "Завантаження маршруту",
+  "Prima partenza domani alle {time}": "Перше відправлення завтра о {time}",
+  "La prossima parte adesso": "Наступний відправляється зараз",
+  "La prossima parte tra {minutes} min": "Наступний відправляється через {minutes} хв",
+  "Vedi orari e fermate": "Розклад і зупинки",
+  "Tocca un orario per vedere le fermate e i passaggi.": "Натисніть на час, щоб побачити зупинки та час проходження.",
+  "Verso {destination}": "У напрямку {destination}",
+  "Cancella ricerca": "Очистити пошук",
+  "Cerca": "Пошук",
+  "Feriale": "Будні",
+  "Notturno": "Нічний"
 }
