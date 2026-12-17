@@ -20,6 +20,8 @@ Per tradurre automaticamente gli avvisi pubblicati, il browser invia i testi pub
 
 Il progetto non include al momento un sistema applicativo di pubblicità o statistiche. Gli eventuali log e trattamenti dell'hosting, le richieste a fornitori esterni e le impostazioni effettive di Supabase devono essere verificati nella configurazione distribuita prima di descriverli nell'informativa definitiva.
 
+La mappa delle fermate carica le immagini cartografiche da OpenStreetMap. Se l’utente consente l’accesso alla posizione, JiVaio la usa nel browser per ordinare le fermate vicine e la conserva in memoria fino alla chiusura del pannello. Quando l’utente apre un itinerario in Google Maps, il collegamento trasmette a Google la partenza e la destinazione selezionata. La mappa si può usare anche senza condividere la posizione.
+
 ## Prima della pubblicazione
 
 Completare l'informativa sulla base della configurazione effettiva e delle informazioni previste dall'[articolo 13 del GDPR](https://www.garanteprivacy.it/documents/10160/0/Regolamento%20UE%202016%20679.%20Arricchito%20con%20riferimenti%20ai%20Considerando%20Aggiornato%20alle%20rettifiche%20pubblicate%20sulla%20Gazzetta%20Ufficiale%20%20dell%27Unione%20europea%20127%20del%2023%20maggio%202018). Se si aggiungono pubblicità, statistiche o altri strumenti di tracciamento, valutarne l'informativa e gli eventuali obblighi di consenso secondo le [indicazioni del Garante](https://garanteprivacy.it/web/guest/home/docweb/-/docweb-display/docweb/9687505) prima di attivarli.

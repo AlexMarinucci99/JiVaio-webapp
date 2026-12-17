@@ -41,6 +41,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   supabase_flutter: ^2.0.0
   web: ^1.1.2
+  flutter_map: ^8.4.0
+  latlong2: ^0.9.1
 
 dev_dependencies:
   flutter_test:
