@@ -53,6 +53,7 @@ alter table public.trips
   drop column if exists departure_time, drop column if exists note, drop column if exists display_id;
 alter table public.stop_times
   drop column if exists is_estimated, drop column if exists time_missing,
-  drop column if exists display_name, drop column if exists display_time;
+  drop column if exists display_name, drop column if exists display_time,
+  drop column if exists gtfs;
 drop function if exists private.jivaio_stop_key(text);
 commit;

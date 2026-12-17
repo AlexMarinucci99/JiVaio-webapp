@@ -1245,7 +1245,10 @@ class _LineEditorState extends State<_LineEditor> {
     for (final direction in _directions)
       for (final trip in direction.trips)
         for (final stop in trip.stops)
-          widget.registry[stopNameKey(stop.name)]?.id ?? stopNameKey(stop.name),
+          stop.gtfs != null
+              ? stop.stopId
+              : widget.registry[stopNameKey(stop.name)]?.id ??
+                    stopNameKey(stop.name),
   }.length;
 
   _DirectionFields _fieldsFromDirection(
@@ -1286,6 +1289,8 @@ class _LineEditorState extends State<_LineEditor> {
               ),
           ],
     dataWarning: direction.dataWarning,
+    gtfsCalendar: direction.gtfsCalendar,
+    gtfsLabel: direction.serviceLabel,
   );
 
   @override
@@ -1688,6 +1693,8 @@ class _DirectionFields {
     required String destination,
     required List<_TripFields> trips,
     this.dataWarning,
+    this.gtfsCalendar,
+    this.gtfsLabel = '',
   }) : origin = TextEditingController(text: origin),
        destination = TextEditingController(text: destination),
        trips = [...trips];
@@ -1696,10 +1703,13 @@ class _DirectionFields {
   String serviceId;
   bool tripsCollapsed = false;
   final String? dataWarning;
+  final GtfsServiceCalendar? gtfsCalendar;
+  final String gtfsLabel;
   final TextEditingController origin;
   final TextEditingController destination;
   final List<_TripFields> trips;
-  String get serviceLabel => transitServiceLabel(serviceId);
+  String get serviceLabel =>
+      gtfsCalendar == null ? transitServiceLabel(serviceId) : gtfsLabel;
   void dispose() {
     origin.dispose();
     destination.dispose();
@@ -1735,6 +1745,7 @@ class _DirectionFields {
       stops: firstStops,
       serviceId: serviceId,
       serviceLabel: serviceLabel,
+      gtfsCalendar: gtfsCalendar,
       dataWarning: dataWarning,
       trips: parsedTrips,
     );
@@ -1862,22 +1873,25 @@ class _DirectionForm extends StatelessWidget {
           _ReviewWarning(text: warning),
         ],
         const SizedBox(height: 12),
-        DropdownButtonFormField<String>(
-          initialValue:
-              _serviceOptions.any((option) => option.$1 == fields.serviceId)
-              ? fields.serviceId
-              : '1',
-          decoration: InputDecoration(
-            labelText: tr(context, 'Validità degli orari'),
+        if (fields.gtfsCalendar != null)
+          Text(fields.serviceLabel)
+        else
+          DropdownButtonFormField<String>(
+            initialValue:
+                _serviceOptions.any((option) => option.$1 == fields.serviceId)
+                ? fields.serviceId
+                : '1',
+            decoration: InputDecoration(
+              labelText: tr(context, 'Validità degli orari'),
+            ),
+            items: [
+              for (final option in _serviceOptions)
+                DropdownMenuItem(value: option.$1, child: TText(option.$2)),
+            ],
+            onChanged: (value) {
+              if (value != null) onServiceChanged(value);
+            },
           ),
-          items: [
-            for (final option in _serviceOptions)
-              DropdownMenuItem(value: option.$1, child: TText(option.$2)),
-          ],
-          onChanged: (value) {
-            if (value != null) onServiceChanged(value);
-          },
-        ),
         Offstage(
           offstage: fields.tripsCollapsed,
           child: Column(
@@ -2098,9 +2112,11 @@ class _TripStopsEditorState extends State<_TripStopsEditor> {
   void _save() {
     if (!_formKey.currentState!.validate()) return;
     final parsedStops = <TransitStopTime>[];
-    final existingIds = {
-      for (final stop in widget.stops) stopNameKey(stop.name): stop.stopId,
-    };
+    final originalByName = <String, List<TransitStopTime>>{};
+    final occurrences = <String, int>{};
+    for (final stop in widget.stops) {
+      originalByName.putIfAbsent(stopNameKey(stop.name), () => []).add(stop);
+    }
     for (final line in _stops.text.split('\n')) {
       final value = line.trim();
       if (value.isEmpty) continue;
@@ -2115,12 +2131,30 @@ class _TripStopsEditorState extends State<_TripStopsEditor> {
                 ? _normalizeTime(widget.departureTime)
                 : '--:--')
           : _normalizeTime(enteredTime);
+      final key = stopNameKey(name);
+      final occurrence = occurrences.update(
+        key,
+        (n) => n + 1,
+        ifAbsent: () => 0,
+      );
+      final candidates = originalByName[key];
+      final original = candidates != null && occurrence < candidates.length
+          ? candidates[occurrence]
+          : null;
       parsedStops.add(
         TransitStopTime(
-          stopId:
-              widget.registry[stopNameKey(name)]?.id ??
-              existingIds[stopNameKey(name)] ??
-              '',
+          stopId: original?.stopId ?? widget.registry[key]?.id ?? '',
+          gtfs: original?.gtfs == null
+              ? null
+              : {
+                  ...original!.gtfs!,
+                  if (time != original.time) ...{
+                    'departureTime': time,
+                    if (original.gtfs!['arrivalTime'] ==
+                        original.gtfs!['departureTime'])
+                      'arrivalTime': time,
+                  },
+                },
           name: name,
           time: time,
           isEstimated: isEstimated && time != '--:--',
@@ -2138,7 +2172,11 @@ class _TripStopsEditorState extends State<_TripStopsEditor> {
     return [
       for (final (index, line) in lines.indexed)
         if (line.split('|').first.trim().isNotEmpty &&
-            !widget.registry.containsKey(stopNameKey(line.split('|').first)))
+            !widget.registry.containsKey(stopNameKey(line.split('|').first)) &&
+            !widget.stops.any(
+              (stop) =>
+                  stopNameKey(stop.name) == stopNameKey(line.split('|').first),
+            ))
           _suggestion(lines, index),
     ];
   }
