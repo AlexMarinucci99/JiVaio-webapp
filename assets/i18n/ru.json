@@ -365,5 +365,13 @@
   "venerdì": "пятница",
   "sabato": "суббота",
   "domenica": "воскресенье",
-  "Caricamento linea": "Загрузка маршрута"
+  "Caricamento linea": "Загрузка маршрута",
+  "Prima partenza domani alle {time}": "Первое отправление завтра в {time}",
+  "La prossima parte adesso": "Следующий отправляется сейчас",
+  "La prossima parte tra {minutes} min": "Следующий отправляется через {minutes} мин",
+  "Vedi orari e fermate": "Расписание и остановки",
+  "Tocca un orario per vedere le fermate e i passaggi.": "Нажмите на время, чтобы увидеть остановки и время прохождения.",
+  "Verso {destination}": "В направлении {destination}",
+  "Cancella ricerca": "Очистить поиск",
+  "Cerca": "Поиск"
 }

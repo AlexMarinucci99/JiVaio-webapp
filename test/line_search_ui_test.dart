@@ -222,7 +222,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('Orario alla fermata'), findsNothing);
-      await openLine(tester, 'Apri linea completa');
+      await openLine(tester, 'Vedi orari e fermate');
       expect(find.byType(DropdownButton<String>), findsNothing);
       expect(tester.widget<TabBar>(find.byType(TabBar)).tabs, hasLength(2));
       expect(find.text('Orario di oggi · Feriale (lun–ven)'), findsWidgets);
@@ -265,10 +265,10 @@ void main() {
       await pumpLines(tester, DateTime.utc(2026, 12, 20, 7));
       expect(find.text('Nessun servizio oggi'), findsWidgets);
       expect(
-        find.text('Prima partenza lunedì 21/12 alle 07:00'),
+        find.text('Prima partenza domani alle 07:00'),
         findsOneWidget,
       );
-      await openLine(tester, 'Apri linea completa');
+      await openLine(tester, 'Vedi orari e fermate');
       expect(
         find.text('Nessuna corsa oggi nei dati disponibili'),
         findsWidgets,

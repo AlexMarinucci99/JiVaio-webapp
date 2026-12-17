@@ -61,7 +61,7 @@ class _HomeHeroState extends State<HomeHero> {
               suffixIcon: Padding(
                 padding: const EdgeInsets.all(5),
                 child: IconButton.filled(
-                  tooltip: tr(context, 'Cerca linea, fermata o destinazione'),
+                  tooltip: tr(context, 'Cerca'),
                   onPressed: _submit,
                   icon: const Icon(Icons.arrow_forward, color: Colors.white),
                 ),

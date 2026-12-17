@@ -365,5 +365,13 @@
   "venerdì": "الجمعة",
   "sabato": "السبت",
   "domenica": "الأحد",
-  "Caricamento linea": "جارٍ تحميل الخط"
+  "Caricamento linea": "جارٍ تحميل الخط",
+  "Prima partenza domani alle {time}": "أول انطلاق غدًا في {time}",
+  "La prossima parte adesso": "الحافلة التالية تنطلق الآن",
+  "La prossima parte tra {minutes} min": "الحافلة التالية تنطلق بعد {minutes} دقيقة",
+  "Vedi orari e fermate": "عرض المواعيد والمحطات",
+  "Tocca un orario per vedere le fermate e i passaggi.": "اضغط على موعد لعرض المحطات وأوقات المرور.",
+  "Verso {destination}": "باتجاه {destination}",
+  "Cancella ricerca": "مسح البحث",
+  "Cerca": "بحث"
 }

@@ -365,5 +365,13 @@
   "venerdì": "Friday",
   "sabato": "Saturday",
   "domenica": "Sunday",
-  "Caricamento linea": "Loading route"
+  "Caricamento linea": "Loading route",
+  "Prima partenza domani alle {time}": "First departure tomorrow at {time}",
+  "La prossima parte adesso": "The next one leaves now",
+  "La prossima parte tra {minutes} min": "The next one leaves in {minutes} min",
+  "Vedi orari e fermate": "See times and stops",
+  "Tocca un orario per vedere le fermate e i passaggi.": "Tap a time to see the stops and passing times.",
+  "Verso {destination}": "To {destination}",
+  "Cancella ricerca": "Clear search",
+  "Cerca": "Search"
 }
