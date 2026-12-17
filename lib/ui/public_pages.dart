@@ -66,7 +66,7 @@ class HomePage extends StatelessWidget {
                             trailing: const Icon(Icons.chevron_right),
                             onTap: () => Navigator.of(context).pushNamed(
                               '/line/${Uri.encodeComponent(pair.line.id)}',
-                              arguments: pair.direction?.id,
+                              arguments: pair.direction.id,
                             ),
                           ),
                     ],
@@ -214,47 +214,7 @@ class LinesPage extends StatefulWidget {
   State<LinesPage> createState() => _LinesPageState();
 }
 
-mixin _PublicServiceDay<T extends StatefulWidget> on State<T> {
-  late final AppLifecycleListener _dayListener;
-  Timer? _midnight;
-
-  @override
-  void initState() {
-    super.initState();
-    _dayListener = AppLifecycleListener(onResume: _refreshServiceDay);
-    _scheduleServiceDay();
-  }
-
-  void _scheduleServiceDay() {
-    _midnight?.cancel();
-    final now = DateTime.now().toUtc();
-    final rome = romeWallTime(now);
-    final midnight = DateTime.utc(rome.year, rome.month, rome.day + 1);
-    // 22:00 UTC is past the DST transition and has the offset used at midnight.
-    final evening = midnight.subtract(const Duration(hours: 2));
-    final offset = romeWallTime(evening).difference(evening);
-    _midnight = Timer(
-      midnight.subtract(offset).difference(now),
-      _refreshServiceDay,
-    );
-  }
-
-  void _refreshServiceDay() {
-    if (!mounted) return;
-    setState(() {});
-    _scheduleServiceDay();
-  }
-
-  @override
-  void dispose() {
-    _midnight?.cancel();
-    _dayListener.dispose();
-    super.dispose();
-  }
-}
-
-class _LinesPageState extends State<LinesPage>
-    with _PublicServiceDay<LinesPage> {
+class _LinesPageState extends State<LinesPage> {
   late final TextEditingController _search = TextEditingController();
   bool _routeArgumentRead = false;
   LineSearchIndex _searchIndex = const LineSearchIndex.empty();
@@ -300,15 +260,15 @@ class _LinesPageState extends State<LinesPage>
           final pairs = <_LineDirectionPair>[];
           for (final line in lines) {
             final directions = _publicDirections(line);
+            if (directions.isEmpty) continue;
             final match = query.isEmpty
                 ? null
-                : searchLine(line, directions, query, _searchIndex) ??
-                      _pastGtfsStopMatch(line, directions, query);
+                : searchLine(line, directions, query, _searchIndex);
             if (query.isEmpty || match != null) {
               pairs.add(
                 _LineDirectionPair(
                   line,
-                  match?.direction ?? directions.firstOrNull,
+                  match?.direction ?? directions.first,
                   match: match,
                 ),
               );
@@ -530,16 +490,8 @@ class _LineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final line = pair.line;
     final direction = pair.direction;
-    final directions = _publicDirections(line, now);
-    final directionIndex = directions.indexWhere(
-      (candidate) => candidate.id == direction?.id,
-    );
-    final matchingDirections = direction == null
-        ? const <TransitDirection>[]
-        : directionsForCard(line, direction).where(
-            (candidate) =>
-                directions.any((active) => active.id == candidate.id),
-          );
+    final directionIndex = _publicDirections(line).indexOf(direction);
+    final matchingDirections = directionsForCard(line, direction);
     final upcoming = upcomingDepartures(matchingDirections, now);
     return Card(
       child: Padding(
@@ -577,11 +529,10 @@ class _LineCard extends StatelessWidget {
                           _SmallPill(
                             icon: Icons.location_on,
                             label:
-                                '${direction == null || direction.stops.isEmpty ? line.stopCount : direction.stops.length} fermate',
+                                '${direction.stops.isEmpty ? line.stopCount : direction.stops.length} fermate',
                           ),
-                          if (direction != null &&
-                              (direction.serviceLabel.isNotEmpty ||
-                                  line.isCircular))
+                          if (direction.serviceLabel.isNotEmpty ||
+                              line.isCircular)
                             _SmallPill(
                               icon: Icons.calendar_month_outlined,
                               label: line.isCircular
@@ -591,7 +542,7 @@ class _LineCard extends StatelessWidget {
                                       directionIndex,
                                     )
                                   : direction.gtfsCalendar != null
-                                  ? 'Oggi'
+                                  ? direction.serviceLabel
                                   : matchingDirections.length > 1
                                   ? 'Calendari diversi'
                                   : direction.serviceLabel,
@@ -632,7 +583,7 @@ class _LineCard extends StatelessWidget {
                     'Il percorso può variare: verifica fermata e corse con AMA.',
                   ),
                 if (pair.match!.trip case final trip?
-                    when trip.departureTime.isNotEmpty && direction != null)
+                    when trip.departureTime.isNotEmpty)
                   Text(
                     trFormat(
                       context,
@@ -647,9 +598,7 @@ class _LineCard extends StatelessWidget {
                       },
                     ),
                   ),
-                if (direction != null &&
-                    pair.match!.trip != null &&
-                    pair.match!.stop != null)
+                if (pair.match!.trip != null && pair.match!.stop != null)
                   Text(
                     _matchedStopTime(
                       context,
@@ -691,9 +640,7 @@ class _LineCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            if (direction == null)
-              const TText('Nessun orario verificato per oggi')
-            else if (upcoming.departures.isEmpty)
+            if (upcoming.departures.isEmpty)
               TText(
                 switch (upcoming.emptyReason) {
                   UpcomingEmptyReason.noTimes => 'Orari da aggiornare',
@@ -737,7 +684,7 @@ class _LineCard extends StatelessWidget {
                   arguments: pair.match?.kind == LineMatchKind.stop
                       ? pair.match
                       : upcoming.departures.isEmpty
-                      ? direction?.id
+                      ? direction.id
                       : upcoming.departures.first.direction.id,
                 ),
                 icon: const Icon(Icons.open_in_new, size: 18),
@@ -764,8 +711,7 @@ class LineDetailPage extends StatefulWidget {
   State<LineDetailPage> createState() => _LineDetailPageState();
 }
 
-class _LineDetailPageState extends State<LineDetailPage>
-    with _PublicServiceDay<LineDetailPage> {
+class _LineDetailPageState extends State<LineDetailPage> {
   final _selectedTrips = ValueNotifier<Map<String, int>>({});
 
   @override
@@ -863,9 +809,8 @@ class _LineDetailPageState extends State<LineDetailPage>
                   ],
                   if (directions.isEmpty)
                     const _EmptyState(
-                      title: 'Nessun orario verificato per oggi',
-                      subtitle:
-                          'Controlla gli avvisi AMA per il servizio di oggi.',
+                      title: 'Orari non disponibili',
+                      subtitle: 'Gli orari della linea sono in aggiornamento.',
                       icon: Icons.schedule_outlined,
                     )
                   else
@@ -1050,8 +995,7 @@ class _DirectionDetailState extends State<_DirectionDetail> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TText(
-                  direction.serviceLabel.isEmpty ||
-                          direction.gtfsCalendar != null
+                  direction.serviceLabel.isEmpty
                       ? 'Orari di partenza'
                       : 'Orari di partenza · ${direction.serviceLabel}',
                   style: Theme.of(context).textTheme.titleMedium,
@@ -1600,7 +1544,7 @@ class _LineDirectionPair {
   const _LineDirectionPair(this.line, this.direction, {this.match});
   final LineSearchMatch? match;
   final TransitLine line;
-  final TransitDirection? direction;
+  final TransitDirection direction;
 }
 
 bool _isLineAWeekday(TransitLine line, TransitDirection direction) =>
@@ -1695,46 +1639,17 @@ String _stopTimeLabel(
 
 List<_LineDirectionPair> _directionPairs(List<TransitLine> lines) => [
   for (final line in lines)
-    _LineDirectionPair(line, _publicDirections(line).firstOrNull),
+    if (_publicDirections(line).isNotEmpty)
+      _LineDirectionPair(line, _publicDirections(line).first),
 ];
 
-List<TransitDirection> _publicDirections(
-  TransitLine line, [
-  DateTime? instant,
-]) {
-  final now = instant ?? DateTime.now();
-  final isLineB = line.code.trim().toUpperCase() == 'B';
-  return [
-    for (final direction in line.directions)
-      if (!isLineB ||
-          (direction.serviceId.trim().isNotEmpty &&
-              direction.serviceLabel.trim().toLowerCase() != 'orari generali'))
-        ?datedDirectionForToday(direction, now),
-  ];
-}
-
-LineSearchMatch? _pastGtfsStopMatch(
-  TransitLine line,
-  List<TransitDirection> current,
-  String query,
-) {
-  final activeIds = current.map((direction) => direction.id).toSet();
-  for (final direction in line.directions) {
-    if (direction.gtfsCalendar == null || activeIds.contains(direction.id)) {
-      continue;
-    }
-    final names = {
-      for (final stop in direction.stops) stop.name,
-      for (final trip in direction.trips)
-        for (final stop in trip.stops) stop.name,
-    };
-    for (final name in names) {
-      if (searchTextMatches(name, query)) {
-        return LineSearchMatch(LineMatchKind.historicalStop, value: name);
-      }
-    }
-  }
-  return null;
+List<TransitDirection> _publicDirections(TransitLine line) {
+  if (line.code.trim().toUpperCase() != 'B') return line.directions;
+  return line.directions.where((direction) {
+    final serviceId = direction.serviceId.trim();
+    final label = direction.serviceLabel.trim().toLowerCase();
+    return serviceId.isNotEmpty && label != 'orari generali';
+  }).toList();
 }
 
 String _normalDirectionTitle(TransitDirection direction, int index) {
@@ -1747,7 +1662,7 @@ String _normalDirectionTitle(TransitDirection direction, int index) {
       : isOutbound
       ? 'Andata'
       : (index.isEven ? 'Andata' : 'Ritorno');
-  return direction.serviceLabel.isEmpty || direction.gtfsCalendar != null
+  return direction.serviceLabel.isEmpty
       ? name
       : '$name\n${direction.serviceLabel}';
 }
@@ -1764,9 +1679,7 @@ String _directionServiceTitle(
       .toList();
   final variant =
       sameCalendar.indexWhere((entry) => entry.key == directionIndex) + 1;
-  final calendar = direction.gtfsCalendar != null
-      ? 'Oggi'
-      : direction.serviceLabel.isEmpty
+  final calendar = direction.serviceLabel.isEmpty
       ? 'Orari generali'
       : direction.serviceLabel;
   return sameCalendar.length > 1
