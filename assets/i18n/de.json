@@ -203,6 +203,7 @@
   "{value} (scolastica)": "{value} (Schulfahrt)",
   "{value} (stimato)": "{value} (geschätzt)",
   "{value}\norario previsto (stima)": "{value}\nerwartete Zeit (Schätzung)",
+  "Calendario": "Fahrplan",
   "Calendario {value}": "Verkehrstag {value}",
   "Circuito {value}": "Rundfahrt {value}",
   "Inizio: {value}": "Beginn: {value}",
