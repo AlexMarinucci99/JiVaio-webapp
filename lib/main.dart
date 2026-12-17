@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'i18n/app_language.dart';
@@ -12,6 +14,10 @@ import 'ui/public_pages.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Sul web Flutter crea l'albero accessibile solo dopo un clic su un
+  // pulsante nascosto: lo attiviamo subito per lettori di schermo e
+  // navigazione da tastiera.
+  if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
   await SupabaseConfig.initialize();
   final language = await AppLanguage.load();
   runApp(JivaioRoot(language: language));

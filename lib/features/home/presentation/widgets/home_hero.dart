@@ -34,10 +34,13 @@ class _HomeHeroState extends State<HomeHero> {
       key: const Key('home-hero-layout'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          tr(context, HomeHeroContent.title).replaceAll('\n', ' '),
-          style: Theme.of(context).textTheme.headlineMedium
-              ?.copyWith(fontSize: compact ? 32 : 48, letterSpacing: -1.2),
+        Semantics(
+          header: true,
+          child: Text(
+            tr(context, HomeHeroContent.title).replaceAll('\n', ' '),
+            style: Theme.of(context).textTheme.headlineMedium
+                ?.copyWith(fontSize: compact ? 32 : 48, letterSpacing: -1.2),
+          ),
         ),
         const SizedBox(height: 8),
         TText(

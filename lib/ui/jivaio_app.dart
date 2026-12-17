@@ -311,7 +311,7 @@ class _MobileNavigation extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(24),
                                     ),
                                     textStyle: const TextStyle(
-                                      fontSize: 11,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -416,7 +416,13 @@ class PageHeading extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TText(title, style: Theme.of(context).textTheme.headlineMedium),
+              Semantics(
+                header: true,
+                child: TText(
+                  title,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+              ),
               const SizedBox(height: 6),
               TText(
                 subtitle,

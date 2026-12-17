@@ -11,12 +11,15 @@ abstract final class JivaioColors {
   static const surfaceBlue = blueLight;
   static const text = navy;
   static const secondary = Color(0xFF4C5D70);
-  static const muted = Color(0xFF68798A);
+  // Scurito per un contrasto di almeno 4.5:1 anche su sfondo azzurro (WCAG AA).
+  static const muted = Color(0xFF586979);
   static const border = Color(0xFFD9E1E9);
   // Colori semantici riservati ad avvisi, errori e conferme.
   static const warning = Color(0xFFE69A13);
-  static const danger = Color(0xFFD94747);
-  static const success = Color(0xFF208661);
+  // Testo su avvisi di modifica: l'arancio puro non è leggibile in piccolo.
+  static const warningText = Color(0xFF8A5A0B);
+  static const danger = Color(0xFFC23B3B);
+  static const success = Color(0xFF1B7A57);
 }
 
 ThemeData buildJivaioTheme() {
