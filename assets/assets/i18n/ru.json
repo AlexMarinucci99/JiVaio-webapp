@@ -348,5 +348,21 @@
   "Google Maps non si è aperto. Riprova.": "Не удалось открыть Google Карты. Попробуйте ещё раз.",
   "Apri Maps senza posizione": "Открыть Карты без местоположения",
   "Consenti posizione": "Разрешить доступ к местоположению",
-  "Apri Maps · Trasporto pubblico": "Открыть Карты · Общественный транспорт"
+  "Apri Maps · Trasporto pubblico": "Открыть Карты · Общественный транспорт",
+  "Oggi · {calendar}": "Сегодня · {calendar}",
+  "Orario di oggi · {calendar}": "Расписание на сегодня · {calendar}",
+  "Orari di partenza · {calendar}": "Время отправления · {calendar}",
+  "Nessun servizio oggi": "Сегодня нет рейсов",
+  "Prima partenza {day} alle {time}": "Первое отправление {day} в {time}",
+  "Nessuna corsa oggi nei dati disponibili": "Сегодня в доступных данных нет рейсов",
+  "Di seguito l’orario di {day} ({calendar}). Per domeniche e festivi verifica sul sito AMA.": "Ниже расписание на {day} ({calendar}). Для воскресений и праздников проверьте сайт AMA.",
+  "Calendario da verificare: controlla gli orari ufficiali AMA.": "Календарь требует проверки: сверьтесь с официальным расписанием AMA.",
+  "Orari ufficiali AMA": "Официальное расписание AMA",
+  "lunedì": "понедельник",
+  "martedì": "вторник",
+  "mercoledì": "среда",
+  "giovedì": "четверг",
+  "venerdì": "пятница",
+  "sabato": "суббота",
+  "domenica": "воскресенье"
 }

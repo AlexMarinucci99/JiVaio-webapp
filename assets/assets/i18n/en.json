@@ -348,5 +348,21 @@
   "Google Maps non si è aperto. Riprova.": "Google Maps did not open. Try again.",
   "Apri Maps senza posizione": "Open Maps without location",
   "Consenti posizione": "Allow location",
-  "Apri Maps · Trasporto pubblico": "Open Maps · Public transport"
+  "Apri Maps · Trasporto pubblico": "Open Maps · Public transport",
+  "Oggi · {calendar}": "Today · {calendar}",
+  "Orario di oggi · {calendar}": "Today's timetable · {calendar}",
+  "Orari di partenza · {calendar}": "Departure times · {calendar}",
+  "Nessun servizio oggi": "No service today",
+  "Prima partenza {day} alle {time}": "First departure {day} at {time}",
+  "Nessuna corsa oggi nei dati disponibili": "No trips today in the available data",
+  "Di seguito l’orario di {day} ({calendar}). Per domeniche e festivi verifica sul sito AMA.": "Below is the timetable for {day} ({calendar}). For Sundays and public holidays, check the AMA website.",
+  "Calendario da verificare: controlla gli orari ufficiali AMA.": "Service calendar needs verification: check the official AMA timetables.",
+  "Orari ufficiali AMA": "Official AMA timetables",
+  "lunedì": "Monday",
+  "martedì": "Tuesday",
+  "mercoledì": "Wednesday",
+  "giovedì": "Thursday",
+  "venerdì": "Friday",
+  "sabato": "Saturday",
+  "domenica": "Sunday"
 }
