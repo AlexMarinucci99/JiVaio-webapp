@@ -26,7 +26,7 @@ class PublicScaffold extends StatelessWidget {
     final base = Theme.of(context);
     return Theme(
       data: base.copyWith(
-        scaffoldBackgroundColor: const Color(0xFFF5F8FC),
+        scaffoldBackgroundColor: JivaioColors.page,
         cardTheme: CardThemeData(
           color: Colors.white,
           elevation: 0,
@@ -450,7 +450,7 @@ class PreviewNotice extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         decoration: BoxDecoration(
-          color: const Color(0xfffff6e5),
+          color: JivaioColors.noticeSurface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: JivaioColors.noticeBorder),
         ),

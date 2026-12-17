@@ -639,11 +639,7 @@ class _LineBadge extends StatelessWidget {
     height: size,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: switch (code) {
-        'A' => const Color(0xffa55200),
-        'B' => const Color(0xff6042ac),
-        _ => JivaioColors.blue,
-      },
+      color: JivaioColors.blue,
       borderRadius: BorderRadius.circular(size * .29),
     ),
     child: code.trim().length > 6
