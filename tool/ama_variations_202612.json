@@ -1,0 +1,70 @@
+{
+  "batchId": "20261103",
+  "reviewedAt": "2026-12-17",
+  "rule": "Solo variazioni definitive pubblicate da AMA dopo il feed GTFS del 3-7 novembre 2026, applicate dalla data indicata. Le corse dei periodi di chiusura delle scuole (N) non sono applicate. Le fermate intermedie ricalcolate sono segnate come stimate.",
+  "lines": [
+    {
+      "code": "9",
+      "lineId": "gtfs-ama-11",
+      "name": "LINEA 9 TERMINALBUS COLLEMAGGIO ARAGNO",
+      "source": "https://www.ama.laquila.it/wp-content/uploads/2026/12/Orario-9_14122026.pdf",
+      "changes": [
+        {"direction": "0", "services": ["1", "2"], "departure": "10:30", "newDeparture": "10:20", "newArrival": "10:50", "note": "Dal 14/12/2026 passa da via De Gasperi (orario AMA)."},
+        {"direction": "1", "services": ["1", "2"], "departure": "08:30", "newDeparture": "08:25", "newArrival": "09:00", "note": "Dal 14/12/2026 passa da via De Gasperi (orario AMA)."},
+        {"direction": "1", "services": ["1", "2"], "departure": "11:00", "newDeparture": "10:50", "newArrival": "11:25", "note": "Dal 14/12/2026 passa da via De Gasperi (orario AMA)."},
+        {"direction": "1", "services": ["1", "2"], "departure": "14:50", "newDeparture": "14:45", "newArrival": "15:15"},
+        {"direction": "1", "services": ["1", "2"], "departure": "15:50", "newDeparture": "15:45", "newArrival": "16:20", "note": "Dal 14/12/2026 passa da via De Gasperi (orario AMA)."}
+      ]
+    },
+    {
+      "code": "13",
+      "lineId": "gtfs-ama-30",
+      "name": "LINEA 13 TERMINALBUS COLLEMAGGIO PRETURO",
+      "source": "https://www.ama.laquila.it/modifiche-servizio-feriali-dal-16-11-2026/",
+      "changes": [
+        {"direction": "0", "services": ["1", "2"], "departure": "13:55", "shiftMinutes": -5, "note": "13Z anticipata alle 13:50 (avviso AMA del 13/11/2026)."}
+      ]
+    },
+    {
+      "code": "3",
+      "lineId": "manual-1794951818389000",
+      "name": "LINEA 3 TERMINALBUS COLLEMAGGIO OSPEDALE",
+      "source": "https://www.ama.laquila.it/wp-content/uploads/2022/09/Orario-3_23112026.pdf",
+      "changes": [
+        {"direction": "1", "services": ["1", "2"], "departure": "12:08", "newDeparture": "12:05", "newArrival": "12:45"},
+        {"direction": "1", "services": ["1", "2"], "departure": "17:20", "newDeparture": "17:15", "newArrival": "17:55"},
+        {"direction": "1", "services": ["1", "2"], "departure": "18:40", "newDeparture": "18:35", "newArrival": "19:15"}
+      ]
+    },
+    {
+      "code": "8",
+      "lineId": "manual-1794951927163000",
+      "name": "LINEA 8 TERMINALBUS COLLEMAGGIO SAN GIACOMO FONTEGROSSA",
+      "source": "https://www.ama.laquila.it/wp-content/uploads/2020/05/Orario-8_30112026.pdf",
+      "changes": [
+        {"direction": "0", "services": ["1", "2"], "departure": "16:20", "newDeparture": "16:30", "newArrival": "16:50"},
+        {"direction": "1", "services": ["1", "2"], "departure": "07:30", "newDeparture": "07:30", "newArrival": "07:50"},
+        {"direction": "1", "services": ["1", "2"], "departure": "16:40", "addCopy": true, "newDeparture": "18:00", "newArrival": "18:20", "note": "Corsa presente nell'orario AMA dal 30/11/2026."},
+        {"direction": "1", "services": ["1", "2"], "departure": "16:40", "newDeparture": "16:50", "newArrival": "17:10"}
+      ]
+    },
+    {
+      "code": "6S",
+      "lineId": "gtfs-ama-24",
+      "name": "LINEA 6S L' AQUILONE TERMINALBUS COLLEMAGGIO PAGANICA",
+      "source": "https://www.ama.laquila.it/wp-content/uploads/2022/10/Orario-6s-6d_16112026.pdf",
+      "changes": [
+        {"direction": "0", "services": ["1", "2"], "departure": "08:23", "newDeparture": "08:20", "newArrival": "08:50"}
+      ]
+    },
+    {
+      "code": "2U",
+      "lineId": "gtfs-ama-12",
+      "name": "LINEA 2U TERMINALBUS COLLEMAGGIO OSPEDALE AQUILONE",
+      "source": "https://www.ama.laquila.it/modifiche-servizio-feriali-dal-04-11-2026/",
+      "changes": [
+        {"direction": "0", "services": ["1", "2"], "departure": "13:08", "note": "2UZ: dal 04/11/2026, dopo Colle Sapone (13:15) devia alla Stazione F.S. AMA non indica i nuovi orari successivi: verificali con AMA."}
+      ]
+    }
+  ]
+}
