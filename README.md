@@ -13,6 +13,16 @@ Web app per consultare linee, fermate e orari del trasporto pubblico dell’Aqui
 
 Gli orari disponibili sono un’anteprima storica incompleta e devono essere verificati. Posizione dei mezzi e ritardi automatici richiedono un feed in tempo reale dell’operatore.
 
+## Orario del giorno
+
+Ogni linea mostra una sola scheda **Andata** e una **Ritorno** (i circuiti A e B restano separati), senza menu del calendario: il sito sceglie da solo l’orario valido oggi a L’Aquila e lo stesso criterio vale per elenco, dettaglio, ricerca e fermate vicine sulla mappa.
+
+1. Le tabelle curate nel gestionale (feriale, sabato, festivo) hanno la precedenza, come per le linee 1 e 14D.
+2. Poi i calendari GTFS nelle loro date esatte.
+3. Fuori dalle date del feed, gli orari importati diventano la base ordinaria: un calendario attivo nei giorni feriali vale dal lunedì al venerdì, quello del sabato il sabato. Non valgono nei festivi né nelle date coperte da un altro feed importato. Le date originali restano salvate nel database.
+
+Quando oggi non c’è servizio nei dati (domeniche, festivi), la pagina lo dichiara, rimanda agli orari ufficiali AMA e mostra l’orario del prossimo giorno con servizio, indicandone la data. Le corse identiche (stessa partenza, fermate e orari) sono mostrate una volta sola; `tool/prepare_gtfs_import.py` le scarta già in importazione e le elenca in `report.json`.
+
 ## Lingue e avvisi
 
 Il selettore della lingua conserva la scelta nel browser. Per tradurre un avviso nuovo o già pubblicato, aprilo nel gestionale, espandi **Traduzioni**, scegli la lingua e compila titolo, riepilogo e dettagli. Salva l’avviso. Se modifichi un campo italiano, le traduzioni precedenti restano nel gestionale ma non vengono mostrate ai lettori finché non le verifichi e modifichi per il nuovo testo. Un messaggio segnala quelle da aggiornare.

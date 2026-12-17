@@ -61,7 +61,7 @@ void main() {
   );
 
   group('partenze per il giorno corrente a L’Aquila', () {
-    test('filtra il passato, include il minuto corrente, ordina e limita a quattro', () {
+    test('filtra il passato, include il minuto corrente, toglie i doppioni e limita a quattro', () {
       final result = upcomingDepartures([
         direction('1', [
           '12:00',
@@ -73,7 +73,7 @@ void main() {
           '09:05',
         ]),
       ], DateTime.utc(2026, 11, 19, 8, 0, 45));
-      expect(times(result), ['09:00', '09:05', '09:05', '10:00']);
+      expect(times(result), ['09:00', '09:05', '10:00', '11:00']);
     });
 
     test('sabato non mostra corse feriali, e dopo l’ultima corsa è vuoto', () {

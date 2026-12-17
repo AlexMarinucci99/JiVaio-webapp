@@ -8,6 +8,7 @@ import 'package:master_lines/features/home/presentation/widgets/home_hero.dart';
 import 'package:master_lines/i18n/app_language.dart';
 import 'package:master_lines/models/transit_models.dart';
 import 'package:master_lines/services/line_stop_search.dart';
+import 'package:master_lines/services/upcoming_departures.dart';
 import 'package:master_lines/ui/public_pages.dart';
 
 void main() {
@@ -79,84 +80,107 @@ void main() {
     expect(find.text('Fonte AMA'), findsWidgets);
     expect(find.text('Fonti consultate il 2026-11-30'), findsOneWidget);
   });
-  testWidgets(
-    'una fermata intermedia apre la corsa anche con un calendario GTFS passato',
-    (tester) async {
+  group('orario del giorno senza menu del calendario', () {
+    const origin = TransitStopTime(
+      stopId: 'origin',
+      name: 'Terminalbus',
+      time: '09:00',
+    );
+    const destination = TransitStopTime(
+      stopId: 'dest',
+      name: 'Aquilone',
+      time: '09:30',
+    );
+    TransitStopTime intermediate(String time) =>
+        TransitStopTime(stopId: 'mid', name: 'Via Amiternum', time: time);
+    GtfsServiceCalendar calendar(String date) => GtfsServiceCalendar(
+      startDate: '2026-11-03',
+      endDate: '2026-11-07',
+      weekdays: const [],
+      exceptions: {date: true},
+    );
+    final line = TransitLine(
+      id: '10',
+      code: '1',
+      name: 'Terminalbus – Aquilone',
+      stopCount: 3,
+      directions: [
+        const TransitDirection(
+          id: '0',
+          serviceId: '1',
+          serviceLabel: 'Feriale (lun–ven)',
+          originName: 'Terminalbus',
+          destinationName: 'Aquilone',
+          departures: ['07:00'],
+          stops: [],
+        ),
+        const TransitDirection(
+          id: '1',
+          serviceId: '1',
+          serviceLabel: 'Feriale (lun–ven)',
+          originName: 'Aquilone',
+          destinationName: 'Terminalbus',
+          departures: ['10:00'],
+          stops: [],
+        ),
+        TransitDirection(
+          id: '0-gtfs-ama-20261103-1',
+          serviceId: 'gtfs-ama-20261103-1',
+          serviceLabel: 'GTFS · 2026-11-03 / 2026-11-06',
+          gtfsCalendar: calendar('2026-11-04'),
+          originName: 'Terminalbus',
+          destinationName: 'Aquilone',
+          departures: const ['09:00'],
+          stops: const [],
+          trips: [
+            TransitTrip(
+              id: 'feriale',
+              departureTime: '09:00',
+              stops: [origin, intermediate('09:15'), destination],
+            ),
+          ],
+        ),
+        TransitDirection(
+          id: '0-gtfs-ama-20261103-2',
+          serviceId: 'gtfs-ama-20261103-2',
+          serviceLabel: 'GTFS · 2026-11-07',
+          gtfsCalendar: calendar('2026-11-07'),
+          originName: 'Terminalbus',
+          destinationName: 'Aquilone',
+          departures: const ['11:00', '11:00'],
+          stops: const [],
+          trips: [
+            for (final id in ['sabato', 'sabato-bis'])
+              TransitTrip(
+                id: id,
+                departureTime: '11:00',
+                stops: [
+                  origin,
+                  intermediate('11:15'),
+                  const TransitStopTime(
+                    stopId: 'dest',
+                    name: 'Aquilone',
+                    time: '11:30',
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ],
+    );
+
+    Future<JivaioStore> pumpLines(WidgetTester tester, DateTime now) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
+      currentInstant = () => now;
+      addTearDown(() => currentInstant = DateTime.now);
       final language = AppLanguage.forTesting();
       final store = JivaioStore()..isLoading = false;
       addTearDown(store.dispose);
       addTearDown(language.dispose);
-      const origin = TransitStopTime(
-        stopId: 'origin',
-        name: 'Terminalbus',
-        time: '09:00',
-      );
-      const destination = TransitStopTime(
-        stopId: 'dest',
-        name: 'Aquilone',
-        time: '09:30',
-      );
-      const intermediate = TransitStopTime(
-        stopId: 'mid',
-        name: 'Via Amiternum',
-        time: '09:15',
-      );
-      store.lines = const [
-        TransitLine(
-          id: '10',
-          code: '1',
-          name: 'Terminalbus – Aquilone',
-          stopCount: 3,
-          directions: [
-            TransitDirection(
-              id: 'manual-outbound',
-              serviceLabel: 'Feriale',
-              originName: 'Terminalbus',
-              destinationName: 'Aquilone',
-              departures: ['07:00'],
-              stops: [],
-            ),
-            TransitDirection(
-              id: 'manual-return',
-              serviceLabel: 'Feriale',
-              originName: 'Aquilone',
-              destinationName: 'Terminalbus',
-              departures: ['10:00'],
-              stops: [],
-            ),
-            TransitDirection(
-              id: '1-gtfs-test',
-              serviceLabel: 'GTFS · 2000-11-07',
-              gtfsCalendar: GtfsServiceCalendar(
-                startDate: '2000-11-07',
-                endDate: '2000-11-07',
-                weekdays: [],
-                exceptions: {'2000-11-07': true},
-              ),
-              originName: 'Terminalbus',
-              destinationName: 'Aquilone',
-              departures: ['08:00', '09:00'],
-              stops: [],
-              trips: [
-                TransitTrip(
-                  id: 'prima',
-                  departureTime: '08:00',
-                  stops: [origin, destination],
-                ),
-                TransitTrip(
-                  id: 'variante',
-                  departureTime: '09:00',
-                  stops: [origin, intermediate, destination],
-                ),
-              ],
-            ),
-          ],
-        ),
-      ];
+      store.lines = [line];
       await tester.pumpWidget(
         LanguageScope(
           language: language,
@@ -172,53 +196,87 @@ void main() {
           ),
         ),
       );
-      await tester.enterText(find.byType(TextField), 'amiternum');
-      await tester.pumpAndSettle();
-      expect(find.text('Orario alla fermata 09:15'), findsOneWidget);
+      return store;
+    }
+
+    Future<void> openLine(WidgetTester tester, String label) async {
       final open = find.ancestor(
-        of: find.text('Apri corsa con questa fermata').last,
+        of: find.text(label).last,
         matching: find.byType(FilledButton),
       );
       await tester.ensureVisible(open);
       await tester.tap(open);
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(Tab, 'Andata'), findsOneWidget);
-      expect(find.widgetWithText(Tab, 'Ritorno'), findsOneWidget);
+    }
+
+    testWidgets('nei feriali vale la tabella curata e la fermata GTFS resta '
+        'reperibile senza orari attuali', (tester) async {
+      // Thursday 17 December 2026, 06:00 in L'Aquila.
+      await pumpLines(tester, DateTime.utc(2026, 12, 17, 5));
+      expect(find.text('Oggi · Feriale (lun–ven)'), findsWidgets);
+      expect(find.text('07:00'), findsWidgets);
+      await tester.enterText(find.byType(TextField), 'amiternum');
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Fermata da verificare (dati precedenti): Via Amiternum'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Orario alla fermata'), findsNothing);
+      await openLine(tester, 'Apri linea completa');
+      expect(find.byType(DropdownButton<String>), findsNothing);
       expect(tester.widget<TabBar>(find.byType(TabBar)).tabs, hasLength(2));
-      expect(
-        DefaultTabController.of(tester.element(find.byType(TabBar))).index,
-        1,
-      );
-      expect(
-        tester
-            .widget<DropdownButton<String>>(find.byType(DropdownButton<String>))
-            .value,
-        '1-gtfs-test',
-      );
-      expect(find.text('Corsa delle 09:00'), findsWidgets);
-      expect(find.text('Fermate e orari della corsa'), findsWidgets);
-      final jump = find.text('Vai alla fermata Via Amiternum');
-      await tester.ensureVisible(jump);
-      await tester.tap(jump);
-      await tester.pumpAndSettle();
-      expect(find.text('Via Amiternum'), findsOneWidget);
-      expect(find.text('09:15').hitTestable(), findsWidgets);
-      final calendar = find.byType(DropdownButton<String>);
-      await tester.ensureVisible(calendar);
-      await tester.tap(calendar);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Feriale').last);
+      expect(find.text('Orario di oggi · Feriale (lun–ven)'), findsWidgets);
+      expect(find.text('07:00'), findsWidgets);
+      expect(find.text('09:00'), findsNothing);
+      final inbound = find.widgetWithText(Tab, 'Ritorno');
+      await tester.ensureVisible(inbound);
+      await tester.tap(inbound);
       await tester.pumpAndSettle();
       expect(find.text('10:00'), findsWidgets);
-      expect(find.text('Vai alla fermata Via Amiternum'), findsNothing);
-
-      final outbound = find.widgetWithText(Tab, 'Andata');
-      await tester.ensureVisible(outbound);
-      await tester.tap(outbound);
-      await tester.pumpAndSettle();
       expect(find.byType(DropdownButton<String>), findsNothing);
-      expect(find.text('07:00'), findsWidgets);
       expect(tester.takeException(), isNull);
-    },
-  );
+    });
+
+    testWidgets('il sabato usa l’orario GTFS del sabato e apre la corsa '
+        'con la fermata cercata, senza doppioni', (tester) async {
+      // Saturday 19 December 2026, 06:00 in L'Aquila.
+      await pumpLines(tester, DateTime.utc(2026, 12, 19, 5));
+      expect(find.text('Oggi · Sabato'), findsWidgets);
+      // The duplicated 11:00 trip is listed once.
+      expect(
+        find.byWidgetPredicate((w) => w is TText && w.data == '11:00'),
+        findsOneWidget,
+      );
+      await tester.enterText(find.byType(TextField), 'amiternum');
+      await tester.pumpAndSettle();
+      expect(find.text('Orario alla fermata 11:15'), findsOneWidget);
+      await openLine(tester, 'Apri corsa con questa fermata');
+      expect(find.byType(DropdownButton<String>), findsNothing);
+      expect(find.text('Orario di oggi · Sabato'), findsWidgets);
+      expect(find.byType(ChoiceChip), findsOneWidget);
+      expect(find.text('Corsa delle 11:00'), findsWidgets);
+      expect(find.text('Vai alla fermata Via Amiternum'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('la domenica dichiara l’assenza di corse e mostra il '
+        'prossimo giorno con servizio', (tester) async {
+      // Sunday 20 December 2026, 08:00 in L'Aquila.
+      await pumpLines(tester, DateTime.utc(2026, 12, 20, 7));
+      expect(find.text('Nessun servizio oggi'), findsWidgets);
+      expect(
+        find.text('Prima partenza lunedì 21/12 alle 07:00'),
+        findsOneWidget,
+      );
+      await openLine(tester, 'Apri linea completa');
+      expect(
+        find.text('Nessuna corsa oggi nei dati disponibili'),
+        findsWidgets,
+      );
+      expect(find.text('Orari ufficiali AMA'), findsWidgets);
+      expect(find.text('07:00'), findsWidgets);
+      expect(find.byType(DropdownButton<String>), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  });
 }
