@@ -577,7 +577,12 @@ class _LineCard extends StatelessWidget {
                                   )
                                 : today == null
                                 ? 'Nessun servizio oggi'
-                                : trFormat(context, 'Oggi · {calendar}', {'calendar': tr(context, scheduleDayLabel(today))}),
+                                : trFormat(context, 'Oggi · {calendar}', {
+                                    'calendar': tr(
+                                      context,
+                                      scheduleDayLabel(today),
+                                    ),
+                                  }),
                           ),
                         ],
                       ),
@@ -938,6 +943,10 @@ class _LineDetailPageState extends State<LineDetailPage>
                                                 in candidate.trips.take(1))
                                               ...trip.stops,
                                         ],
+                                        route: group.schedules
+                                            .expand((c) => c.trips)
+                                            .firstOrNull
+                                            ?.stops,
                                       ),
                                       const SizedBox(height: 12),
                                       const _NoServiceNotice(
@@ -1282,6 +1291,7 @@ class _DirectionDetailState extends State<_DirectionDetail> {
           stops: stops.isEmpty
               ? trips.expand((trip) => trip.stops).toList()
               : stops,
+          route: stops.isEmpty ? trips.firstOrNull?.stops : stops,
         ),
         const SizedBox(height: 12),
         Card(

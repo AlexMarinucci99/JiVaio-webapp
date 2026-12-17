@@ -57,3 +57,14 @@ Per GitHub Pages, compila con `flutter build web --release --base-href /JiVaio-w
 ## Sicurezza e privacy
 
 Consulta [SECURITY.md](SECURITY.md) per le segnalazioni di sicurezza e [PRIVACY.md](PRIVACY.md) per la bozza dell’informativa. Le chiavi segrete e service-role non devono essere inserite nel client o nel repository.
+
+## Percorsi sulla mappa
+
+La mappa della linea disegna il percorso stradale della corsa scelta, con un tratto sottile a matita e due spille: blu alla partenza, rossa all'arrivo. I tracciati vengono dal file `shapes.txt` del GTFS AMA, semplificati in `assets/gtfs/shapes.json`:
+
+```
+python3 -I tool/build_route_shapes.py GTFS.zip assets/gtfs/shapes.json
+```
+
+Se nessun tracciato tocca le fermate della corsa, la mappa le unisce in linea retta.
+
