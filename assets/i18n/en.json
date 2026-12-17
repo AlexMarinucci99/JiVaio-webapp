@@ -329,5 +329,8 @@
   "Vai alla fermata {stop}": "Go to stop {stop}",
   "Fermate e orari della corsa": "Trip stops and times",
   "Orario non disponibile": "Time unavailable",
-  "Prossime partenze dal capolinea": "Next departures from the terminus"
+  "Prossime partenze dal capolinea": "Next departures from the terminus",
+  "Nessun orario verificato per oggi": "No verified timetable for today",
+  "Controlla gli avvisi AMA per il servizio di oggi.": "Check AMA notices for today’s service.",
+  "Oggi": "Today"
 }

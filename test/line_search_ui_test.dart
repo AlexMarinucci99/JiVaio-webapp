@@ -170,4 +170,88 @@ void main() {
     expect(find.text('09:15').hitTestable(), findsWidgets);
     expect(tester.takeException(), isNull);
   });
+  testWidgets(
+    'una linea pubblica mostra gli orari scaduti solo come dati storici nella ricerca',
+    (tester) async {
+      tester.view.physicalSize = const Size(800, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      const line = TransitLine(
+        id: 'gtfs-test',
+        code: '2',
+        name: 'Linea di prova',
+        stopCount: 2,
+        directions: [
+          TransitDirection(
+            id: '0-gtfs',
+            originName: 'Terminalbus',
+            destinationName: 'Aquilone',
+            serviceLabel: 'GTFS · 2000-11-07',
+            gtfsCalendar: GtfsServiceCalendar(
+              startDate: '2000-11-03',
+              endDate: '2000-11-07',
+              weekdays: [],
+              exceptions: {'2000-11-07': true},
+            ),
+            departures: ['09:00'],
+            stops: [],
+            trips: [
+              TransitTrip(
+                id: 'old',
+                departureTime: '09:00',
+                stops: [
+                  TransitStopTime(
+                    stopId: 'old-stop',
+                    name: 'Via Amiternum',
+                    time: '09:15',
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      );
+      final store = JivaioStore()
+        ..isLoading = false
+        ..lines = [line];
+      final language = AppLanguage.forTesting();
+      addTearDown(store.dispose);
+      addTearDown(language.dispose);
+      await tester.pumpWidget(
+        LanguageScope(
+          language: language,
+          child: MaterialApp(
+            home: LinesPage(
+              store: store,
+              loadSearchIndex: () async => const LineSearchIndex.empty(),
+            ),
+            onGenerateRoute: (settings) => MaterialPageRoute<void>(
+              settings: settings,
+              builder: (context) =>
+                  LineDetailPage(store: store, lineId: line.id),
+            ),
+          ),
+        ),
+      );
+      await tester.enterText(find.byType(TextField), 'amiternum');
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Fermata da verificare (dati precedenti): Via Amiternum'),
+        findsOneWidget,
+      );
+      expect(find.text('Orario alla fermata 09:15'), findsNothing);
+      final open = find.ancestor(
+        of: find.text('Apri linea completa').last,
+        matching: find.byType(FilledButton),
+      );
+      await tester.ensureVisible(open);
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+      expect(find.text('Nessun orario verificato per oggi'), findsWidgets);
+      expect(find.byType(TabBar), findsNothing);
+      expect(find.text('09:00'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

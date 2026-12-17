@@ -329,5 +329,8 @@
   "Vai alla fermata {stop}": "Перейти к остановке {stop}",
   "Fermate e orari della corsa": "Остановки и время рейса",
   "Orario non disponibile": "Время не указано",
-  "Prossime partenze dal capolinea": "Ближайшие отправления с конечной"
+  "Prossime partenze dal capolinea": "Ближайшие отправления с конечной",
+  "Nessun orario verificato per oggi": "На сегодня нет подтверждённого расписания",
+  "Controlla gli avvisi AMA per il servizio di oggi.": "Проверьте объявления AMA о сегодняшнем движении.",
+  "Oggi": "Сегодня"
 }
