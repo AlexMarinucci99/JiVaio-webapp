@@ -329,5 +329,8 @@
   "Vai alla fermata {stop}": "انتقل إلى محطة {stop}",
   "Fermate e orari della corsa": "محطات الرحلة وأوقاتها",
   "Orario non disponibile": "الوقت غير متاح",
-  "Prossime partenze dal capolinea": "المغادرات القادمة من المحطة النهائية"
+  "Prossime partenze dal capolinea": "المغادرات القادمة من المحطة النهائية",
+  "Nessun orario verificato per oggi": "لا يوجد جدول مؤكد لهذا اليوم",
+  "Controlla gli avvisi AMA per il servizio di oggi.": "راجع إعلانات AMA لمعرفة خدمة اليوم.",
+  "Oggi": "اليوم"
 }
