@@ -9,14 +9,12 @@ class PublicScaffold extends StatelessWidget {
   const PublicScaffold({
     required this.store,
     required this.child,
-    this.showBrandMark = true,
     this.flatNavigation = false,
     super.key,
   });
 
   final JivaioStore store;
   final Widget child;
-  final bool showBrandMark;
   final bool flatNavigation;
 
   @override
@@ -43,7 +41,7 @@ class PublicScaffold extends StatelessWidget {
           bottom: false,
           child: Column(
             children: [
-              _TopNavigation(selected: selected, showBrandMark: showBrandMark),
+              _TopNavigation(selected: selected),
               AnimatedBuilder(
                 animation: store,
                 builder: (context, _) => store.loadError == null
@@ -72,9 +70,8 @@ class PublicScaffold extends StatelessWidget {
 }
 
 class _TopNavigation extends StatelessWidget {
-  const _TopNavigation({required this.selected, required this.showBrandMark});
+  const _TopNavigation({required this.selected});
   final String selected;
-  final bool showBrandMark;
 
   @override
   Widget build(BuildContext context) {
@@ -82,11 +79,10 @@ class _TopNavigation extends StatelessWidget {
       builder: (context, constraints) {
         if (constraints.maxWidth < 800 ||
             MediaQuery.textScalerOf(context).scale(16) > 20) {
-          return _Header(compact: true, showBrandMark: showBrandMark);
+          return const _Header(compact: true);
         }
         return _Header(
           compact: false,
-          showBrandMark: showBrandMark,
           links: [
             _NavLink(label: 'Home', route: '/', selected: selected == '/'),
             _NavLink(
@@ -107,12 +103,7 @@ class _TopNavigation extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({
-    required this.compact,
-    required this.showBrandMark,
-    this.links = const [],
-  });
-  final bool showBrandMark;
+  const _Header({required this.compact, this.links = const []});
   final bool compact;
   final List<Widget> links;
   @override
@@ -121,6 +112,13 @@ class _Header extends StatelessWidget {
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(bottom: BorderSide(color: JivaioColors.border)),
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x08102E52),
+            blurRadius: 14,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: Center(
         heightFactor: 1,
@@ -133,36 +131,58 @@ class _Header extends StatelessWidget {
             ),
             child: Row(
               children: [
-                TextButton(
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    foregroundColor: JivaioColors.navy,
-                  ),
-                  onPressed: () => _go(context, '/'),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    textDirection: TextDirection.ltr,
-                    children: [
-                      if (showBrandMark) ...[
-                        BrandMark(size: compact ? 36 : 40),
-                        const SizedBox(width: 10),
-                      ],
-                      const TText(
-                        'JiVaio',
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(80, 48),
+                      ),
+                      onPressed: () => _go(context, '/'),
+                      child: Text.rich(
+                        const TextSpan(
+                          text: 'Ji',
+                          children: [
+                            TextSpan(
+                              text: 'Vaio',
+                              style: TextStyle(color: JivaioColors.blue),
+                            ),
+                          ],
+                        ),
+                        semanticsLabel: tr(context, 'JiVaio'),
+                        textDirection: TextDirection.ltr,
                         textScaler: TextScaler.noScaling,
                         style: TextStyle(
-                          fontSize: 25,
+                          fontSize: compact ? 28 : 32,
                           fontWeight: FontWeight.w900,
-                          letterSpacing: -1,
+                          letterSpacing: -1.6,
+                          color: JivaioColors.navy,
                         ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
-                const Spacer(),
-                ...links,
-                if (!compact) const SizedBox(width: 24),
-                const LanguageButton(),
+                if (!compact)
+                  DecoratedBox(
+                    decoration: const ShapeDecoration(
+                      color: JivaioColors.page,
+                      shape: StadiumBorder(),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: links,
+                      ),
+                    ),
+                  ),
+                const Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: LanguageButton(),
+                  ),
+                ),
               ],
             ),
           ),
@@ -191,17 +211,13 @@ class _NavLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 1),
       child: TextButton(
         onPressed: () => _go(context, route),
         style: TextButton.styleFrom(
-          foregroundColor: selected
-              ? JivaioColors.navy
-              : JivaioColors.secondary,
-          backgroundColor: selected
-              ? JivaioColors.blueLight
-              : Colors.transparent,
-          padding: const EdgeInsets.symmetric(horizontal: 21, vertical: 13),
+          foregroundColor: selected ? Colors.white : JivaioColors.secondary,
+          backgroundColor: selected ? JivaioColors.blue : Colors.transparent,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           shape: const StadiumBorder(),
           textStyle: TextStyle(
             fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
@@ -213,7 +229,7 @@ class _NavLink extends StatelessWidget {
           children: [
             Icon(switch (route) {
               '/' => Icons.home_outlined,
-              '/lines' => Icons.directions_bus_outlined,
+              '/lines' => Icons.route_outlined,
               _ => Icons.campaign_outlined,
             }, size: 20),
             const SizedBox(width: 8),
@@ -333,28 +349,6 @@ class _MobileNavigation extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-class BrandMark extends StatelessWidget {
-  const BrandMark({super.key, this.size = 42});
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: JivaioColors.blue,
-        borderRadius: BorderRadius.circular(size * .28),
-      ),
-      child: Icon(
-        Icons.directions_bus_rounded,
-        color: Colors.white,
-        size: size * .62,
-      ),
     );
   }
 }

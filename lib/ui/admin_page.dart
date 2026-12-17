@@ -39,7 +39,6 @@ class _AdminPageState extends State<AdminPage> {
   Widget build(BuildContext context) {
     return PublicScaffold(
       store: widget.store,
-      showBrandMark: false,
       flatNavigation: true,
       child: AnimatedBuilder(
         animation: widget.store,

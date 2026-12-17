@@ -349,12 +349,52 @@ class LanguageButton extends StatelessWidget {
     final language = LanguageScope.of(context);
     return PopupMenuButton<String>(
       tooltip: tr(context, 'Lingua'),
-      icon: const Icon(Icons.language),
+      position: PopupMenuPosition.under,
+      offset: const Offset(0, 6),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       onSelected: language.select,
       itemBuilder: (context) => [
         for (final entry in languageNames.entries)
-          PopupMenuItem(value: entry.key, child: Text(entry.value)),
+          CheckedPopupMenuItem(
+            value: entry.key,
+            checked: entry.key == language.code,
+            child: Text(entry.value),
+          ),
       ],
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: ShapeDecoration(
+          shape: StadiumBorder(
+            side: BorderSide(
+              color:
+                  Theme.of(context).dividerTheme.color ??
+                  Theme.of(context).colorScheme.outlineVariant,
+            ),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          textDirection: TextDirection.ltr,
+          children: [
+            // The menu tooltip already provides the accessible name.
+            Flexible(
+              child: ExcludeSemantics(
+                child: TText(
+                  'Lingua',
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(
+              Icons.language,
+              size: 20,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

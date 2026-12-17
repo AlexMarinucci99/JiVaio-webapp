@@ -51,11 +51,16 @@ void main() {
           child: const MaterialApp(home: Scaffold(body: LanguageButton())),
         ),
       );
+      final label = find.text('Lingua').last;
+      expect(
+        tester.getCenter(label).dx,
+        lessThan(tester.getCenter(find.byIcon(Icons.language)).dx),
+      );
       for (final locale in [
         ...languageNames.keys.where((c) => c != 'it'),
         'it',
       ]) {
-        await tester.tap(find.byIcon(Icons.language));
+        await tester.tap(locale == 'en' ? label : find.byIcon(Icons.language));
         await tester.pumpAndSettle();
         await tester.tap(find.text(languageNames[locale]!));
         await tester.pumpAndSettle();
