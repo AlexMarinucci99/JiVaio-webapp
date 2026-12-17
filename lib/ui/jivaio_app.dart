@@ -229,7 +229,7 @@ class _NavLink extends StatelessWidget {
           children: [
             Icon(switch (route) {
               '/' => Icons.home_outlined,
-              '/lines' => Icons.route_outlined,
+              '/lines' => Icons.format_list_bulleted_rounded,
               _ => Icons.campaign_outlined,
             }, size: 20),
             const SizedBox(width: 8),
@@ -263,7 +263,7 @@ class _MobileNavigation extends StatelessWidget {
         const routes = ['/', '/lines', '/alerts'];
         const icons = [
           Icons.home_outlined,
-          Icons.directions_bus_outlined,
+          Icons.format_list_bulleted_rounded,
           Icons.campaign_outlined,
         ];
         return SafeArea(

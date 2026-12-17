@@ -18,6 +18,7 @@ import 'calendar_style.dart';
 import 'holiday_notice.dart';
 import 'jivaio_app.dart';
 import 'line_map_card.dart';
+import 'report_issue.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({required this.store, super.key});
@@ -83,7 +84,7 @@ class HomePage extends StatelessWidget {
                   );
                   final lines = _HomePanel(
                     title: 'Linee',
-                    icon: Icons.directions_bus_outlined,
+                    icon: Icons.format_list_bulleted_rounded,
                     action: 'Elenco completo',
                     onAction: () => Navigator.of(context).pushNamed('/lines'),
                     children: [
@@ -1305,6 +1306,8 @@ class _LineDetailPageState extends State<LineDetailPage>
                         );
                       },
                     ),
+                  const SizedBox(height: 18),
+                  ReportIssue(lineCode: line.code),
                 ],
               ),
             ),
@@ -1881,6 +1884,8 @@ class AlertsPage extends StatelessWidget {
                     child: AlertCard(alert: alert),
                   ),
                 ),
+              const SizedBox(height: 18),
+              const ReportIssue(),
             ],
           ),
         ),
@@ -2280,14 +2285,17 @@ class _EmptyState extends StatelessWidget {
 class _LocalDataCaption extends StatelessWidget {
   const _LocalDataCaption();
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context) => const Wrap(
+    alignment: WrapAlignment.spaceBetween,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: 16,
+    runSpacing: 8,
     children: [
-      const Expanded(
-        child: TText(
-          'JiVaio è un progetto indipendente. Verifica sempre gli orari ufficiali AMA prima di partire.',
-          style: TextStyle(color: JivaioColors.muted, fontSize: 13),
-        ),
+      TText(
+        'JiVaio è un progetto indipendente. Verifica sempre gli orari ufficiali AMA prima di partire.',
+        style: TextStyle(color: JivaioColors.muted, fontSize: 13),
       ),
+      ReportIssue(),
     ],
   );
 }
