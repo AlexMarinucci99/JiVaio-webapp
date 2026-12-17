@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'reveal.dart';
+
 import '../i18n/app_language.dart';
 
 import '../data/jivaio_store.dart';
@@ -410,18 +412,23 @@ class PageHeading extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Semantics(
-                header: true,
-                child: TText(
-                  title,
-                  style: Theme.of(context).textTheme.headlineMedium,
+              Reveal(
+                child: Semantics(
+                  header: true,
+                  child: TText(
+                    title,
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
                 ),
               ),
               const SizedBox(height: 6),
-              TText(
-                subtitle,
-                style: Theme.of(context).textTheme.bodyLarge
-                    ?.copyWith(color: JivaioColors.secondary),
+              Reveal(
+                delayMs: 80,
+                child: TText(
+                  subtitle,
+                  style: Theme.of(context).textTheme.bodyLarge
+                      ?.copyWith(color: JivaioColors.secondary),
+                ),
               ),
             ],
           ),
@@ -438,35 +445,38 @@ class PreviewNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      decoration: BoxDecoration(
-        color: const Color(0xfffff6e5),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: JivaioColors.noticeBorder),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(
-            Icons.info_outline,
-            size: 19,
-            color: JivaioColors.noticeText,
-          ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: TText(
-              store.usesCloud
-                  ? 'Orari in aggiornamento: verifica eventuali variazioni sui canali ufficiali AMA.'
-                  : 'Dati di anteprima: gli orari locali provengono da un archivio precedente e vanno aggiornati prima della pubblicazione.',
-              style: const TextStyle(
-                fontSize: 13,
-                height: 1.4,
-                color: JivaioColors.noticeText,
+    return Reveal(
+      delayMs: 110,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        decoration: BoxDecoration(
+          color: const Color(0xfffff6e5),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: JivaioColors.noticeBorder),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(
+              Icons.info_outline,
+              size: 19,
+              color: JivaioColors.noticeText,
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: TText(
+                store.usesCloud
+                    ? 'Orari in aggiornamento: verifica eventuali variazioni sui canali ufficiali AMA.'
+                    : 'Dati di anteprima: gli orari locali provengono da un archivio precedente e vanno aggiornati prima della pubblicazione.',
+                style: const TextStyle(
+                  fontSize: 13,
+                  height: 1.4,
+                  color: JivaioColors.noticeText,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

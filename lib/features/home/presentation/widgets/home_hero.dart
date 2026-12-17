@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../ui/reveal.dart';
+
 import '../../../../i18n/app_language.dart';
 import '../home_hero_content.dart';
 import 'scene_stub.dart' if (dart.library.js_interop) 'scene_web.dart';
@@ -72,25 +74,30 @@ class _HomeHeroState extends State<HomeHero> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            compact ? title.replaceAll('\n', ' ') : title,
-                            style: Theme.of(context).textTheme.headlineMedium
-                                ?.copyWith(
-                                  fontSize: compact
-                                      ? (w * .085).clamp(25.0, 36.0)
-                                      : (w * .048).clamp(36.0, 58.0),
-                                  height: 1.04,
-                                  letterSpacing: -1.3,
-                                ),
+                        Reveal(
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              compact ? title.replaceAll('\n', ' ') : title,
+                              style: Theme.of(context).textTheme.headlineMedium
+                                  ?.copyWith(
+                                    fontSize: compact
+                                        ? (w * .085).clamp(25.0, 36.0)
+                                        : (w * .048).clamp(36.0, 58.0),
+                                    height: 1.04,
+                                    letterSpacing: -1.3,
+                                  ),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 12),
-                        TText(
-                          HomeHeroContent.description,
-                          style: Theme.of(context).textTheme.bodyLarge
-                              ?.copyWith(fontSize: compact ? 15 : 18),
+                        Reveal(
+                          delayMs: 90,
+                          child: TText(
+                            HomeHeroContent.description,
+                            style: Theme.of(context).textTheme.bodyLarge
+                                ?.copyWith(fontSize: compact ? 15 : 18),
+                          ),
                         ),
                         SizedBox(height: compact ? 18 : 26),
                         Material(

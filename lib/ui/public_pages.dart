@@ -19,6 +19,7 @@ import 'holiday_notice.dart';
 import 'jivaio_app.dart';
 import 'line_map_card.dart';
 import 'report_issue.dart';
+import 'reveal.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({required this.store, super.key});
@@ -247,46 +248,49 @@ class _HomePanel extends StatelessWidget {
   // A Material surface (not a decorated box) so the ListTile ink of each
   // row is painted and visible on tap and hover.
   @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.white,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
-      side: const BorderSide(color: JivaioColors.border),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: JivaioColors.blue),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: TText(
-                    title,
-                    style: Theme.of(context).textTheme.titleLarge,
+  Widget build(BuildContext context) => Reveal(
+    delayMs: 60,
+    child: Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: JivaioColors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, color: JivaioColors.blue),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: TText(
+                      title,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                   ),
                 ),
-              ),
-              if (action != null)
-                Flexible(
-                  child: TextButton(
-                    onPressed: onAction,
-                    child: TText(action!, textAlign: TextAlign.end),
+                if (action != null)
+                  Flexible(
+                    child: TextButton(
+                      onPressed: onAction,
+                      child: TText(action!, textAlign: TextAlign.end),
+                    ),
                   ),
-                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) const Divider(),
+              children[i],
             ],
-          ),
-          const SizedBox(height: 4),
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(),
-            children[i],
           ],
-        ],
+        ),
       ),
     ),
   );
@@ -529,6 +533,7 @@ class _LineGrid extends StatefulWidget {
 
 class _LineGridState extends State<_LineGrid> with WidgetsBindingObserver {
   Timer? _clockTimer;
+  final _shownRows = <int>{};
 
   @override
   void initState() {
@@ -590,7 +595,7 @@ class _LineGridState extends State<_LineGrid> with WidgetsBindingObserver {
           itemCount: (widget.pairs.length + columns - 1) ~/ columns,
           itemBuilder: (context, row) {
             final start = row * columns;
-            return Padding(
+            final content = Padding(
               padding: EdgeInsets.only(bottom: columns == 1 ? 12 : 18),
               child: columns == 1
                   ? card(start)
@@ -609,6 +614,12 @@ class _LineGridState extends State<_LineGrid> with WidgetsBindingObserver {
                         ],
                       ),
                     ),
+            );
+            return Reveal(
+              alreadyShown: _shownRows.contains(row),
+              delayMs: row < 3 ? 55 * row : 0,
+              onShown: () => _shownRows.add(row),
+              child: content,
             );
           },
         );
@@ -1135,37 +1146,39 @@ class _LineDetailPageState extends State<LineDetailPage>
                       _LineBadge(code: line.code, size: 68),
                       const SizedBox(width: 16),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                _lineTitle(context, line),
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineSmall,
+                        child: Reveal(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Semantics(
+                                header: true,
+                                child: Text(
+                                  _lineTitle(context, line),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineSmall,
+                                ),
                               ),
-                            ),
-                            TText(
-                              line.code.trim().length > 6 ||
-                                      !_showsCodeLabel(context, line)
-                                  ? (line.isCircular
-                                        ? 'Circolare · ${line.stopCount} fermate'
-                                        : '${line.stopCount} fermate')
-                                  : (line.isCircular
-                                        ? 'Linea ${line.code} · circolare · ${line.stopCount} fermate'
-                                        : 'Linea ${line.code} · ${line.stopCount} fermate'),
-                              style: Theme.of(context).textTheme.bodyLarge,
-                            ),
-                            _SelectedTripNote(
-                              schedules: [
-                                for (final day in daySchedules) day.direction,
-                              ],
-                              selectedTrips: _selectedTrips,
-                              stopMatch: stopMatch,
-                            ),
-                          ],
+                              TText(
+                                line.code.trim().length > 6 ||
+                                        !_showsCodeLabel(context, line)
+                                    ? (line.isCircular
+                                          ? 'Circolare · ${line.stopCount} fermate'
+                                          : '${line.stopCount} fermate')
+                                    : (line.isCircular
+                                          ? 'Linea ${line.code} · circolare · ${line.stopCount} fermate'
+                                          : 'Linea ${line.code} · ${line.stopCount} fermate'),
+                                style: Theme.of(context).textTheme.bodyLarge,
+                              ),
+                              _SelectedTripNote(
+                                schedules: [
+                                  for (final day in daySchedules) day.direction,
+                                ],
+                                selectedTrips: _selectedTrips,
+                                stopMatch: stopMatch,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
@@ -1872,16 +1885,20 @@ class AlertsPage extends StatelessWidget {
               PreviewNotice(store: store),
               const SizedBox(height: 20),
               if (store.visibleAlerts.isEmpty)
-                const _EmptyState(
-                  title: 'Nessun avviso attivo',
-                  subtitle: 'Al momento non risultano comunicazioni in corso.',
-                  icon: Icons.campaign_outlined,
+                Reveal(
+                  delayMs: 130,
+                  child: const _EmptyState(
+                    title: 'Nessun avviso attivo',
+                    subtitle:
+                        'Al momento non risultano comunicazioni in corso.',
+                    icon: Icons.campaign_outlined,
+                  ),
                 )
               else
                 ...store.visibleAlerts.map(
                   (alert) => Padding(
                     padding: const EdgeInsets.only(bottom: 14),
-                    child: AlertCard(alert: alert),
+                    child: Reveal(child: AlertCard(alert: alert)),
                   ),
                 ),
               const SizedBox(height: 18),
@@ -2285,18 +2302,20 @@ class _EmptyState extends StatelessWidget {
 class _LocalDataCaption extends StatelessWidget {
   const _LocalDataCaption();
   @override
-  Widget build(BuildContext context) => const Wrap(
-    alignment: WrapAlignment.spaceBetween,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    spacing: 16,
-    runSpacing: 8,
-    children: [
-      TText(
-        'JiVaio è un progetto indipendente. Verifica sempre gli orari ufficiali AMA prima di partire.',
-        style: TextStyle(color: JivaioColors.muted, fontSize: 13),
-      ),
-      ReportIssue(),
-    ],
+  Widget build(BuildContext context) => Reveal(
+    child: const Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 16,
+      runSpacing: 8,
+      children: [
+        TText(
+          'JiVaio è un progetto indipendente. Verifica sempre gli orari ufficiali AMA prima di partire.',
+          style: TextStyle(color: JivaioColors.muted, fontSize: 13),
+        ),
+        ReportIssue(),
+      ],
+    ),
   );
 }
 
