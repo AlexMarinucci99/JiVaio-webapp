@@ -196,6 +196,14 @@ TransitDirection? directionWithMatchingStop(
 bool lineHasMatchingStop(TransitLine line, String query) =>
     directionWithMatchingStop(line.directions, query) != null;
 
+// Shared names recur in hundreds of trips. Cache only the normalized label,
+// never trip references or user input, so timetable changes stay visible.
+final _stopLabels = <String, String>{};
+String _stopLabel(String name) {
+  if (_stopLabels.length >= 4096) _stopLabels.clear();
+  return _stopLabels.putIfAbsent(name, () => _normalise(name));
+}
+
 LineSearchMatch? searchLine(
   TransitLine line,
   List<TransitDirection> directions,
@@ -213,7 +221,7 @@ LineSearchMatch? searchLine(
   // A line can have dozens of trips through the same stop. Score each name once.
   final ranks = <String, int>{};
   int rankName(String name) => ranks.putIfAbsent(name, () {
-    final target = _normalise(name);
+    final target = _stopLabel(name);
     if (target == term) return 3;
     if (target.contains(term)) return 2;
     return _normalisedTextMatches(target, term) ? 1 : 0;

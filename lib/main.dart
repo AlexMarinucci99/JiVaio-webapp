@@ -50,37 +50,30 @@ class _JivaioRootState extends State<JivaioRoot> {
 
   Route<dynamic> _route(RouteSettings settings) {
     final name = settings.name ?? '/';
-    if (name.startsWith('/line/')) {
-      return MaterialPageRoute<void>(
-        settings: settings,
-        builder: (_) => LineDetailPage(
-          store: _store,
-          lineId: Uri.decodeComponent(name.substring('/line/'.length)),
-        ),
-      );
-    }
-    if (name == '/' || name == '/lines' || name == '/alerts') {
+    final detail = name.startsWith('/line/');
+    if (detail || name == '/' || name == '/lines' || name == '/alerts') {
       return PageRouteBuilder<void>(
         settings: settings,
         transitionDuration: const Duration(milliseconds: 240),
         reverseTransitionDuration: const Duration(milliseconds: 180),
         pageBuilder: (context, animation, secondaryAnimation) => switch (name) {
+          _ when detail => LineDetailPage(
+            store: _store,
+            lineId: Uri.decodeComponent(name.substring('/line/'.length)),
+          ),
           '/lines' => LinesPage(store: _store),
           '/alerts' => AlertsPage(store: _store),
           _ => HomePage(store: _store),
         },
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           if (MediaQuery.disableAnimationsOf(context)) return child;
-          final curve = CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-            reverseCurve: Curves.easeInCubic,
-          );
+          final curve = animation.drive(CurveTween(curve: Curves.easeOutCubic));
           return FadeTransition(
             opacity: curve,
             child: SlideTransition(
+              textDirection: Directionality.of(context),
               position: Tween<Offset>(
-                begin: const Offset(0, .012),
+                begin: detail ? const Offset(.035, 0) : const Offset(0, .012),
                 end: Offset.zero,
               ).animate(curve),
               child: child,

@@ -74,6 +74,24 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('la stella salva e rimuove la linea senza aprire la scheda', (
+    tester,
+  ) async {
+    await pump(tester, DateTime.utc(2026, 12, 17, 6, 45));
+    final save = find.byTooltip('Salva linea');
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(find.byType(LineDetailPage), findsNothing);
+    final remove = find.byTooltip('Rimuovi dai preferiti');
+    expect(remove, findsOneWidget);
+    await tester.tap(remove);
+    await tester.pumpAndSettle();
+    expect(save, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('la scheda dice tra quanto parte il prossimo bus e si apre '
       'toccandola ovunque', (tester) async {
     // Thursday 17 December 2026, 07:45 in L'Aquila.
@@ -105,6 +123,7 @@ void main() {
     await pump(tester, DateTime.utc(2026, 12, 17, 21));
     expect(find.text('Prima partenza domani alle 07:00'), findsOneWidget);
     await tester.ensureVisible(find.text('Vedi orari e fermate').first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Vedi orari e fermate').first);
     await tester.pumpAndSettle();
     expect(find.text('Corsa delle 07:00'), findsWidgets);

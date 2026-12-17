@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/material.dart';
 
 import '../i18n/app_language.dart';
@@ -28,7 +26,7 @@ class PublicScaffold extends StatelessWidget {
     final base = Theme.of(context);
     return Theme(
       data: base.copyWith(
-        scaffoldBackgroundColor: const Color(0xFFF9FAFC),
+        scaffoldBackgroundColor: const Color(0xFFF5F8FC),
         cardTheme: CardThemeData(
           color: Colors.white,
           elevation: 0,
@@ -40,16 +38,12 @@ class PublicScaffold extends StatelessWidget {
         ),
       ),
       child: Scaffold(
-        extendBody: true,
+        extendBody: false,
         body: SafeArea(
           bottom: false,
           child: Column(
             children: [
-              _TopNavigation(
-                selected: selected,
-                showBrandMark: showBrandMark,
-                flat: flatNavigation,
-              ),
+              _TopNavigation(selected: selected, showBrandMark: showBrandMark),
               AnimatedBuilder(
                 animation: store,
                 builder: (context, _) => store.loadError == null
@@ -78,102 +72,109 @@ class PublicScaffold extends StatelessWidget {
 }
 
 class _TopNavigation extends StatelessWidget {
-  const _TopNavigation({
-    required this.selected,
-    required this.showBrandMark,
-    required this.flat,
-  });
+  const _TopNavigation({required this.selected, required this.showBrandMark});
   final String selected;
   final bool showBrandMark;
-  final bool flat;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth < 650) {
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Container(
-              height: 54,
-              padding: const EdgeInsets.symmetric(horizontal: 13),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(17),
-                border: Border.all(color: JivaioColors.border),
-              ),
-              child: Row(
-                textDirection: TextDirection.ltr,
-                children: [
-                  TText(
-                    'JiVaio',
-                    style: Theme.of(context).textTheme.titleLarge
-                        ?.copyWith(fontSize: 21),
-                  ),
-                  const Spacer(),
-                  const LanguageButton(),
-                ],
-              ),
-            ),
-          );
+        if (constraints.maxWidth < 800 ||
+            MediaQuery.textScalerOf(context).scale(16) > 20) {
+          return _Header(compact: true, showBrandMark: showBrandMark);
         }
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1320),
-              child: Container(
-                height: 68,
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                decoration: BoxDecoration(
-                  color: flat
-                      ? Colors.white
-                      : Colors.white.withValues(alpha: .93),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: JivaioColors.border),
-                  boxShadow: flat
-                      ? null
-                      : const [
-                          BoxShadow(
-                            color: Color(0x101B3B6B),
-                            blurRadius: 18,
-                            offset: Offset(0, 7),
-                          ),
-                        ],
-                ),
-                child: Row(
-                  children: [
-                    TText(
-                      'JiVaio',
-                      style: Theme.of(context).textTheme.titleLarge
-                          ?.copyWith(fontSize: 25),
-                    ),
-                    const SizedBox(width: 32),
-                    _NavLink(
-                      label: 'Home',
-                      route: '/',
-                      selected: selected == '/',
-                    ),
-                    _NavLink(
-                      label: 'Linee',
-                      route: '/lines',
-                      selected: selected == '/lines',
-                    ),
-                    _NavLink(
-                      label: 'Avvisi',
-                      route: '/alerts',
-                      selected: selected == '/alerts',
-                    ),
-                    const Spacer(),
-                    const LanguageButton(),
-                  ],
-                ),
-              ),
+        return _Header(
+          compact: false,
+          showBrandMark: showBrandMark,
+          links: [
+            _NavLink(label: 'Home', route: '/', selected: selected == '/'),
+            _NavLink(
+              label: 'Linee',
+              route: '/lines',
+              selected: selected == '/lines',
             ),
-          ),
+            _NavLink(
+              label: 'Avvisi',
+              route: '/alerts',
+              selected: selected == '/alerts',
+            ),
+          ],
         );
       },
     );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.compact,
+    required this.showBrandMark,
+    this.links = const [],
+  });
+  final bool showBrandMark;
+  final bool compact;
+  final List<Widget> links;
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(bottom: BorderSide(color: JivaioColors.border)),
+      ),
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1248),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 16 : 24,
+              vertical: compact ? 8 : 14,
+            ),
+            child: Row(
+              children: [
+                TextButton(
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    foregroundColor: JivaioColors.navy,
+                  ),
+                  onPressed: () => _go(context, '/'),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    textDirection: TextDirection.ltr,
+                    children: [
+                      if (showBrandMark) ...[
+                        BrandMark(size: compact ? 36 : 40),
+                        const SizedBox(width: 10),
+                      ],
+                      const TText(
+                        'JiVaio',
+                        textScaler: TextScaler.noScaling,
+                        style: TextStyle(
+                          fontSize: 25,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -1,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Spacer(),
+                ...links,
+                if (!compact) const SizedBox(width: 24),
+                const LanguageButton(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void _go(BuildContext context, String path) {
+  if (ModalRoute.of(context)?.settings.name != path) {
+    Navigator.of(context).pushReplacementNamed(path);
   }
 }
 
@@ -192,7 +193,7 @@ class _NavLink extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(left: 10),
       child: TextButton(
-        onPressed: () => Navigator.of(context).pushReplacementNamed(route),
+        onPressed: () => _go(context, route),
         style: TextButton.styleFrom(
           foregroundColor: selected
               ? JivaioColors.navy
@@ -233,7 +234,8 @@ class _MobileNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (MediaQuery.sizeOf(context).width >= 650) {
+        if (MediaQuery.sizeOf(context).width >= 800 &&
+            MediaQuery.textScalerOf(context).scale(16) <= 20) {
           return const SizedBox.shrink();
         }
         final index = switch (selected) {
@@ -270,14 +272,11 @@ class _MobileNavigation extends StatelessWidget {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(28),
-                  child: BackdropFilter(
-                    enabled: !flat,
-                    filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                  child: Material(
+                    color: Colors.white,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: flat
-                            ? JivaioColors.surface
-                            : JivaioColors.surface.withValues(alpha: .72),
+                        color: JivaioColors.surface,
                         borderRadius: BorderRadius.circular(28),
                         border: Border.all(
                           color: JivaioColors.surface.withValues(alpha: .90),
@@ -291,9 +290,7 @@ class _MobileNavigation extends StatelessWidget {
                               child: Semantics(
                                 selected: i == index,
                                 child: TextButton(
-                                  onPressed: () =>
-                                      Navigator.of(context)
-                                          .pushReplacementNamed(routes[i]),
+                                  onPressed: () => _go(context, routes[i]),
                                   style: TextButton.styleFrom(
                                     foregroundColor: i == index
                                         ? JivaioColors.navy
@@ -366,7 +363,7 @@ class PageFrame extends StatelessWidget {
   const PageFrame({
     required this.child,
     super.key,
-    this.width = 1320,
+    this.width = 1200,
     this.padding = const EdgeInsets.fromLTRB(24, 28, 24, 52),
   });
   final Widget child;
@@ -376,11 +373,14 @@ class PageFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      // Scaffold.extendBody exposes the navigation bar height as bottom padding.
-      // Reserve it at the end so the final content remains reachable.
-      padding: padding.add(
-        EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-      ),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding:
+          (MediaQuery.sizeOf(context).width < 650
+                  ? const EdgeInsets.fromLTRB(14, 16, 14, 32)
+                  : padding)
+              .add(
+                EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+              ),
       child: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: width),
@@ -447,7 +447,7 @@ class PreviewNotice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       decoration: BoxDecoration(
-        color: JivaioColors.noticeSurface,
+        color: const Color(0xfffff6e5),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: JivaioColors.noticeBorder),
       ),

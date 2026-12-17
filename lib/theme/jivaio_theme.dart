@@ -5,9 +5,9 @@ abstract final class JivaioColors {
   // Gli altri neutri sono sfumature della stessa palette.
   static const page = Color(0xFFF5F7FA);
   static const surface = Color(0xFFFFFFFF);
-  static const navy = Color(0xFF182C45);
-  static const blue = Color(0xFF285D9B);
-  static const blueLight = Color(0xFFEAF0F7);
+  static const navy = Color(0xFF102E52);
+  static const blue = Color(0xFF1655BF);
+  static const blueLight = Color(0xFFE9F2FF);
   static const surfaceBlue = blueLight;
   static const text = navy;
   static const secondary = Color(0xFF4C5D70);

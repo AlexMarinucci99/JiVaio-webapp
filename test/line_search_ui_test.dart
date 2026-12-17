@@ -65,6 +65,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'via carabba');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(TextField)).width, 520);
     expect(
       find.text(
         'Fermata da verificare (dati precedenti): Viale XXV Aprile fronte Via Carabba',
@@ -205,6 +206,7 @@ void main() {
         matching: find.byType(FilledButton),
       );
       await tester.ensureVisible(open);
+      await tester.pumpAndSettle();
       await tester.tap(open);
       await tester.pumpAndSettle();
     }
@@ -230,6 +232,7 @@ void main() {
       expect(find.text('09:00'), findsNothing);
       final inbound = find.widgetWithText(Tab, 'Ritorno');
       await tester.ensureVisible(inbound);
+      await tester.pumpAndSettle();
       await tester.tap(inbound);
       await tester.pumpAndSettle();
       expect(find.text('10:00'), findsWidgets);

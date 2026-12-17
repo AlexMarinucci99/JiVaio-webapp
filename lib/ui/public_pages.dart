@@ -27,7 +27,6 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return PublicScaffold(
       store: store,
-      showBrandMark: false,
       child: AnimatedBuilder(
         animation: store,
         builder: (context, _) => PageFrame(
@@ -37,12 +36,51 @@ class HomePage extends StatelessWidget {
               HomeHero(
                 onOpenLines: () => Navigator.of(context).pushNamed('/lines'),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 18),
               PreviewNotice(store: store),
               const HolidayNotice(),
-              const SizedBox(height: 32),
+              const SizedBox(height: 18),
               LayoutBuilder(
                 builder: (context, constraints) {
+                  final ordered = store.visibleLines
+                    ..sort((a, b) => compareLineCodes(a.code, b.code));
+                  final favorites = ordered
+                      .where((line) => store.isFavorite(line.id))
+                      .toList();
+                  final saved = _HomePanel(
+                    title: 'Salvate',
+                    icon: Icons.star_rounded,
+                    children: [
+                      if (favorites.isNotEmpty)
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            for (final line in favorites)
+                              ActionChip(
+                                avatar: const Icon(
+                                  Icons.star_rounded,
+                                  size: 19,
+                                  color: JivaioColors.blue,
+                                ),
+                                label: TText('Linea ${line.code}'),
+                                onPressed: () => Navigator.of(context)
+                                    .pushNamed(
+                                      '/line/${Uri.encodeComponent(line.id)}',
+                                    ),
+                              ),
+                          ],
+                        )
+                      else
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: 6),
+                          child: TText(
+                            'Tocca la stella su una linea per ritrovarla qui.',
+                          ),
+                        ),
+                    ],
+                  );
                   final lines = _HomePanel(
                     title: 'Linee',
                     icon: Icons.directions_bus_outlined,
@@ -54,21 +92,17 @@ class HomePage extends StatelessWidget {
                       else if (store.visibleLines.isEmpty)
                         const TText('Nessuna linea disponibile')
                       else
-                        for (final pair in _directionPairs(
-                          store.visibleLines,
-                        ).take(4))
+                        for (final pair in _directionPairs(ordered).take(4))
                           ListTile(
                             contentPadding: EdgeInsets.zero,
-                            leading: _LineBadge(code: pair.line.code, size: 48),
+                            minTileHeight: 62,
+                            leading: _LineBadge(code: pair.line.code, size: 42),
                             title: Text(
                               _lineTitle(context, pair.line),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            subtitle: _showsCodeLabel(context, pair.line)
-                                ? TText('Linea ${pair.line.code}')
-                                : null,
-                            trailing: const Icon(Icons.chevron_right),
+                            trailing: _SaveLine(store, pair.line),
                             onTap: () => Navigator.of(context).pushNamed(
                               '/line/${Uri.encodeComponent(pair.line.id)}',
                               arguments: pair.direction.id,
@@ -82,8 +116,24 @@ class HomePage extends StatelessWidget {
                     action: 'Tutti gli avvisi',
                     onAction: () => Navigator.of(context).pushNamed('/alerts'),
                     children: [
-                      if (store.visibleAlerts.isEmpty)
-                        const TText('Nessun avviso disponibile')
+                      if (store.isLoading)
+                        const LinearProgressIndicator()
+                      else if (store.visibleAlerts.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.notifications_none_rounded,
+                                color: JivaioColors.muted,
+                              ),
+                              SizedBox(width: 12),
+                              Expanded(
+                                child: TText('Nessun avviso disponibile'),
+                              ),
+                            ],
+                          ),
+                        )
                       else
                         for (final alert in store.visibleAlerts.take(2))
                           ListTile(
@@ -107,7 +157,19 @@ class HomePage extends StatelessWidget {
                   );
                   if (constraints.maxWidth < 750) {
                     return Column(
-                      children: [lines, const SizedBox(height: 16), alerts],
+                      children: [
+                        if (favorites.isNotEmpty) ...[
+                          saved,
+                          const SizedBox(height: 14),
+                        ],
+                        lines,
+                        const SizedBox(height: 14),
+                        alerts,
+                        if (favorites.isEmpty) ...[
+                          const SizedBox(height: 14),
+                          saved,
+                        ],
+                      ],
                     );
                   }
                   return Row(
@@ -115,7 +177,11 @@ class HomePage extends StatelessWidget {
                     children: [
                       Expanded(child: lines),
                       const SizedBox(width: 20),
-                      Expanded(child: alerts),
+                      Expanded(
+                        child: Column(
+                          children: [saved, const SizedBox(height: 16), alerts],
+                        ),
+                      ),
                     ],
                   );
                 },
@@ -168,13 +234,14 @@ class _HomePanel extends StatelessWidget {
   const _HomePanel({
     required this.title,
     required this.icon,
-    required this.action,
-    required this.onAction,
+    this.action,
+    this.onAction,
     required this.children,
   });
-  final String title, action;
+  final String title;
+  final String? action;
   final IconData icon;
-  final VoidCallback onAction;
+  final VoidCallback? onAction;
   final List<Widget> children;
   // A Material surface (not a decorated box) so the ListTile ink of each
   // row is painted and visible on tap and hover.
@@ -187,13 +254,13 @@ class _HomePanel extends StatelessWidget {
     ),
     clipBehavior: Clip.antiAlias,
     child: Padding(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, color: JivaioColors.navy),
+              Icon(icon, color: JivaioColors.blue),
               const SizedBox(width: 12),
               Expanded(
                 child: Semantics(
@@ -204,10 +271,16 @@ class _HomePanel extends StatelessWidget {
                   ),
                 ),
               ),
-              TextButton(onPressed: onAction, child: TText(action)),
+              if (action != null)
+                Flexible(
+                  child: TextButton(
+                    onPressed: onAction,
+                    child: TText(action!, textAlign: TextAlign.end),
+                  ),
+                ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 4),
           for (var i = 0; i < children.length; i++) ...[
             if (i > 0) const Divider(),
             children[i],
@@ -264,7 +337,6 @@ class _LinesPageState extends State<LinesPage> {
   Widget build(BuildContext context) {
     return PublicScaffold(
       store: widget.store,
-      showBrandMark: false,
       child: AnimatedBuilder(
         animation: widget.store,
         builder: (context, _) {
@@ -296,65 +368,101 @@ class _LinesPageState extends State<LinesPage> {
               );
             }
           }
-          return PageFrame(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                PageHeading(
-                  title: 'Elenco linee',
-                  subtitle: 'Consulta le linee disponibili e apri il dettaglio completo.',
-                ),
-                const SizedBox(height: 24),
-                PreviewNotice(store: widget.store),
-                const HolidayNotice(compact: true),
-                const SizedBox(height: 18),
-                _LineFilters(
-                  controller: _search,
-                  onSearchChanged: (_) => setState(() {}),
-                ),
-                const SizedBox(height: 20),
-                if (query.isNotEmpty &&
-                    !_searchIndexLoading &&
-                    !_searchIndex.isAvailable) ...[
-                  const TText(
-                    'Ricerca limitata: dati aggiuntivi non disponibili.',
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                if (widget.store.isLoading ||
-                    (query.isNotEmpty && _searchIndexLoading)) ...[
-                  const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(48),
-                      child: CircularProgressIndicator(),
+          final padding = MediaQuery.sizeOf(context).width < 650 ? 14.0 : 24.0;
+          return LayoutBuilder(
+            builder: (context, box) {
+              final side = ((box.maxWidth - 1200) / 2).clamp(
+                padding,
+                double.infinity,
+              );
+              return CustomScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                slivers: [
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(side, padding, side, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          PageHeading(
+                            title: 'Elenco linee',
+                            subtitle: 'Consulta le linee disponibili e apri il dettaglio completo.',
+                          ),
+                          const SizedBox(height: 24),
+                          PreviewNotice(store: widget.store),
+                          const HolidayNotice(compact: true),
+                          const SizedBox(height: 18),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 520),
+                            child: _LineFilters(
+                              controller: _search,
+                              onSearchChanged: (_) => setState(() {}),
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          if (query.isNotEmpty &&
+                              !_searchIndexLoading &&
+                              !_searchIndex.isAvailable) ...[
+                            const TText(
+                              'Ricerca limitata: dati aggiuntivi non disponibili.',
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          if (widget.store.isLoading ||
+                              (query.isNotEmpty && _searchIndexLoading)) ...[
+                            const Center(
+                              child: Padding(
+                                padding: EdgeInsets.all(48),
+                                child: CircularProgressIndicator(),
+                              ),
+                            ),
+                          ] else if (pairs.isEmpty) ...[
+                            _EmptyState(
+                              title: 'Nessuna linea trovata',
+                              subtitle: 'Prova a cambiare la ricerca.',
+                              icon: Icons.search_off,
+                            ),
+                          ] else ...[
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              spacing: 16,
+                              runSpacing: 6,
+                              children: [
+                                TText(
+                                  '${pairs.length} ${pairs.length == 1 ? 'linea' : 'linee'}',
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
+                                const CalendarLegend(),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
-                ] else if (pairs.isEmpty) ...[
-                  _EmptyState(
-                    title: 'Nessuna linea trovata',
-                    subtitle: 'Prova a cambiare la ricerca.',
-                    icon: Icons.search_off,
-                  ),
-                ] else ...[
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    spacing: 16,
-                    runSpacing: 6,
-                    children: [
-                      TText(
-                        '${pairs.length} ${pairs.length == 1 ? 'linea' : 'linee'}',
-                        style: Theme.of(context).textTheme.bodyMedium,
+                  if (!widget.store.isLoading &&
+                      !(query.isNotEmpty && _searchIndexLoading) &&
+                      pairs.isNotEmpty)
+                    SliverPadding(
+                      padding: EdgeInsets.symmetric(horizontal: side),
+                      sliver: _LineGrid(pairs: pairs, store: widget.store),
+                    ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        side,
+                        24,
+                        side,
+                        44 + MediaQuery.paddingOf(context).bottom,
                       ),
-                      const CalendarLegend(),
-                    ],
+                      child: const _LocalDataCaption(),
+                    ),
                   ),
-                  const SizedBox(height: 12),
-                  _LineGrid(pairs: pairs, store: widget.store),
                 ],
-                const SizedBox(height: 24),
-                const _LocalDataCaption(),
-              ],
-            ),
+              );
+            },
           );
         },
       ),
@@ -463,40 +571,45 @@ class _LineGridState extends State<_LineGrid> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final now = currentInstant();
-    return LayoutBuilder(
+    return SliverLayoutBuilder(
       builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 1000 ? 2 : 1;
-        final width = columns == 2
-            ? (constraints.maxWidth - 18) / 2
-            : constraints.maxWidth;
-        return Column(
-          children: [
-            for (var i = 0; i < widget.pairs.length; i += columns) ...[
-              if (i > 0) const SizedBox(height: 18),
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (
-                      var j = i;
-                      j < i + columns && j < widget.pairs.length;
-                      j++
-                    ) ...[
-                      if (j > i) const SizedBox(width: 18),
-                      SizedBox(
-                        width: width,
-                        child: _LineCard(
-                          pair: widget.pairs[j],
-                          store: widget.store,
-                          now: now,
-                        ),
+        final width = constraints.crossAxisExtent;
+        final columns = width >= 1110
+            ? 3
+            : width >= 740
+            ? 2
+            : 1;
+        Widget card(int i) => _LineCard(
+          pair: widget.pairs[i],
+          store: widget.store,
+          now: now,
+          alignButtons: columns > 1,
+        );
+        return SliverList.builder(
+          itemCount: (widget.pairs.length + columns - 1) ~/ columns,
+          itemBuilder: (context, row) {
+            final start = row * columns;
+            return Padding(
+              padding: EdgeInsets.only(bottom: columns == 1 ? 12 : 18),
+              child: columns == 1
+                  ? card(start)
+                  : IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var j = 0; j < columns; j++) ...[
+                            if (j > 0) const SizedBox(width: 18),
+                            Expanded(
+                              child: start + j < widget.pairs.length
+                                  ? card(start + j)
+                                  : const SizedBox.shrink(),
+                            ),
+                          ],
+                        ],
                       ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ],
+                    ),
+            );
+          },
         );
       },
     );
@@ -514,7 +627,11 @@ class _LineBadge extends StatelessWidget {
     height: size,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: JivaioColors.blue,
+      color: switch (code) {
+        'A' => const Color(0xff007769),
+        'B' => const Color(0xff6042ac),
+        _ => JivaioColors.blue,
+      },
       borderRadius: BorderRadius.circular(size * .29),
     ),
     child: code.trim().length > 6
@@ -541,8 +658,40 @@ class _LineBadge extends StatelessWidget {
   );
 }
 
+class _SaveLine extends StatelessWidget {
+  const _SaveLine(this.store, this.line);
+  final JivaioStore store;
+  final TransitLine line;
+  @override
+  Widget build(BuildContext context) {
+    final saved = store.isFavorite(line.id);
+    return IconButton(
+      tooltip: tr(context, saved ? 'Rimuovi dai preferiti' : 'Salva linea'),
+      onPressed: () => store.toggleFavorite(line.id),
+      color: saved ? JivaioColors.blue : JivaioColors.muted,
+      icon: AnimatedSwitcher(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 180),
+        transitionBuilder: (child, animation) =>
+            ScaleTransition(scale: animation, child: child),
+        child: Icon(
+          saved ? Icons.star_rounded : Icons.star_border_rounded,
+          key: ValueKey(saved),
+        ),
+      ),
+    );
+  }
+}
+
 class _LineCard extends StatelessWidget {
-  const _LineCard({required this.pair, required this.store, required this.now});
+  const _LineCard({
+    required this.pair,
+    required this.store,
+    required this.now,
+    required this.alignButtons,
+  });
+  final bool alignButtons;
   final _LineDirectionPair pair;
   final JivaioStore store;
   final DateTime now;
@@ -613,8 +762,7 @@ class _LineCard extends StatelessWidget {
                           children: [
                             _SmallPill(
                               icon: Icons.location_on,
-                              label:
-                                  '${direction.stops.isEmpty ? line.stopCount : direction.stops.length} fermate',
+                              label: '${line.stopCount} fermate',
                             ),
                             _SmallPill(
                               icon: Icons.calendar_month_outlined,
@@ -643,6 +791,7 @@ class _LineCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                  _SaveLine(store, line),
                 ],
               ),
               if (pair.match?.value != null) ...[
@@ -822,8 +971,8 @@ class _LineCard extends StatelessWidget {
                   ],
                 ),
               ],
-              const SizedBox(height: 10),
-              const Spacer(),
+              const SizedBox(height: 14),
+              if (alignButtons) const Spacer(),
               Align(
                 alignment: Alignment.centerLeft,
                 child: FilledButton.icon(
@@ -912,7 +1061,6 @@ class _LineDetailPageState extends State<LineDetailPage>
   Widget build(BuildContext context) {
     return PublicScaffold(
       store: widget.store,
-      showBrandMark: false,
       child: AnimatedBuilder(
         animation: widget.store,
         builder: (context, _) {
@@ -956,19 +1104,27 @@ class _LineDetailPageState extends State<LineDetailPage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  TextButton.icon(
-                    // Opened from a shared link there is nothing to go
-                    // back to: the button then opens the list of lines.
-                    onPressed: () {
-                      final navigator = Navigator.of(context);
-                      if (navigator.canPop()) {
-                        navigator.pop();
-                      } else {
-                        navigator.pushReplacementNamed('/lines');
-                      }
-                    },
-                    icon: const Icon(Icons.arrow_back),
-                    label: const TText('Torna alle linee'),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: TextButton.icon(
+                          // Opened from a shared link there is nothing to go
+                          // back to: the button then opens the list of lines.
+                          onPressed: () {
+                            final navigator = Navigator.of(context);
+                            if (navigator.canPop()) {
+                              navigator.pop();
+                            } else {
+                              navigator.pushReplacementNamed('/lines');
+                            }
+                          },
+                          icon: const Icon(Icons.arrow_back),
+                          label: const TText('Torna alle linee'),
+                        ),
+                      ),
+                      _SaveLine(widget.store, line),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   PreviewNotice(store: widget.store),
@@ -1043,7 +1199,40 @@ class _LineDetailPageState extends State<LineDetailPage>
                           children: [
                             // A single circuit needs no tab to choose.
                             if (tabs.length > 1) ...[
-                              TabBar(isScrollable: true, tabs: tabs),
+                              Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  color: JivaioColors.blueLight,
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: TabBar(
+                                  isScrollable:
+                                      tabs.length > 2 ||
+                                      MediaQuery.textScalerOf(context)
+                                              .scale(16) >
+                                          20,
+                                  dividerHeight: 0,
+                                  indicatorSize: TabBarIndicatorSize.tab,
+                                  indicator: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(12),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: Color(0x16132f54),
+                                        blurRadius: 6,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  labelColor: JivaioColors.blue,
+                                  unselectedLabelColor: JivaioColors.secondary,
+                                  labelStyle: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  tabs: tabs,
+                                ),
+                              ),
                               const SizedBox(height: 18),
                             ],
                             AnimatedBuilder(
@@ -1084,15 +1273,6 @@ class _LineDetailPageState extends State<LineDetailPage>
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
-                                    if (!line.isCircular &&
-                                        direction.destinationName
-                                            .trim()
-                                            .isNotEmpty) ...[
-                                      _DestinationLine(
-                                        destination: direction.destinationName,
-                                      ),
-                                      const SizedBox(height: 8),
-                                    ],
                                     _ScheduleBanner(schedule: schedule),
                                     const SizedBox(height: 12),
                                     _DirectionDetail(
@@ -1442,6 +1622,9 @@ class _DirectionDetailState extends State<_DirectionDetail> {
         ? null
         : trips[_selectedTripIndex.clamp(0, trips.length - 1).toInt()];
     final stops = selectedTrip?.stops ?? direction.stops;
+    final destination = selectedTrip != null && selectedTrip.stops.isNotEmpty
+        ? selectedTrip.stops.last.name
+        : direction.destinationName;
     final match = widget.stopMatch;
     final matchedStop = match?.kind == LineMatchKind.stop ? match?.stop : null;
     final sameTrip =
@@ -1462,6 +1645,10 @@ class _DirectionDetailState extends State<_DirectionDetail> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (!widget.isCircular && destination.trim().isNotEmpty) ...[
+          _DestinationLine(destination: destination),
+          const SizedBox(height: 10),
+        ],
         LineMapCard(
           line: widget.line,
           lines: widget.publicLines,
@@ -1532,10 +1719,14 @@ class _DirectionDetailState extends State<_DirectionDetail> {
                                   ),
                                 ),
                                 selected: i == _selectedTripIndex,
-                                selectedColor: calendarColor.withValues(
-                                  alpha: .14,
+                                selectedColor: calendarColor,
+                                labelStyle: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: i == _selectedTripIndex
+                                      ? Colors.white
+                                      : JivaioColors.navy,
                                 ),
-                                checkmarkColor: calendarColor,
+                                checkmarkColor: Colors.white,
                                 side: BorderSide(
                                   color: i == _selectedTripIndex
                                       ? calendarColor
@@ -1573,7 +1764,14 @@ class _DirectionDetailState extends State<_DirectionDetail> {
               onPressed: () {
                 final target = _matchedRow.currentContext;
                 if (target != null) {
-                  Scrollable.ensureVisible(target, alignment: .35);
+                  Scrollable.ensureVisible(
+                    target,
+                    alignment: .35,
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 300),
+                    curve: Curves.easeOutCubic,
+                  );
                 }
               },
               icon: const Icon(Icons.place_outlined),
@@ -1602,25 +1800,37 @@ class _DirectionDetailState extends State<_DirectionDetail> {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
-          Card(
-            child: Column(
-              children: [
-                for (var i = 0; i < stops.length; i++)
-                  _StopRow(
-                    key: i == matchedIndex ? _matchedRow : null,
-                    highlighted: i == matchedIndex,
-                    stop: stops[i],
-                    first: i == 0,
-                    last: i == stops.length - 1,
-                    timeLabel: _stopTimeLabel(
-                      widget.line,
-                      direction,
-                      selectedTrip,
-                      stops[i],
-                      context,
+          TweenAnimationBuilder<double>(
+            key: ValueKey(selectedTrip?.id),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 230),
+            tween: Tween(begin: 0, end: 1),
+            curve: Curves.easeOutCubic,
+            builder: (context, value, child) => Transform.translate(
+              offset: Offset(0, 10 * (1 - value)),
+              child: Opacity(opacity: .55 + .45 * value, child: child),
+            ),
+            child: Card(
+              child: Column(
+                children: [
+                  for (var i = 0; i < stops.length; i++)
+                    _StopRow(
+                      key: i == matchedIndex ? _matchedRow : null,
+                      highlighted: i == matchedIndex,
+                      stop: stops[i],
+                      first: i == 0,
+                      last: i == stops.length - 1,
+                      timeLabel: _stopTimeLabel(
+                        widget.line,
+                        direction,
+                        selectedTrip,
+                        stops[i],
+                        context,
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
@@ -1644,7 +1854,6 @@ class AlertsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return PublicScaffold(
       store: store,
-      showBrandMark: false,
       child: AnimatedBuilder(
         animation: store,
         builder: (context, _) => PageFrame(
@@ -1954,8 +2163,8 @@ class _StopRow extends StatelessWidget {
         children: [
           // The line joining the stops follows the row height, so names
           // that wrap on narrow screens keep the route continuous.
-          Positioned(
-            left: 13,
+          PositionedDirectional(
+            start: 13,
             width: 2,
             top: 0,
             bottom: 0,
