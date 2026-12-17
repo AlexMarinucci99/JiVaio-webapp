@@ -38,7 +38,7 @@ void main() {
   ]);
 
   test(
-    'ordina le fermate, mostra solo i passaggi successivi e rispetta le date',
+    'ordina le fermate, mostra solo i passaggi successivi e rispetta i giorni',
     () {
       const current = TransitDirection(
         id: 'out',
@@ -101,9 +101,21 @@ void main() {
       );
       expect(result.map((r) => r.stop.stop.name), ['Cencioni', 'Altro']);
       expect(result.first.meters, lessThan(result.last.meters));
+      // The imported GTFS week is reused as ordinary weekday timetable.
       expect(result.first.passages, [
         (code: 'A', minute: 610, estimated: false),
+        (code: '2', minute: 611, estimated: false),
       ]);
+      expect(
+        nearbyLineStops(
+          lines: [line, old],
+          selectedLine: line,
+          locations: locations,
+          origin: origin,
+          instant: DateTime.utc(2026, 12, 19, 9),
+        ).first.passages,
+        isEmpty,
+      );
       expect(
         nearbyLineStops(
           lines: [line],

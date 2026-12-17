@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -7,6 +9,7 @@ import '../i18n/app_language.dart';
 import '../models/transit_models.dart';
 import '../services/device_position.dart';
 import '../services/line_map.dart';
+import '../services/route_shapes.dart';
 import '../theme/jivaio_theme.dart';
 
 class LineMapCard extends StatelessWidget {
@@ -14,6 +17,7 @@ class LineMapCard extends StatelessWidget {
     required this.line,
     required this.lines,
     required this.stops,
+    this.route,
     this.readPosition = readDevicePosition,
     this.openMaps = _openMaps,
     this.clock = DateTime.now,
@@ -24,12 +28,16 @@ class LineMapCard extends StatelessWidget {
   final TransitLine line;
   final List<TransitLine> lines;
   final List<TransitStopTime> stops;
+
+  /// Le fermate di una corsa, in ordine: il percorso disegnato sulla mappa.
+  final List<TransitStopTime>? route;
   final Future<LatLng?> Function() readPosition;
   final Future<bool> Function(Uri) openMaps;
   final DateTime Function() clock;
-  final Future<StopLocations> Function() loadLocations;
+  final Future<(StopLocations, RouteShapes)> Function() loadLocations;
 
-  static Future<StopLocations> _loadLocations() => StopLocations.bundled;
+  static Future<(StopLocations, RouteShapes)> _loadLocations() async =>
+      (await StopLocations.bundled, await RouteShapes.bundled);
 
   static Future<bool> _openMaps(Uri url) =>
       launchUrl(url, mode: LaunchMode.externalApplication);
@@ -38,10 +46,20 @@ class LineMapCard extends StatelessWidget {
   Widget build(BuildContext context) => FutureBuilder(
     future: loadLocations(),
     builder: (context, snapshot) {
-      final locations = snapshot.data;
+      final locations = snapshot.data?.$1;
+      final shapes = snapshot.data?.$2;
       final points = locations == null
           ? const <MappedStop>[]
           : mappedStops(stops, locations);
+      final routePoints = locations == null
+          ? const <LatLng>[]
+          : [
+              for (final stop in mappedStops(route ?? stops, locations))
+                stop.point,
+            ];
+      final path = shapes == null || route == null
+          ? const <LatLng>[]
+          : shapes.pathThrough(routePoints);
       void open() => showDialog<void>(
         context: context,
         builder: (_) => _DirectionsDialog(
@@ -61,16 +79,20 @@ class LineMapCard extends StatelessWidget {
           children: [
             if (points.isNotEmpty)
               SizedBox(
-                height: 156,
+                height: 180,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
                     IgnorePointer(
                       child: _StopMap(
                         key: ValueKey(
-                          Object.hashAll(points.map((s) => s.point)),
+                          Object.hashAll([
+                            ...points.map((s) => s.point),
+                            ...path,
+                          ]),
                         ),
                         points: points,
+                        path: path,
                       ),
                     ),
                     Semantics(
@@ -128,22 +150,27 @@ class LineMapCard extends StatelessWidget {
   );
 }
 
+/// Colore della grafite per il percorso a matita.
+const pencilColor = Color(0xFF3A3D42);
+
 class _StopMap extends StatelessWidget {
-  const _StopMap({required this.points, super.key});
+  const _StopMap({required this.points, required this.path, super.key});
   final List<MappedStop> points;
+  final List<LatLng> path;
 
   @override
   Widget build(BuildContext context) {
     final coordinates = points.map((stop) => stop.point).toSet().toList();
+    final framed = {...coordinates, ...path}.toList();
     return FlutterMap(
       options: MapOptions(
-        initialCenter: coordinates.first,
+        initialCenter: framed.first,
         initialZoom: 15,
-        initialCameraFit: coordinates.length == 1
+        initialCameraFit: framed.length == 1
             ? null
             : CameraFit.coordinates(
-                coordinates: coordinates,
-                padding: const EdgeInsets.all(20),
+                coordinates: framed,
+                padding: const EdgeInsets.fromLTRB(24, 34, 24, 20),
                 maxZoom: 16,
               ),
         interactionOptions: const InteractionOptions(
@@ -157,27 +184,79 @@ class _StopMap extends StatelessWidget {
           userAgentPackageName: 'it.jivaio.webapp',
           panBuffer: 0,
         ),
+        if (path.length > 1)
+          PolylineLayer(
+            polylines: [
+              // Due passate leggermente sfalsate imitano un tratto a matita.
+              Polyline(
+                points: sketchStroke(path, 5),
+                strokeWidth: 1.1,
+                color: pencilColor.withValues(alpha: 0.3),
+                strokeCap: StrokeCap.round,
+                strokeJoin: StrokeJoin.round,
+              ),
+              Polyline(
+                points: path,
+                strokeWidth: 1.8,
+                color: pencilColor.withValues(alpha: 0.85),
+                strokeCap: StrokeCap.round,
+                strokeJoin: StrokeJoin.round,
+              ),
+            ],
+          ),
         MarkerLayer(
           markers: [
             for (final point in coordinates)
               Marker(
                 point: point,
-                width: 10,
-                height: 10,
+                width: 7,
+                height: 7,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: JivaioColors.blue,
-                    border: Border.all(color: Colors.white, width: 1.5),
+                    color: Colors.white,
+                    border: Border.all(color: pencilColor, width: 1.2),
                   ),
                 ),
               ),
+            if (path.length > 1) ...[
+              _pin(path.first, JivaioColors.blue),
+              _pin(path.last, JivaioColors.danger),
+            ],
           ],
         ),
       ],
     );
   }
+
+  static Marker _pin(LatLng point, Color color) => Marker(
+    point: point,
+    width: 28,
+    height: 28,
+    alignment: Alignment.topCenter,
+    child: Icon(
+      Icons.push_pin,
+      size: 26,
+      color: color,
+      shadows: const [
+        Shadow(color: Color(0x55000000), blurRadius: 3, offset: Offset(1, 2)),
+      ],
+    ),
+  );
 }
+
+/// Il percorso spostato di pochi metri in modo regolare ma non uniforme,
+/// per la seconda passata della matita.
+List<LatLng> sketchStroke(List<LatLng> path, double meters) => [
+  for (var i = 0; i < path.length; i++)
+    LatLng(
+      path[i].latitude + math.sin(i * 1.7) * meters / 110540.0,
+      path[i].longitude +
+          math.cos(i * 2.3) *
+              meters /
+              (111320.0 * math.cos(path[i].latitude * math.pi / 180)),
+    ),
+];
 
 class _DirectionsDialog extends StatefulWidget {
   const _DirectionsDialog({

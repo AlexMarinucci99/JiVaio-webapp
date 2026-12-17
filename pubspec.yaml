@@ -74,6 +74,7 @@ flutter:
           weight: 700
   assets:
     - assets/gtfs/raw/
+    - assets/gtfs/shapes.json
     - assets/i18n/
     - assets/search/
     - assets/fonts/OFL.txt

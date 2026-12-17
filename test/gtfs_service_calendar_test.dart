@@ -31,10 +31,17 @@ void main() {
       upcomingDepartures([direction], DateTime.utc(2026, 11, 4, 23)).departures,
       isEmpty,
     );
+    // Outside the imported dates the same weekday kind is reused.
     expect(
       upcomingDepartures([
         direction,
-      ], DateTime.utc(2026, 11, 10, 23)).departures,
+      ], DateTime.utc(2026, 11, 10, 23)).departures.single.time,
+      '24:30',
+    );
+    expect(
+      upcomingDepartures([
+        direction,
+      ], DateTime.utc(2026, 11, 14, 23)).departures,
       isEmpty,
     );
   });

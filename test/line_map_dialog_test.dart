@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:master_lines/i18n/app_language.dart';
 import 'package:master_lines/models/transit_models.dart';
 import 'package:master_lines/services/line_map.dart';
+import 'package:master_lines/services/route_shapes.dart';
 import 'package:master_lines/ui/line_map_card.dart';
 
 void main() {
@@ -15,7 +16,10 @@ void main() {
         addTearDown(language.dispose);
         final opened = <Uri>[];
         var permissionRequests = 0;
-        final locations = Future.value(StopLocations([]));
+        final locations = Future.value((
+          StopLocations([]),
+          RouteShapes.fromPoints(const []),
+        ));
         const line = TransitLine(
           id: 'a',
           code: 'A',

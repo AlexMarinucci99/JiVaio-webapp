@@ -348,5 +348,21 @@
   "Google Maps non si è aperto. Riprova.": "Google Maps konnte nicht geöffnet werden. Versuch es erneut.",
   "Apri Maps senza posizione": "Maps ohne Standort öffnen",
   "Consenti posizione": "Standort erlauben",
-  "Apri Maps · Trasporto pubblico": "Maps öffnen · ÖPNV"
+  "Apri Maps · Trasporto pubblico": "Maps öffnen · ÖPNV",
+  "Oggi · {calendar}": "Heute · {calendar}",
+  "Orario di oggi · {calendar}": "Fahrplan von heute · {calendar}",
+  "Orari di partenza · {calendar}": "Abfahrtszeiten · {calendar}",
+  "Nessun servizio oggi": "Heute kein Betrieb",
+  "Prima partenza {day} alle {time}": "Erste Abfahrt {day} um {time}",
+  "Nessuna corsa oggi nei dati disponibili": "Heute keine Fahrten in den verfügbaren Daten",
+  "Di seguito l’orario di {day} ({calendar}). Per domeniche e festivi verifica sul sito AMA.": "Unten der Fahrplan für {day} ({calendar}). Für Sonn- und Feiertage die AMA-Website prüfen.",
+  "Calendario da verificare: controlla gli orari ufficiali AMA.": "Betriebskalender zu prüfen: offizielle AMA-Fahrpläne prüfen.",
+  "Orari ufficiali AMA": "Offizielle AMA-Fahrpläne",
+  "lunedì": "Montag",
+  "martedì": "Dienstag",
+  "mercoledì": "Mittwoch",
+  "giovedì": "Donnerstag",
+  "venerdì": "Freitag",
+  "sabato": "Samstag",
+  "domenica": "Sonntag"
 }

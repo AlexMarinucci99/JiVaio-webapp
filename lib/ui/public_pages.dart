@@ -258,20 +258,28 @@ class _LinesPageState extends State<LinesPage> {
         animation: widget.store,
         builder: (context, _) {
           final query = _search.text.trim().toLowerCase();
+          final now = currentInstant();
           final lines = widget.store.visibleLines
             ..sort((a, b) => compareLineCodes(a.code, b.code));
           final pairs = <_LineDirectionPair>[];
           for (final line in lines) {
             final directions = _publicDirections(line);
             if (directions.isEmpty) continue;
+            // Cards and search use the timetable of the day, so a stop is
+            // shown with times only when today's (or the next) service has it.
+            final current = [
+              for (final slot in directionSlots(line, directions))
+                ?_scheduleFor(slot.schedules, now).direction,
+            ];
             final match = query.isEmpty
                 ? null
-                : searchLine(line, directions, query, _searchIndex);
+                : _currentMatch(line, current, directions, query, _searchIndex);
             if (query.isEmpty || match != null) {
               pairs.add(
                 _LineDirectionPair(
                   line,
-                  match?.direction ?? directions.first,
+                  match?.direction ??
+                      (current.isEmpty ? directions.first : current.first),
                   match: match,
                 ),
               );
@@ -333,6 +341,26 @@ class _LinesPageState extends State<LinesPage> {
       ),
     );
   }
+}
+
+/// Searches today's timetables first. A stop found only in a timetable that
+/// is not in use stays findable, without its times being shown as current.
+LineSearchMatch? _currentMatch(
+  TransitLine line,
+  List<TransitDirection> current,
+  List<TransitDirection> all,
+  String query,
+  LineSearchIndex index,
+) {
+  final match = searchLine(line, current, query, index);
+  if (match != null) return match;
+  final other = searchLine(line, all, query, index);
+  if (other == null || other.kind != LineMatchKind.stop) return other;
+  return LineSearchMatch(
+    LineMatchKind.historicalStop,
+    value: other.value,
+    sourceUrl: _amaTimetablesUrl,
+  );
 }
 
 class _LineFilters extends StatelessWidget {
@@ -404,7 +432,7 @@ class _LineGridState extends State<_LineGrid> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
+    final now = currentInstant();
     return LayoutBuilder(
       builder: (context, constraints) {
         final columns = constraints.maxWidth >= 1000 ? 2 : 1;
@@ -493,9 +521,14 @@ class _LineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final line = pair.line;
     final direction = pair.direction;
-    final directionIndex = _publicDirections(line).indexOf(direction);
-    final matchingDirections = directionsForCard(line, direction);
-    final upcoming = upcomingDepartures(matchingDirections, now);
+    final publicDirections = _publicDirections(line);
+    final directionIndex = publicDirections.indexOf(direction);
+    final schedules = _slotOf(line, publicDirections, direction);
+    final upcoming = upcomingDepartures(schedules, now);
+    final today = scheduleForDay(schedules, romeServiceDay(now));
+    final next = upcoming.departures.isEmpty
+        ? nextDeparture(schedules, now)
+        : null;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -534,22 +567,23 @@ class _LineCard extends StatelessWidget {
                             label:
                                 '${direction.stops.isEmpty ? line.stopCount : direction.stops.length} fermate',
                           ),
-                          if (direction.serviceLabel.isNotEmpty ||
-                              line.isCircular)
-                            _SmallPill(
-                              icon: Icons.calendar_month_outlined,
-                              label: line.isCircular
-                                  ? _directionServiceTitle(
-                                      line,
-                                      direction,
-                                      directionIndex,
-                                    )
-                                  : direction.gtfsCalendar != null
-                                  ? direction.serviceLabel
-                                  : matchingDirections.length > 1
-                                  ? 'Calendari diversi'
-                                  : direction.serviceLabel,
-                            ),
+                          _SmallPill(
+                            icon: Icons.calendar_month_outlined,
+                            label: line.isCircular
+                                ? _directionServiceTitle(
+                                    line,
+                                    direction,
+                                    directionIndex,
+                                  )
+                                : today == null
+                                ? 'Nessun servizio oggi'
+                                : trFormat(context, 'Oggi · {calendar}', {
+                                    'calendar': tr(
+                                      context,
+                                      scheduleDayLabel(today),
+                                    ),
+                                  }),
+                          ),
                         ],
                       ),
                     ],
@@ -643,7 +677,7 @@ class _LineCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            if (upcoming.departures.isEmpty)
+            if (upcoming.departures.isEmpty) ...[
               TText(
                 switch (upcoming.emptyReason) {
                   UpcomingEmptyReason.noTimes => 'Orari da aggiornare',
@@ -656,8 +690,20 @@ class _LineCard extends StatelessWidget {
                   color: JivaioColors.secondary,
                   fontSize: 14,
                 ),
-              )
-            else
+              ),
+              if (next != null &&
+                  upcoming.emptyReason == UpcomingEmptyReason.noneToday) ...[
+                const SizedBox(height: 4),
+                Text(
+                  trFormat(context, 'Prima partenza {day} alle {time}', {
+                    'day': _dayName(context, next.day),
+                    'time': _departureLabel(line, next.direction, next.time),
+                  }),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ],
+            ] else
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -686,9 +732,7 @@ class _LineCard extends StatelessWidget {
                   '/line/${Uri.encodeComponent(line.id)}',
                   arguments: pair.match?.kind == LineMatchKind.stop
                       ? pair.match
-                      : upcoming.departures.isEmpty
-                      ? direction.id
-                      : upcoming.departures.first.direction.id,
+                      : (today ?? direction).id,
                 ),
                 icon: const Icon(Icons.open_in_new, size: 18),
                 label: TText(
@@ -714,23 +758,53 @@ class LineDetailPage extends StatefulWidget {
   State<LineDetailPage> createState() => _LineDetailPageState();
 }
 
-class _LineDetailPageState extends State<LineDetailPage> {
+class _LineDetailPageState extends State<LineDetailPage>
+    with WidgetsBindingObserver {
   final _selectedTrips = ValueNotifier<Map<String, int>>({});
-  final _selectedSchedules = ValueNotifier<Map<String, String>>({});
+  Timer? _clockTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _scheduleClockUpdate();
+  }
+
+  /// The timetable follows the day: refresh every minute and on resume.
+  void _scheduleClockUpdate() {
+    _clockTimer?.cancel();
+    final now = DateTime.now();
+    final remaining =
+        const Duration(minutes: 1) -
+        Duration(seconds: now.second, milliseconds: now.millisecond);
+    _clockTimer = Timer(remaining, () {
+      if (!mounted) return;
+      setState(() {});
+      _scheduleClockUpdate();
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      setState(() {});
+      _scheduleClockUpdate();
+    }
+  }
 
   @override
   void didUpdateWidget(LineDetailPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.lineId != widget.lineId) {
       _selectedTrips.value = {};
-      _selectedSchedules.value = {};
     }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _clockTimer?.cancel();
     _selectedTrips.dispose();
-    _selectedSchedules.dispose();
     super.dispose();
   }
 
@@ -759,6 +833,10 @@ class _LineDetailPageState extends State<LineDetailPage> {
               (arguments is String ? arguments : null);
           final directions = _publicDirections(line);
           final groups = _directionGroups(line, directions);
+          final now = currentInstant();
+          final daySchedules = [
+            for (final group in groups) _scheduleFor(group.schedules, now),
+          ];
           final initial = groups.indexWhere(
             (group) => group.schedules.any((d) => d.id == requestedDirection),
           );
@@ -803,10 +881,10 @@ class _LineDetailPageState extends State<LineDetailPage> {
                               style: Theme.of(context).textTheme.bodyLarge,
                             ),
                             _SelectedTripNote(
-                              groups: groups,
-                              selectedSchedules: _selectedSchedules,
+                              schedules: [
+                                for (final day in daySchedules) day.direction,
+                              ],
                               selectedTrips: _selectedTrips,
-                              requestedDirection: requestedDirection,
                               stopMatch: stopMatch,
                             ),
                           ],
@@ -845,43 +923,49 @@ class _LineDetailPageState extends State<LineDetailPage> {
                             TabBar(isScrollable: true, tabs: tabs),
                             const SizedBox(height: 18),
                             AnimatedBuilder(
-                              animation: Listenable.merge([
-                                controller,
-                                _selectedSchedules,
-                              ]),
+                              animation: controller,
                               builder: (context, _) {
                                 final group = groups[controller.index];
-                                final direction = _activeSchedule(
-                                  group,
-                                  _selectedSchedules.value,
-                                  requestedDirection,
-                                );
+                                final schedule = daySchedules[controller.index];
+                                final direction = schedule.direction;
                                 if (direction == null) {
-                                  return const _EmptyState(
-                                    title: 'Orari non disponibili',
-                                    subtitle: 'Nessun orario disponibile per questa direzione.',
-                                    icon: Icons.schedule_outlined,
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      LineMapCard(
+                                        line: line,
+                                        lines: widget.store.visibleLines,
+                                        stops: [
+                                          for (final candidate
+                                              in group.schedules)
+                                            for (final trip
+                                                in candidate.trips.take(1))
+                                              ...trip.stops,
+                                        ],
+                                        route: group.schedules
+                                            .expand((c) => c.trips)
+                                            .firstOrNull
+                                            ?.stops,
+                                      ),
+                                      const SizedBox(height: 12),
+                                      const _NoServiceNotice(
+                                        title: 'Orari non disponibili',
+                                        subtitle: 'Nessun orario disponibile per questa direzione.',
+                                      ),
+                                    ],
                                   );
                                 }
                                 return Column(
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
-                                    if (group.schedules.length > 1) ...[
-                                      _SchedulePicker(
-                                        schedules: group.schedules,
-                                        current: direction,
-                                        onChanged: (id) {
-                                          _selectedSchedules.value = {
-                                            ..._selectedSchedules.value,
-                                            group.title: id,
-                                          };
-                                        },
-                                      ),
-                                      const SizedBox(height: 12),
-                                    ],
+                                    _ScheduleBanner(schedule: schedule),
+                                    const SizedBox(height: 12),
                                     _DirectionDetail(
-                                      key: ValueKey(direction.id),
+                                      key: ValueKey(
+                                        '${direction.id}|${schedule.day}',
+                                      ),
                                       direction: direction,
                                       line: line,
                                       publicLines: widget.store.visibleLines,
@@ -919,51 +1003,63 @@ class _LineDetailPageState extends State<LineDetailPage> {
 }
 
 int _firstTripIndex(TransitDirection direction) {
-  if (direction.trips.isEmpty) return 0;
-  return timetableOrder(
-    direction.trips.map((trip) => trip.departureTime).toList(),
-  ).first;
+  final distinct = distinctTripIndexes(direction);
+  if (distinct.isEmpty) return 0;
+  return distinct[timetableOrder([
+    for (final index in distinct) direction.trips[index].departureTime,
+  ]).first];
 }
 
+bool _sameStop(TransitStopTime a, TransitStopTime b) =>
+    a.stopId == b.stopId ||
+    a.name.trim().toLowerCase() == b.name.trim().toLowerCase();
+
+/// Opens the searched trip, or in another timetable the first trip of the
+/// day that serves the same stop.
 int _initialTripIndex(TransitDirection direction, LineSearchMatch? match) {
-  if (match?.direction?.id == direction.id &&
-      match?.kind == LineMatchKind.stop) {
-    if (match!.trip == null) return -1;
-    final index = direction.trips.indexWhere(
-      (trip) => trip.id == match.trip!.id,
-    );
-    if (index >= 0) return index;
+  if (match?.kind == LineMatchKind.stop && match?.stop != null) {
+    if (match!.direction?.id == direction.id) {
+      if (match.trip == null) return -1;
+      final index = direction.trips.indexWhere(
+        (trip) => trip.id == match.trip!.id,
+      );
+      if (index >= 0) return index;
+    }
+    final distinct = distinctTripIndexes(direction);
+    final order = timetableOrder([
+      for (final index in distinct) direction.trips[index].departureTime,
+    ]);
+    for (final position in order) {
+      final index = distinct[position];
+      if (direction.trips[index].stops.any(
+        (stop) => _sameStop(stop, match.stop!),
+      )) {
+        return index;
+      }
+    }
   }
   return _firstTripIndex(direction);
 }
 
 class _SelectedTripNote extends StatelessWidget {
   const _SelectedTripNote({
-    required this.groups,
-    required this.selectedSchedules,
+    required this.schedules,
     required this.selectedTrips,
-    required this.requestedDirection,
     this.stopMatch,
   });
 
-  final List<_DirectionGroup> groups;
-  final ValueNotifier<Map<String, String>> selectedSchedules;
+  final List<TransitDirection?> schedules;
   final LineSearchMatch? stopMatch;
   final ValueNotifier<Map<String, int>> selectedTrips;
-  final String? requestedDirection;
 
   @override
   Widget build(BuildContext context) {
     final tabs = DefaultTabController.of(context);
     return AnimatedBuilder(
-      animation: Listenable.merge([tabs, selectedSchedules, selectedTrips]),
+      animation: Listenable.merge([tabs, selectedTrips]),
       builder: (context, _) {
-        if (groups.isEmpty) return const SizedBox.shrink();
-        final direction = _activeSchedule(
-          groups[tabs.index],
-          selectedSchedules.value,
-          requestedDirection,
-        );
+        if (schedules.isEmpty) return const SizedBox.shrink();
+        final direction = schedules[tabs.index];
         if (direction == null || direction.trips.isEmpty) {
           return const SizedBox.shrink();
         }
@@ -989,47 +1085,131 @@ class _SelectedTripNote extends StatelessWidget {
   }
 }
 
-class _SchedulePicker extends StatelessWidget {
-  const _SchedulePicker({
-    required this.schedules,
-    required this.current,
-    required this.onChanged,
-  });
+typedef _DaySchedule = ({TransitDirection? direction, DateTime? day});
 
-  final List<TransitDirection> schedules;
-  final TransitDirection current;
-  final ValueChanged<String> onChanged;
+/// The timetable shown for a direction: today's one, or else the next day
+/// with service (labelled with its date). Timetables with an unknown
+/// calendar are shown as they are, flagged by their own label.
+_DaySchedule _scheduleFor(List<TransitDirection> schedules, DateTime instant) {
+  final today = romeServiceDay(instant);
+  final active = scheduleForDay(schedules, today);
+  if (active != null) return (direction: active, day: today);
+  final next = nextScheduledDay(schedules, today);
+  if (next != null) return (direction: next.direction, day: next.day);
+  final night = schedulesForDay(schedules, today).firstOrNull;
+  if (night != null) return (direction: night, day: today);
+  return (direction: schedules.firstOrNull, day: null);
+}
+
+const _amaTimetablesUrl =
+    'https://www.ama.laquila.it/linee-e-orari/elenco-linee-ama/';
+
+const _weekdayNames = [
+  'lunedì',
+  'martedì',
+  'mercoledì',
+  'giovedì',
+  'venerdì',
+  'sabato',
+  'domenica',
+];
+
+String _dayName(BuildContext context, DateTime day) =>
+    '${tr(context, _weekdayNames[day.weekday - 1])} ${day.day}/${day.month}';
+
+class _ScheduleBanner extends StatelessWidget {
+  const _ScheduleBanner({required this.schedule});
+  final _DaySchedule schedule;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.centerStart,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 420),
-      child: InputDecorator(
-        decoration: InputDecoration(labelText: tr(context, 'Calendario')),
-        child: DropdownButtonHideUnderline(
-          child: DropdownButton<String>(
-            isExpanded: true,
-            isDense: true,
-            value: current.id,
-            items: [
-              for (final schedule in schedules)
-                DropdownMenuItem(
-                  value: schedule.id,
-                  child: TText(
-                    schedule.serviceLabel.isEmpty
-                        ? 'Orari generali'
-                        : schedule.serviceLabel,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+  Widget build(BuildContext context) {
+    final direction = schedule.direction!;
+    final day = schedule.day;
+    final isToday = day != null && day == romeServiceDay(currentInstant());
+    final label = tr(context, scheduleDayLabel(direction));
+    if (isToday) {
+      return Row(
+        children: [
+          const Icon(
+            Icons.event_available_outlined,
+            size: 18,
+            color: JivaioColors.blue,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              trFormat(context, 'Orario di oggi · {calendar}', {
+                'calendar': label,
+              }),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: JivaioColors.blue,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    return _NoServiceNotice(
+      title: 'Nessuna corsa oggi nei dati disponibili',
+      subtitle: day == null
+          ? 'Calendario da verificare: controlla gli orari ufficiali AMA.'
+          : trFormat(
+              context,
+              'Di seguito l’orario di {day} ({calendar}). Per domeniche e festivi verifica sul sito AMA.',
+              {'day': _dayName(context, day), 'calendar': label},
+            ),
+    );
+  }
+}
+
+class _NoServiceNotice extends StatelessWidget {
+  const _NoServiceNotice({required this.title, required this.subtitle});
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: const Color(0xFFFFF7E8),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: const Color(0xFFF2DDAE)),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Icons.event_busy_outlined, color: Color(0xFF755214)),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TText(
+                title,
+                style: const TextStyle(
+                  color: Color(0xFF755214),
+                  fontWeight: FontWeight.w700,
                 ),
+              ),
+              const SizedBox(height: 4),
+              TText(
+                subtitle,
+                style: const TextStyle(color: Color(0xFF755214), height: 1.4),
+              ),
+              TextButton.icon(
+                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                onPressed: () => launchUrl(
+                  Uri.parse(_amaTimetablesUrl),
+                  mode: LaunchMode.externalApplication,
+                ),
+                icon: const Icon(Icons.open_in_new, size: 16),
+                label: const TText('Orari ufficiali AMA'),
+              ),
             ],
-            onChanged: (id) {
-              if (id != null) onChanged(id);
-            },
           ),
         ),
-      ),
+      ],
     ),
   );
 }
@@ -1071,20 +1251,37 @@ class _DirectionDetailState extends State<_DirectionDetail> {
   Widget build(BuildContext context) {
     final direction = widget.direction;
     final trips = direction.trips;
-    final tripOrder = timetableOrder(
-      trips.map((trip) => trip.departureTime).toList(),
-    );
-    final departureOrder = timetableOrder(direction.departures);
+    final distinctTrips = distinctTripIndexes(direction);
+    final tripOrder = [
+      for (final position in timetableOrder([
+        for (final index in distinctTrips) trips[index].departureTime,
+      ]))
+        distinctTrips[position],
+    ];
+    final departures = {for (final time in direction.departures) time.trim()}
+        .toList();
+    final departureOrder = timetableOrder(departures);
     final selectedTrip = trips.isEmpty || _selectedTripIndex < 0
         ? null
         : trips[_selectedTripIndex.clamp(0, trips.length - 1).toInt()];
     final stops = selectedTrip?.stops ?? direction.stops;
     final match = widget.stopMatch;
-    final matchedIndex =
+    final matchedStop = match?.kind == LineMatchKind.stop ? match?.stop : null;
+    final sameTrip =
         match?.direction?.id == direction.id &&
-            match?.trip?.id == selectedTrip?.id
+        match?.trip?.id == selectedTrip?.id;
+    final int? matchedIndex = matchedStop == null
+        ? null
+        : sameTrip
         ? match?.stopIndex
-        : null;
+        : selectedTrip == null
+        ? null
+        : (() {
+            final index = stops.indexWhere(
+              (stop) => _sameStop(stop, matchedStop),
+            );
+            return index < 0 ? null : index;
+          })();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1094,6 +1291,7 @@ class _DirectionDetailState extends State<_DirectionDetail> {
           stops: stops.isEmpty
               ? trips.expand((trip) => trip.stops).toList()
               : stops,
+          route: stops.isEmpty ? trips.firstOrNull?.stops : stops,
         ),
         const SizedBox(height: 12),
         Card(
@@ -1102,10 +1300,10 @@ class _DirectionDetailState extends State<_DirectionDetail> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TText(
-                  direction.serviceLabel.isEmpty
-                      ? 'Orari di partenza'
-                      : 'Orari di partenza · ${direction.serviceLabel}',
+                Text(
+                  trFormat(context, 'Orari di partenza · {calendar}', {
+                    'calendar': tr(context, scheduleDayLabel(direction)),
+                  }),
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 14),
@@ -1122,7 +1320,7 @@ class _DirectionDetailState extends State<_DirectionDetail> {
                                   time: _departureLabel(
                                     widget.line,
                                     direction,
-                                    direction.departures[index],
+                                    departures[index],
                                   ),
                                   large: true,
                                 ),
@@ -1751,6 +1949,20 @@ List<_LineDirectionPair> _directionPairs(List<TransitLine> lines) => [
       _LineDirectionPair(line, _publicDirections(line).first),
 ];
 
+/// Timetables of the same Andata, Ritorno or circuit as [direction].
+List<TransitDirection> _slotOf(
+  TransitLine line,
+  List<TransitDirection> directions,
+  TransitDirection direction,
+) {
+  for (final slot in directionSlots(line, directions)) {
+    if (slot.schedules.any((candidate) => candidate.id == direction.id)) {
+      return slot.schedules;
+    }
+  }
+  return [direction];
+}
+
 List<TransitDirection> _publicDirections(TransitLine line) {
   if (line.code.trim().toUpperCase() != 'B') return line.directions;
   return line.directions.where((direction) {
@@ -1779,32 +1991,12 @@ List<_DirectionGroup> _directionGroups(
   final outbound = <TransitDirection>[];
   final inbound = <TransitDirection>[];
   for (final (index, direction) in directions.indexed) {
-    (_isReturnDirection(direction, index) ? inbound : outbound).add(direction);
+    (isReturnDirection(direction, index) ? inbound : outbound).add(direction);
   }
   return [
     (title: 'Andata', schedules: outbound),
     (title: 'Ritorno', schedules: inbound),
   ];
-}
-
-TransitDirection? _activeSchedule(
-  _DirectionGroup group,
-  Map<String, String> selected,
-  String? requested,
-) {
-  final id = selected[group.title] ?? requested;
-  for (final direction in group.schedules) {
-    if (direction.id == id) return direction;
-  }
-  return group.schedules.firstOrNull;
-}
-
-bool _isReturnDirection(TransitDirection direction, int index) {
-  final id = direction.id.toLowerCase();
-  final isReturn =
-      id.contains('return') || id.contains('inbound') || id.startsWith('1');
-  final isOutbound = id.contains('outbound') || id.startsWith('0');
-  return isReturn || (!isOutbound && index.isOdd);
 }
 
 String _directionServiceTitle(

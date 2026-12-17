@@ -109,6 +109,8 @@ def export(feed, snapshot, batch_id):
     line_one = existing["1"]
     existing_ids = {row["id"] for row in snapshot}
     converted = defaultdict(lambda: defaultdict(list))
+    seen_trips = {}
+    duplicates = []
     for trip_id, trip in trips.items():
         route_id, service_id = trip["route_id"], trip["service_id"]
         direction = trip["direction_id"]
@@ -143,6 +145,16 @@ def export(feed, snapshot, batch_id):
                           dropOffType=int(row.get("drop_off_type") or 0),
                           latitude=float(src["stop_lat"]), longitude=float(src["stop_lon"])),
             ))
+        # The feed repeats some trips with a new trip_id (same line, direction,
+        # calendar, stops and times): passengers see one departure, keep one.
+        signature = (route_id, direction, service_id, tuple(
+            (s["stopId"], s["gtfs"]["arrivalTime"], s["gtfs"]["departureTime"])
+            for s in stop_times))
+        if signature in seen_trips:
+            duplicates.append(dict(tripId=trip_id, keptTripId=seen_trips[signature],
+                                   route=routes[route_id]["route_short_name"].strip()))
+            continue
+        seen_trips[signature] = trip_id
         first = stop_times[0]
         if first["gtfs"]["departureTime"] is None or stop_times[-1]["gtfs"]["arrivalTime"] is None:
             raise ValueError(f"Orario di capolinea mancante: {trip_id}")
@@ -196,6 +208,7 @@ def export(feed, snapshot, batch_id):
         output.append(dict(payload=payload, expectedRevision=entry["revision"] if entry else None))
     if "1" not in seen_codes:
         raise ValueError("Il feed non contiene la Linea 1")
+    skipped["duplicateTrips"] = duplicates
     return output, skipped
 
 
@@ -212,6 +225,7 @@ def main():
     snapshot = json.loads(args.snapshot.read_text(encoding="utf-8"))
     rows = snapshot["rows"]
     lines, skipped = export(feed, rows, args.batch_id)
+    duplicates = skipped.pop("duplicateTrips")
     args.destination.mkdir(parents=True, exist_ok=True)
     summary = {}
     for line in lines:
@@ -228,13 +242,15 @@ def main():
         "report.json": {
             "inputSha256": hashlib.sha256(args.archive.read_bytes()).hexdigest(),
             "imported": summary, "protected": skipped, "calendars": calendar_data(feed),
+            "duplicateTrips": duplicates,
         },
     }
     for name, value in files.items():
         (args.destination / name).write_text(
             json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
-    print(f"{len(lines)} linee da importare, {len(skipped)} escluse")
+    print(f"{len(lines)} linee da importare, {len(skipped)} escluse, "
+          f"{len(duplicates)} corse duplicate scartate")
     print(f"{sum(v['trips'] for v in summary.values())} corse GTFS e "
           f"{sum(v['stopTimes'] for v in summary.values())} passaggi")
 

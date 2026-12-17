@@ -151,39 +151,42 @@ List<NearbyStop> nearbyLineStops({
   }
   final now = romeWallTime(instant);
   for (final line in lines) {
-    for (final direction in line.directions) {
-      for (final trip in direction.trips) {
-        for (final stop in trip.stops.take(
-          math.max(0, trip.stops.length - 1),
-        )) {
-          if (!_boardable(stop)) continue;
-          final point = locations.forStop(stop);
-          final matchingKeys = matches[point];
-          if (matchingKeys == null) continue;
-          final mapped = (stop: stop, point: point!);
-          final key = _physicalStopKey(mapped);
-          final minute = upcomingServiceMinute(
-            direction,
-            stop.gtfs?['departureTime'] as String? ?? stop.time,
-            now,
-          );
-          if (minute == null) continue;
-          for (final matchingKey in matchingKeys) {
-            // Different stops can share coordinates. A legacy name resolved to
-            // those coordinates can match a GTFS stop, but two GTFS IDs cannot.
-            if (key != matchingKey &&
-                key.startsWith('ama:') &&
-                matchingKey.startsWith('ama:')) {
-              continue;
-            }
-            final byLine = passages[matchingKey]!;
-            final current = byLine[line.code];
-            if (current == null || minute < current.minute) {
-              byLine[line.code] = (
-                code: line.code,
-                minute: minute,
-                estimated: stop.isEstimated,
-              );
+    for (final slot in directionSlots(line, line.directions)) {
+      for (final direction in slot.schedules) {
+        for (final trip in direction.trips) {
+          for (final stop in trip.stops.take(
+            math.max(0, trip.stops.length - 1),
+          )) {
+            if (!_boardable(stop)) continue;
+            final point = locations.forStop(stop);
+            final matchingKeys = matches[point];
+            if (matchingKeys == null) continue;
+            final mapped = (stop: stop, point: point!);
+            final key = _physicalStopKey(mapped);
+            final minute = upcomingServiceMinute(
+              direction,
+              stop.gtfs?['departureTime'] as String? ?? stop.time,
+              now,
+              siblings: slot.schedules,
+            );
+            if (minute == null) continue;
+            for (final matchingKey in matchingKeys) {
+              // Different stops can share coordinates. A legacy name resolved to
+              // those coordinates can match a GTFS stop, but two GTFS IDs cannot.
+              if (key != matchingKey &&
+                  key.startsWith('ama:') &&
+                  matchingKey.startsWith('ama:')) {
+                continue;
+              }
+              final byLine = passages[matchingKey]!;
+              final current = byLine[line.code];
+              if (current == null || minute < current.minute) {
+                byLine[line.code] = (
+                  code: line.code,
+                  minute: minute,
+                  estimated: stop.isEstimated,
+                );
+              }
             }
           }
         }
