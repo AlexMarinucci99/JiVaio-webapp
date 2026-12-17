@@ -175,39 +175,44 @@ class _HomePanel extends StatelessWidget {
   final IconData icon;
   final VoidCallback onAction;
   final List<Widget> children;
+  // A Material surface (not a decorated box) so the ListTile ink of each
+  // row is painted and visible on tap and hover.
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(20),
-    decoration: BoxDecoration(
-      color: Colors.white,
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: JivaioColors.border),
+      side: const BorderSide(color: JivaioColors.border),
     ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(icon, color: JivaioColors.navy),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: TText(
-                  title,
-                  style: Theme.of(context).textTheme.titleLarge,
+    clipBehavior: Clip.antiAlias,
+    child: Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: JivaioColors.navy),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: TText(
+                    title,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                 ),
               ),
-            ),
-            TextButton(onPressed: onAction, child: TText(action)),
+              TextButton(onPressed: onAction, child: TText(action)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const Divider(),
+            children[i],
           ],
-        ),
-        const SizedBox(height: 12),
-        for (var i = 0; i < children.length; i++) ...[
-          if (i > 0) const Divider(),
-          children[i],
         ],
-      ],
+      ),
     ),
   );
 }
