@@ -23,6 +23,13 @@ abstract final class JivaioColors {
   static const noticeBorder = Color(0xFFF2DDAE);
   static const noticeText = Color(0xFF755214);
   static const danger = Color(0xFFC23B3B);
+  // Un colore per tipo di giorno: feriale, sabato, festivo, notturno.
+  // Il rosso dei festivi richiama quello delle domeniche sul calendario.
+  // Tutti hanno contrasto di almeno 4.5:1 con il bianco (WCAG AA).
+  static const weekday = blue;
+  static const saturday = Color(0xFF0E6B66);
+  static const holiday = Color(0xFFB3261E);
+  static const night = Color(0xFF4B3F8F);
   static const success = Color(0xFF1B7A57);
 }
 

@@ -8,6 +8,7 @@ import 'package:master_lines/i18n/app_language.dart';
 import 'package:master_lines/models/transit_models.dart';
 import 'package:master_lines/services/line_stop_search.dart';
 import 'package:master_lines/services/upcoming_departures.dart';
+import 'package:master_lines/ui/calendar_style.dart';
 import 'package:master_lines/ui/public_pages.dart';
 
 void main() {
@@ -78,10 +79,15 @@ void main() {
     // Thursday 17 December 2026, 07:45 in L'Aquila.
     await pump(tester, DateTime.utc(2026, 12, 17, 6, 45));
     expect(find.text('La prossima parte tra 15 min'), findsOneWidget);
+    expect(find.byType(CalendarLegend), findsOneWidget);
     await tester.tap(find.text('Terminalbus – Aquilone').first);
     await tester.pumpAndSettle();
     expect(find.byType(LineDetailPage), findsOneWidget);
     expect(find.text('Verso Aquilone'), findsOneWidget);
+    final legend = tester.widget<CalendarLegend>(
+      find.byType(CalendarLegend).last,
+    );
+    expect(legend.active, CalendarKind.weekday);
     expect(
       find.text('Tocca un orario per vedere le fermate e i passaggi.'),
       findsWidgets,

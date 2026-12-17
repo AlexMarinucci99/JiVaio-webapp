@@ -373,5 +373,7 @@
   "Tocca un orario per vedere le fermate e i passaggi.": "Tap a time to see the stops and passing times.",
   "Verso {destination}": "To {destination}",
   "Cancella ricerca": "Clear search",
-  "Cerca": "Search"
+  "Cerca": "Search",
+  "Feriale": "Weekday",
+  "Notturno": "Night"
 }

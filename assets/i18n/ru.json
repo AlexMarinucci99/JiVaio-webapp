@@ -373,5 +373,7 @@
   "Tocca un orario per vedere le fermate e i passaggi.": "Нажмите на время, чтобы увидеть остановки и время прохождения.",
   "Verso {destination}": "В направлении {destination}",
   "Cancella ricerca": "Очистить поиск",
-  "Cerca": "Поиск"
+  "Cerca": "Поиск",
+  "Feriale": "Будни",
+  "Notturno": "Ночной"
 }
