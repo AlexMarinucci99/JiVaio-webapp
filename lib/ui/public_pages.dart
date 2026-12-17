@@ -8,6 +8,7 @@ import '../i18n/app_language.dart';
 import '../data/jivaio_store.dart';
 import '../features/home/presentation/widgets/home_hero.dart';
 import '../models/transit_models.dart';
+import '../services/line_code_order.dart';
 import '../services/upcoming_departures.dart';
 import '../services/timetable_order.dart';
 import '../services/line_stop_search.dart';
@@ -256,7 +257,8 @@ class _LinesPageState extends State<LinesPage> {
         animation: widget.store,
         builder: (context, _) {
           final query = _search.text.trim().toLowerCase();
-          final lines = widget.store.visibleLines;
+          final lines = widget.store.visibleLines
+            ..sort((a, b) => compareLineCodes(a.code, b.code));
           final pairs = <_LineDirectionPair>[];
           for (final line in lines) {
             final directions = _publicDirections(line);
