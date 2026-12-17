@@ -18,6 +18,10 @@ abstract final class JivaioColors {
   static const warning = Color(0xFFE69A13);
   // Testo su avvisi di modifica: l'arancio puro non è leggibile in piccolo.
   static const warningText = Color(0xFF8A5A0B);
+  // Riquadri di avviso (orari da verificare, nessuna corsa oggi).
+  static const noticeSurface = Color(0xFFFFF7E8);
+  static const noticeBorder = Color(0xFFF2DDAE);
+  static const noticeText = Color(0xFF755214);
   static const danger = Color(0xFFC23B3B);
   static const success = Color(0xFF1B7A57);
 }

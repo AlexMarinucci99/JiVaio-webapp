@@ -213,7 +213,7 @@ class _NavLink extends StatelessWidget {
             Icon(switch (route) {
               '/' => Icons.home_outlined,
               '/lines' => Icons.directions_bus_outlined,
-              _ => Icons.notifications_none_outlined,
+              _ => Icons.campaign_outlined,
             }, size: 20),
             const SizedBox(width: 8),
             TText(label),
@@ -303,23 +303,23 @@ class _MobileNavigation extends StatelessWidget {
                                             alpha: .11,
                                           )
                                         : Colors.transparent,
-                                    minimumSize: const Size(48, 48),
+                                    minimumSize: const Size(48, 52),
                                     padding: const EdgeInsets.symmetric(
-                                      vertical: 3,
+                                      vertical: 4,
                                     ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(24),
                                     ),
                                     textStyle: const TextStyle(
-                                      fontSize: 12,
+                                      fontSize: 13,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(icons[i], size: 19),
-                                      const SizedBox(height: 1),
+                                      Icon(icons[i], size: 22),
+                                      const SizedBox(height: 2),
                                       TText(labels[i], maxLines: 1),
                                     ],
                                   ),
@@ -447,14 +447,18 @@ class PreviewNotice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF7E8),
+        color: JivaioColors.noticeSurface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFF2DDAE)),
+        border: Border.all(color: JivaioColors.noticeBorder),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline, size: 19, color: Color(0xFF95620B)),
+          const Icon(
+            Icons.info_outline,
+            size: 19,
+            color: JivaioColors.noticeText,
+          ),
           const SizedBox(width: 9),
           Expanded(
             child: TText(
@@ -464,7 +468,7 @@ class PreviewNotice extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 13,
                 height: 1.4,
-                color: Color(0xFF755214),
+                color: JivaioColors.noticeText,
               ),
             ),
           ),
