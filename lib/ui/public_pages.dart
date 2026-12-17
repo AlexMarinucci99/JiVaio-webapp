@@ -12,6 +12,7 @@ import '../services/line_code_order.dart';
 import '../services/upcoming_departures.dart';
 import '../services/timetable_order.dart';
 import '../services/line_stop_search.dart';
+import '../services/display_names.dart';
 import '../theme/jivaio_theme.dart';
 import 'holiday_notice.dart';
 import 'jivaio_app.dart';
@@ -59,12 +60,13 @@ class HomePage extends StatelessWidget {
                             contentPadding: EdgeInsets.zero,
                             leading: _LineBadge(code: pair.line.code, size: 48),
                             title: Text(
-                              LanguageScope.of(context)
-                                  .routeName(pair.line.name, pair.line.id),
+                              _lineTitle(context, pair.line),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            subtitle: TText('Linea ${pair.line.code}'),
+                            subtitle: _showsCodeLabel(context, pair.line)
+                                ? TText('Linea ${pair.line.code}')
+                                : null,
                             trailing: const Icon(Icons.chevron_right),
                             onTap: () => Navigator.of(context).pushNamed(
                               '/line/${Uri.encodeComponent(pair.line.id)}',
@@ -189,9 +191,12 @@ class _HomePanel extends StatelessWidget {
             Icon(icon, color: JivaioColors.navy),
             const SizedBox(width: 12),
             Expanded(
-              child: TText(
-                title,
-                style: Theme.of(context).textTheme.titleLarge,
+              child: Semantics(
+                header: true,
+                child: TText(
+                  title,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               ),
             ),
             TextButton(onPressed: onAction, child: TText(action)),
@@ -454,7 +459,7 @@ class _LineGridState extends State<_LineGrid> with WidgetsBindingObserver {
                     ) ...[
                       if (j > i) const SizedBox(width: 18),
                       SizedBox(
-                        width: width.clamp(0.0, 520.0),
+                        width: width,
                         child: _LineCard(
                           pair: widget.pairs[j],
                           store: widget.store,
@@ -545,12 +550,12 @@ class _LineCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        LanguageScope.of(context).routeName(line.name, line.id),
+                        _lineTitle(context, line),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      if (line.code.trim().length <= 6) ...[
+                      if (_showsCodeLabel(context, line)) ...[
                         const SizedBox(height: 3),
                         TText(
                           'Linea ${line.code}',
@@ -817,6 +822,13 @@ class _LineDetailPageState extends State<LineDetailPage>
         animation: widget.store,
         builder: (context, _) {
           final line = widget.store.visibleLineById(widget.lineId);
+          if (line == null && widget.store.isLoading) {
+            return Center(
+              child: CircularProgressIndicator(
+                semanticsLabel: tr(context, 'Caricamento linea'),
+              ),
+            );
+          }
           if (line == null) {
             return PageFrame(
               child: _EmptyState(
@@ -865,10 +877,14 @@ class _LineDetailPageState extends State<LineDetailPage>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              LanguageScope.of(context)
-                                  .routeName(line.name, line.id),
-                              style: Theme.of(context).textTheme.headlineSmall,
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                _lineTitle(context, line),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineSmall,
+                              ),
                             ),
                             TText(
                               line.code.trim().length > 6
@@ -1551,7 +1567,13 @@ class AlertCard extends StatelessWidget {
                         title,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      _SmallPill(icon: Icons.circle, label: label, tint: color),
+                      _SmallPill(
+                        icon: Icons.circle,
+                        label: label,
+                        tint: alert.severity == 'warning' && !critical
+                            ? JivaioColors.warningText
+                            : color,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 7),
@@ -1731,64 +1753,86 @@ class _StopRow extends StatelessWidget {
   final bool highlighted;
   @override
   Widget build(BuildContext context) {
+    final missingTime = stop.time.isEmpty || stop.time == '--:--';
     return Container(
       color: highlighted ? JivaioColors.blueLight : null,
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Row(
+      child: Stack(
         children: [
-          SizedBox(
-            width: 28,
-            height: 58,
-            child: Stack(
-              alignment: Alignment.center,
+          // The line joining the stops follows the row height, so names
+          // that wrap on narrow screens keep the route continuous.
+          Positioned(
+            left: 13,
+            width: 2,
+            top: 0,
+            bottom: 0,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (!first)
-                  Positioned(
-                    top: 0,
-                    bottom: 29,
-                    child: Container(width: 2, color: JivaioColors.border),
+                Expanded(
+                  child: ColoredBox(
+                    color: first ? Colors.transparent : JivaioColors.border,
                   ),
-                if (!last)
-                  Positioned(
-                    top: 29,
-                    bottom: 0,
-                    child: Container(width: 2, color: JivaioColors.border),
-                  ),
-                Container(
-                  width: 11,
-                  height: 11,
-                  decoration: BoxDecoration(
-                    color: first || last ? JivaioColors.blue : Colors.white,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: JivaioColors.blue, width: 2),
+                ),
+                Expanded(
+                  child: ColoredBox(
+                    color: last ? Colors.transparent : JivaioColors.border,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Text(
-              stop.name,
-              style: const TextStyle(
-                fontSize: 14,
-                color: JivaioColors.text,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: TText(
-              stop.time.isEmpty || stop.time == '--:--'
-                  ? 'Orario non disponibile'
-                  : timeLabel ?? stop.time,
-              textAlign: TextAlign.end,
-              style: const TextStyle(
-                fontSize: 14,
-                color: JivaioColors.navy,
-                fontWeight: FontWeight.w800,
-              ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 58),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 28,
+                  child: Center(
+                    child: Container(
+                      width: 11,
+                      height: 11,
+                      decoration: BoxDecoration(
+                        color: first || last ? JivaioColors.blue : Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: JivaioColors.blue, width: 2),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(
+                      displayStopName(stop.name),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        height: 1.3,
+                        color: JivaioColors.text,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // The time keeps only the width it needs on the right edge.
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 120),
+                  child: TText(
+                    missingTime
+                        ? 'Orario non disponibile'
+                        : timeLabel ?? stop.time,
+                    textAlign: TextAlign.end,
+                    style: TextStyle(
+                      fontSize: missingTime ? 13 : 15,
+                      color: JivaioColors.navy,
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -2036,3 +2080,20 @@ class _PublicDataWarning extends StatelessWidget {
     ),
   );
 }
+
+/// Title of a line card: the route name without the code the badge already
+/// shows. A line named only by its code ("A") is titled "Linea A".
+String _lineTitle(BuildContext context, TransitLine line) {
+  final name = displayLineName(
+    LanguageScope.of(context).routeName(line.name, line.id),
+    line.code,
+  );
+  return name.trim() == line.code.trim()
+      ? tr(context, 'Linea ${line.code}')
+      : name;
+}
+
+/// Whether "Linea <code>" adds something under the title.
+bool _showsCodeLabel(BuildContext context, TransitLine line) =>
+    line.code.trim().length <= 6 &&
+    _lineTitle(context, line) != tr(context, 'Linea ${line.code}');
