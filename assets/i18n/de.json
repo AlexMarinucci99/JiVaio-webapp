@@ -365,5 +365,15 @@
   "venerdì": "Freitag",
   "sabato": "Samstag",
   "domenica": "Sonntag",
-  "Caricamento linea": "Linie wird geladen"
+  "Caricamento linea": "Linie wird geladen",
+  "Prima partenza domani alle {time}": "Erste Abfahrt morgen um {time}",
+  "La prossima parte adesso": "Der nächste fährt jetzt ab",
+  "La prossima parte tra {minutes} min": "Der nächste fährt in {minutes} Min. ab",
+  "Vedi orari e fermate": "Fahrzeiten und Haltestellen",
+  "Tocca un orario per vedere le fermate e i passaggi.": "Tippe auf eine Uhrzeit, um Haltestellen und Zeiten zu sehen.",
+  "Verso {destination}": "Richtung {destination}",
+  "Cancella ricerca": "Suche löschen",
+  "Cerca": "Suchen",
+  "Feriale": "Werktag",
+  "Notturno": "Nacht"
 }
