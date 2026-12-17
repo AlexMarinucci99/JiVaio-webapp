@@ -50,43 +50,6 @@ List<TransitDirection> directionsForCard(
       .toList();
 }
 
-/// The public timetable includes dated schedules only on their service days.
-/// A departure after 24:00 belongs to the preceding civil day's service.
-TransitDirection? datedDirectionForToday(
-  TransitDirection direction,
-  DateTime instant,
-) {
-  final calendar = direction.gtfsCalendar;
-  if (calendar == null) return direction;
-  final wallTime = romeWallTime(instant);
-  final today = DateTime.utc(wallTime.year, wallTime.month, wallTime.day);
-  final previous = today.subtract(const Duration(days: 1));
-  final runsToday = calendar.runsOn(today);
-  final runsPrevious = calendar.runsOn(previous);
-  if (!runsToday && !runsPrevious) return null;
-
-  bool isToday(String time) {
-    final hour = int.tryParse(time.split(':').first.trim());
-    if (hour == null || hour < 0 || hour >= 48) return false;
-    return hour >= 24 ? runsPrevious : runsToday;
-  }
-
-  final trips = direction.trips
-      .where((trip) => isToday(trip.departureTime))
-      .toList();
-  final departures = direction.departures.where(isToday).toList();
-  if (trips.isEmpty && departures.isEmpty) return null;
-  if (trips.length == direction.trips.length &&
-      departures.length == direction.departures.length) {
-    return direction;
-  }
-  return direction.copyWith(
-    trips: trips,
-    departures: departures,
-    stops: trips.isEmpty ? const [] : trips.first.stops,
-  );
-}
-
 /// Returns only departures on the current Rome civil day, at or after the
 /// current minute. Unrecognized calendars are never assumed to run daily.
 UpcomingDepartures upcomingDepartures(

@@ -39,42 +39,6 @@ void main() {
     );
   });
 
-  test('public direction lists only departures on the current Rome day', () {
-    const direction = TransitDirection(
-      id: '0',
-      originName: 'Terminalbus',
-      destinationName: 'Aquilone',
-      departures: ['08:00', '24:30'],
-      stops: [],
-      trips: [
-        TransitTrip(id: 'day', departureTime: '08:00', stops: []),
-        TransitTrip(id: 'night', departureTime: '24:30', stops: []),
-      ],
-      gtfsCalendar: GtfsServiceCalendar(
-        startDate: '2026-11-03',
-        endDate: '2026-11-07',
-        weekdays: [],
-        exceptions: {'2026-11-07': true},
-      ),
-    );
-    final saturday = datedDirectionForToday(
-      direction,
-      DateTime.utc(2026, 11, 7, 11),
-    )!;
-    expect(saturday.departures, ['08:00']);
-    expect(saturday.trips.single.id, 'day');
-    final sunday = datedDirectionForToday(
-      direction,
-      DateTime.utc(2026, 11, 7, 23),
-    )!;
-    expect(sunday.departures, ['24:30']);
-    expect(sunday.trips.single.id, 'night');
-    expect(
-      datedDirectionForToday(direction, DateTime.utc(2026, 12, 17)),
-      isNull,
-    );
-  });
-
   test(
     'round trips GTFS stop metadata and keeps dated directions distinct',
     () {

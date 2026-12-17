@@ -171,7 +171,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
   testWidgets(
-    'una linea pubblica mostra gli orari scaduti solo come dati storici nella ricerca',
+    'una linea pubblica mantiene consultabile il calendario GTFS passato',
     (tester) async {
       tester.view.physicalSize = const Size(800, 900);
       tester.view.devicePixelRatio = 1;
@@ -237,20 +237,27 @@ void main() {
       await tester.enterText(find.byType(TextField), 'amiternum');
       await tester.pumpAndSettle();
       expect(
-        find.text('Fermata da verificare (dati precedenti): Via Amiternum'),
+        find.text('Fermata nei dati disponibili: Via Amiternum'),
         findsOneWidget,
       );
-      expect(find.text('Orario alla fermata 09:15'), findsNothing);
+      expect(find.text('Orario alla fermata 09:15'), findsOneWidget);
+      expect(find.text('Nessuna partenza prevista oggi'), findsOneWidget);
       final open = find.ancestor(
-        of: find.text('Apri linea completa').last,
+        of: find.text('Apri corsa con questa fermata').last,
         matching: find.byType(FilledButton),
       );
       await tester.ensureVisible(open);
       await tester.tap(open);
       await tester.pumpAndSettle();
-      expect(find.text('Nessun orario verificato per oggi'), findsWidgets);
-      expect(find.byType(TabBar), findsNothing);
-      expect(find.text('09:00'), findsNothing);
+      expect(find.byType(TabBar), findsOneWidget);
+      expect(find.text('Andata\nGTFS · 2000-11-07'), findsOneWidget);
+      expect(find.text('09:00'), findsOneWidget);
+      final jump = find.text('Vai alla fermata Via Amiternum');
+      await tester.ensureVisible(jump);
+      await tester.tap(jump);
+      await tester.pumpAndSettle();
+      expect(find.text('Via Amiternum').hitTestable(), findsOneWidget);
+      expect(find.text('09:15').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
