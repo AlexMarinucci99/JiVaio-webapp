@@ -33,14 +33,22 @@ class CloudTransitRepository {
   final SupabaseClient client;
 
   Future<Map<String, RegistryStop>> loadStopRegistry() async {
-    final rows = await client.rpc<List<dynamic>>('jivaio_stop_registry');
-    return {
-      for (final row in rows)
-        row['name_key'] as String: (
+    const pageSize = 500;
+    final registry = <String, RegistryStop>{};
+    for (var offset = 0; ; offset += pageSize) {
+      final rows = await client
+          .rpc<List<dynamic>>('jivaio_stop_registry')
+          .order('name_key')
+          .order('stop_id')
+          .range(offset, offset + pageSize - 1);
+      for (final row in rows) {
+        registry[row['name_key'] as String] = (
           id: row['stop_id'] as String,
           name: row['name'] as String,
-        ),
-    };
+        );
+      }
+      if (rows.length < pageSize) return registry;
+    }
   }
 
   Future<void> renameStop(String id, String name) =>

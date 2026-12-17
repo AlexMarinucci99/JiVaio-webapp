@@ -1,21 +1,62 @@
+/// A GTFS service is independent of the legacy recurring calendars.
+class GtfsServiceCalendar {
+  const GtfsServiceCalendar({
+    required this.startDate,
+    required this.endDate,
+    required this.weekdays,
+    required this.exceptions,
+  });
+
+  final String startDate;
+  final String endDate;
+  final List<int> weekdays;
+  final Map<String, bool> exceptions;
+
+  bool runsOn(DateTime day) {
+    final date = day.toIso8601String().substring(0, 10);
+    return exceptions[date] ??
+        (date.compareTo(startDate) >= 0 &&
+            date.compareTo(endDate) <= 0 &&
+            weekdays.contains(day.weekday));
+  }
+
+  Map<String, Object?> toJson() => {
+    'startDate': startDate,
+    'endDate': endDate,
+    'weekdays': weekdays,
+    'exceptions': exceptions,
+  };
+
+  factory GtfsServiceCalendar.fromJson(Map<String, dynamic> json) =>
+      GtfsServiceCalendar(
+        startDate: json['startDate'] as String,
+        endDate: json['endDate'] as String,
+        weekdays: (json['weekdays'] as List).cast<int>(),
+        exceptions: (json['exceptions'] as Map).cast<String, bool>(),
+      );
+}
+
 class TransitStopTime {
   const TransitStopTime({
     required this.stopId,
     required this.name,
     required this.time,
     this.isEstimated = false,
+    this.gtfs,
   });
 
   final String stopId;
   final String name;
   final String time;
   final bool isEstimated;
+  final Map<String, dynamic>? gtfs;
 
   Map<String, Object?> toJson() => {
     'stopId': stopId,
     'name': name,
     'time': time,
     'isEstimated': isEstimated,
+    if (gtfs != null) 'gtfs': gtfs,
   };
 
   factory TransitStopTime.fromJson(Map<String, dynamic> json) =>
@@ -24,6 +65,7 @@ class TransitStopTime {
         name: json['name'] as String? ?? '',
         time: json['time'] as String? ?? '',
         isEstimated: json['isEstimated'] as bool? ?? false,
+        gtfs: json['gtfs'] as Map<String, dynamic>?,
       );
 }
 
@@ -73,6 +115,7 @@ class TransitDirection {
     this.serviceLabel = '',
     this.dataWarning,
     this.trips = const [],
+    this.gtfsCalendar,
   });
 
   final String id;
@@ -84,6 +127,7 @@ class TransitDirection {
   final String serviceLabel;
   final String? dataWarning;
   final List<TransitTrip> trips;
+  final GtfsServiceCalendar? gtfsCalendar;
 
   TransitDirection copyWith({
     String? id,
@@ -95,6 +139,7 @@ class TransitDirection {
     String? serviceLabel,
     String? dataWarning,
     List<TransitTrip>? trips,
+    GtfsServiceCalendar? gtfsCalendar,
   }) => TransitDirection(
     id: id ?? this.id,
     originName: originName ?? this.originName,
@@ -105,6 +150,7 @@ class TransitDirection {
     serviceLabel: serviceLabel ?? this.serviceLabel,
     dataWarning: dataWarning ?? this.dataWarning,
     trips: trips ?? this.trips,
+    gtfsCalendar: gtfsCalendar ?? this.gtfsCalendar,
   );
 
   Map<String, Object?> toJson() => {
@@ -117,6 +163,7 @@ class TransitDirection {
     'serviceLabel': serviceLabel,
     'dataWarning': dataWarning,
     'trips': trips.map((trip) => trip.toJson()).toList(),
+    if (gtfsCalendar != null) 'gtfsCalendar': gtfsCalendar!.toJson(),
   };
 
   factory TransitDirection.fromJson(Map<String, dynamic> json) =>
@@ -135,6 +182,12 @@ class TransitDirection {
             .map(TransitStopTime.fromJson)
             .toList(),
         trips: _tripsFromJson(json),
+        gtfsCalendar: switch (json['gtfsCalendar']) {
+          final Map<String, dynamic> value => GtfsServiceCalendar.fromJson(
+            value,
+          ),
+          _ => null,
+        },
       );
 }
 
@@ -177,7 +230,12 @@ List<TransitDirection> mergeCircularDirections(
   List<TransitDirection> directions,
 ) {
   final groups = <String, List<TransitDirection>>{};
+  final dated = <TransitDirection>[];
   for (final direction in directions) {
+    if (direction.gtfsCalendar != null) {
+      dated.add(direction);
+      continue;
+    }
     groups.putIfAbsent(direction.serviceId, () => []).add(direction);
   }
 
@@ -264,7 +322,7 @@ List<TransitDirection> mergeCircularDirections(
       ),
     );
   }
-  return merged;
+  return [...merged, ...dated];
 }
 
 class TransitLine {

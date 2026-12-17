@@ -321,5 +321,6 @@
   "Cerca fermata": "Haltestelle suchen",
   "Nessuna fermata trovata.": "Keine Haltestelle gefunden.",
   "Nome fermata già in uso.": "Der Haltestellenname wird bereits verwendet.",
-  "Il nome della fermata è obbligatorio.": "Der Haltestellenname ist erforderlich."
+  "Il nome della fermata è obbligatorio.": "Der Haltestellenname ist erforderlich.",
+  "Arrivo {arrival} · Partenza {departure}": "Ankunft {arrival} · Abfahrt {departure}"
 }

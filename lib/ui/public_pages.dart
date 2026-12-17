@@ -1015,6 +1015,7 @@ class _DirectionDetailState extends State<_DirectionDetail> {
                       direction,
                       selectedTrip,
                       stops[i],
+                      context,
                     ),
                   ),
               ],
@@ -1490,7 +1491,18 @@ String _stopTimeLabel(
   TransitDirection direction,
   TransitTrip? trip,
   TransitStopTime stop,
+  BuildContext context,
 ) {
+  final arrival = stop.gtfs?['arrivalTime'] as String?;
+  final departure = stop.gtfs?['departureTime'] as String?;
+  if (arrival != null && departure != null && arrival != departure) {
+    String hhmm(String time) =>
+        time.endsWith(':00') ? time.substring(0, time.length - 3) : time;
+    return trFormat(context, 'Arrivo {arrival} · Partenza {departure}', {
+      'arrival': _serviceTimeLabel(direction, hhmm(arrival)),
+      'departure': _serviceTimeLabel(direction, hhmm(departure)),
+    });
+  }
   final isLineAEstimate =
       _isLineAWeekday(line, direction) &&
       (trip?.departureTime == '06:30' || trip?.departureTime == '6:30') &&

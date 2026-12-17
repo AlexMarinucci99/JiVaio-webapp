@@ -116,7 +116,11 @@ class _AdminStopsPanelState extends State<AdminStopsPanel> {
       ..sort((a, b) => stopNameKey(a.name).compareTo(stopNameKey(b.name)));
     final ids = _lineIdsByStop();
     final selected = widget.registry.entries
-        .where((entry) => entry.key.contains(_query))
+        .where(
+          (entry) =>
+              entry.key.contains(_query) ||
+              stopNameKey(entry.value.name).contains(_query),
+        )
         .map((entry) => entry.value.id)
         .toSet();
     return Column(
@@ -137,7 +141,11 @@ class _AdminStopsPanelState extends State<AdminStopsPanel> {
         for (final stop in stops)
           if (selected.contains(stop.id))
             ListTile(
-              title: Text(stop.name),
+              title: Text(
+                stop.id.startsWith('ama:')
+                    ? '${stop.name} · ${stop.id.substring(4)}'
+                    : stop.name,
+              ),
               subtitle: Text(_affected(context, ids[stop.id]?.length ?? 0)),
               trailing: PopupMenuButton<String>(
                 key: ValueKey('stop-menu-${stop.id}'),
@@ -206,7 +214,12 @@ class _MergeStopDialogState extends State<_MergeStopDialog> {
               if (stop.id != widget.drop.id)
                 DropdownMenuItem(
                   value: stop,
-                  child: Text(stop.name, overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    stop.id.startsWith('ama:')
+                        ? '${stop.name} · ${stop.id.substring(4)}'
+                        : stop.name,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
           ],
         ),

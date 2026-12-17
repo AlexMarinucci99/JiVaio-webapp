@@ -67,6 +67,7 @@ UpcomingDepartures upcomingDepartures(
 
   for (final direction in directions) {
     final service = direction.serviceId.trim();
+    final gtfs = direction.gtfsCalendar;
     for (final raw in direction.departures) {
       final time = raw.trim();
       final parsed = RegExp(r'^(\d{1,2}):([0-5]\d)(?::[0-5]\d)?$')
@@ -75,16 +76,18 @@ UpcomingDepartures upcomingDepartures(
       final hour = int.parse(parsed.group(1)!);
       if (hour >= 48) continue;
       hasTimes = true;
-      if (!_knownService(service)) {
+      if (gtfs == null && !_knownService(service)) {
         hasUnknownCalendar = true;
         continue;
       }
       final minute = (hour % 24) * 60 + int.parse(parsed.group(2)!);
-      final previousDay = hour >= 24 || (service == 'NIGHT_THSAT' && hour < 12);
+      final previousDay =
+          hour >= 24 || (gtfs == null && service == 'NIGHT_THSAT' && hour < 12);
       final serviceDay = previousDay
           ? today.subtract(const Duration(days: 1))
           : today;
-      if (minute < currentMinute || !_runsOn(service, serviceDay)) {
+      final runs = gtfs?.runsOn(serviceDay) ?? _runsOn(service, serviceDay);
+      if (minute < currentMinute || !runs) {
         continue;
       }
       matches.add((
