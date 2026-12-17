@@ -322,5 +322,12 @@
   "Nessuna fermata trovata.": "Зупинок не знайдено.",
   "Nome fermata già in uso.": "Назва зупинки вже використовується.",
   "Il nome della fermata è obbligatorio.": "Вкажіть назву зупинки.",
-  "Arrivo {arrival} · Partenza {departure}": "Прибуття {arrival} · Відправлення {departure}"
+  "Arrivo {arrival} · Partenza {departure}": "Прибуття {arrival} · Відправлення {departure}",
+  "Corsa delle {departure} · {origin} → {destination}": "Рейс о {departure} · {origin} → {destination}",
+  "Orario alla fermata {time}": "Час на зупинці {time}",
+  "Apri corsa con questa fermata": "Відкрити рейс із цією зупинкою",
+  "Vai alla fermata {stop}": "Перейти до зупинки {stop}",
+  "Fermate e orari della corsa": "Зупинки й час рейсу",
+  "Orario non disponibile": "Час не вказано",
+  "Prossime partenze dal capolinea": "Найближчі відправлення з кінцевої"
 }

@@ -322,5 +322,12 @@
   "Nessuna fermata trovata.": "Keine Haltestelle gefunden.",
   "Nome fermata già in uso.": "Der Haltestellenname wird bereits verwendet.",
   "Il nome della fermata è obbligatorio.": "Der Haltestellenname ist erforderlich.",
-  "Arrivo {arrival} · Partenza {departure}": "Ankunft {arrival} · Abfahrt {departure}"
+  "Arrivo {arrival} · Partenza {departure}": "Ankunft {arrival} · Abfahrt {departure}",
+  "Corsa delle {departure} · {origin} → {destination}": "Fahrt um {departure} · {origin} → {destination}",
+  "Orario alla fermata {time}": "Haltestellenzeit {time}",
+  "Apri corsa con questa fermata": "Fahrt mit dieser Haltestelle öffnen",
+  "Vai alla fermata {stop}": "Zur Haltestelle {stop}",
+  "Fermate e orari della corsa": "Haltestellen und Zeiten der Fahrt",
+  "Orario non disponibile": "Keine Zeit verfügbar",
+  "Prossime partenze dal capolinea": "Nächste Abfahrten ab Endhaltestelle"
 }

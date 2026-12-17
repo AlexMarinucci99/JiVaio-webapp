@@ -322,5 +322,12 @@
   "Nessuna fermata trovata.": "لم يتم العثور على محطات.",
   "Nome fermata già in uso.": "اسم المحطة مستخدم بالفعل.",
   "Il nome della fermata è obbligatorio.": "اسم المحطة مطلوب.",
-  "Arrivo {arrival} · Partenza {departure}": "الوصول {arrival} · المغادرة {departure}"
+  "Arrivo {arrival} · Partenza {departure}": "الوصول {arrival} · المغادرة {departure}",
+  "Corsa delle {departure} · {origin} → {destination}": "رحلة الساعة {departure} · {origin} ← {destination}",
+  "Orario alla fermata {time}": "وقت التوقف {time}",
+  "Apri corsa con questa fermata": "فتح الرحلة التي تمر بهذه المحطة",
+  "Vai alla fermata {stop}": "انتقل إلى محطة {stop}",
+  "Fermate e orari della corsa": "محطات الرحلة وأوقاتها",
+  "Orario non disponibile": "الوقت غير متاح",
+  "Prossime partenze dal capolinea": "المغادرات القادمة من المحطة النهائية"
 }

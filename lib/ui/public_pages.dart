@@ -541,6 +541,8 @@ class _LineCard extends StatelessWidget {
                                       direction,
                                       directionIndex,
                                     )
+                                  : direction.gtfsCalendar != null
+                                  ? direction.serviceLabel
                                   : matchingDirections.length > 1
                                   ? 'Calendari diversi'
                                   : direction.serviceLabel,
@@ -580,9 +582,36 @@ class _LineCard extends StatelessWidget {
                   const TText(
                     'Il percorso può variare: verifica fermata e corse con AMA.',
                   ),
-                const TText(
-                  'Gli orari indicano partenze della linea, non passaggi alla fermata.',
-                ),
+                if (pair.match!.trip case final trip?
+                    when trip.departureTime.isNotEmpty)
+                  Text(
+                    trFormat(
+                      context,
+                      'Corsa delle {departure} · {origin} → {destination}',
+                      {
+                        'departure': _serviceTimeLabel(
+                          direction,
+                          trip.departureTime,
+                        ),
+                        'origin': trip.stops.first.name,
+                        'destination': trip.stops.last.name,
+                      },
+                    ),
+                  ),
+                if (pair.match!.trip != null && pair.match!.stop != null)
+                  Text(
+                    _matchedStopTime(
+                      context,
+                      line,
+                      direction,
+                      pair.match!.trip!,
+                      pair.match!.stop!,
+                    ),
+                  )
+                else
+                  const TText(
+                    'Gli orari indicano partenze della linea, non passaggi alla fermata.',
+                  ),
                 if (pair.match!.reviewedAt != null)
                   Text(
                     trFormat(context, 'Fonti consultate il {date}', {
@@ -602,7 +631,9 @@ class _LineCard extends StatelessWidget {
             ],
             const SizedBox(height: 10),
             TText(
-              'Prossime partenze',
+              pair.match?.trip == null
+                  ? 'Prossime partenze'
+                  : 'Prossime partenze dal capolinea',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: JivaioColors.muted,
@@ -650,12 +681,18 @@ class _LineCard extends StatelessWidget {
                 ),
                 onPressed: () => Navigator.of(context).pushNamed(
                   '/line/${Uri.encodeComponent(line.id)}',
-                  arguments: upcoming.departures.isEmpty
+                  arguments: pair.match?.kind == LineMatchKind.stop
+                      ? pair.match
+                      : upcoming.departures.isEmpty
                       ? direction.id
                       : upcoming.departures.first.direction.id,
                 ),
                 icon: const Icon(Icons.open_in_new, size: 18),
-                label: const TText('Apri linea completa'),
+                label: TText(
+                  pair.match?.trip == null
+                      ? 'Apri linea completa'
+                      : 'Apri corsa con questa fermata',
+                ),
               ),
             ),
           ],
@@ -707,8 +744,11 @@ class _LineDetailPageState extends State<LineDetailPage> {
               ),
             );
           }
+          final arguments = ModalRoute.of(context)?.settings.arguments;
+          final stopMatch = arguments is LineSearchMatch ? arguments : null;
           final requestedDirection =
-              ModalRoute.of(context)?.settings.arguments as String?;
+              stopMatch?.direction?.id ??
+              (arguments is String ? arguments : null);
           final directions = _publicDirections(line);
           final initial = directions.indexWhere(
             (d) => d.id == requestedDirection,
@@ -755,6 +795,7 @@ class _LineDetailPageState extends State<LineDetailPage> {
                             _SelectedTripNote(
                               directions: directions,
                               selectedTrips: _selectedTrips,
+                              stopMatch: stopMatch,
                             ),
                           ],
                         ),
@@ -808,7 +849,8 @@ class _LineDetailPageState extends State<LineDetailPage> {
                                   isCircular: line.isCircular,
                                   initialTripIndex:
                                       _selectedTrips.value[direction.id] ??
-                                      _firstTripIndex(direction),
+                                      _initialTripIndex(direction, stopMatch),
+                                  stopMatch: stopMatch,
                                   onTripSelected: (index) {
                                     _selectedTrips.value = {
                                       ..._selectedTrips.value,
@@ -839,13 +881,27 @@ int _firstTripIndex(TransitDirection direction) {
   ).first;
 }
 
+int _initialTripIndex(TransitDirection direction, LineSearchMatch? match) {
+  if (match?.direction?.id == direction.id &&
+      match?.kind == LineMatchKind.stop) {
+    if (match!.trip == null) return -1;
+    final index = direction.trips.indexWhere(
+      (trip) => trip.id == match.trip!.id,
+    );
+    if (index >= 0) return index;
+  }
+  return _firstTripIndex(direction);
+}
+
 class _SelectedTripNote extends StatelessWidget {
   const _SelectedTripNote({
     required this.directions,
     required this.selectedTrips,
+    this.stopMatch,
   });
 
   final List<TransitDirection> directions;
+  final LineSearchMatch? stopMatch;
   final ValueNotifier<Map<String, int>> selectedTrips;
 
   @override
@@ -858,9 +914,11 @@ class _SelectedTripNote extends StatelessWidget {
         final direction =
             directions[tabs.index.clamp(0, directions.length - 1)];
         if (direction.trips.isEmpty) return const SizedBox.shrink();
-        final index =
-            (selectedTrips.value[direction.id] ?? _firstTripIndex(direction))
-                .clamp(0, direction.trips.length - 1);
+        final activeIndex =
+            selectedTrips.value[direction.id] ??
+            _initialTripIndex(direction, stopMatch);
+        if (activeIndex < 0) return const SizedBox.shrink();
+        final index = activeIndex.clamp(0, direction.trips.length - 1);
         final note = direction.trips[index].note.trim();
         if (note.isEmpty) return const SizedBox.shrink();
         return Padding(
@@ -885,6 +943,7 @@ class _DirectionDetail extends StatefulWidget {
     required this.isCircular,
     required this.initialTripIndex,
     required this.onTripSelected,
+    this.stopMatch,
     super.key,
   });
   final TransitDirection direction;
@@ -892,6 +951,7 @@ class _DirectionDetail extends StatefulWidget {
   final bool isCircular;
   final int initialTripIndex;
   final ValueChanged<int> onTripSelected;
+  final LineSearchMatch? stopMatch;
 
   @override
   State<_DirectionDetail> createState() => _DirectionDetailState();
@@ -899,6 +959,7 @@ class _DirectionDetail extends StatefulWidget {
 
 class _DirectionDetailState extends State<_DirectionDetail> {
   late int _selectedTripIndex;
+  final _matchedRow = GlobalKey();
 
   @override
   void initState() {
@@ -914,10 +975,16 @@ class _DirectionDetailState extends State<_DirectionDetail> {
       trips.map((trip) => trip.departureTime).toList(),
     );
     final departureOrder = timetableOrder(direction.departures);
-    final selectedTrip = trips.isEmpty
+    final selectedTrip = trips.isEmpty || _selectedTripIndex < 0
         ? null
         : trips[_selectedTripIndex.clamp(0, trips.length - 1).toInt()];
     final stops = selectedTrip?.stops ?? direction.stops;
+    final match = widget.stopMatch;
+    final matchedIndex =
+        match?.direction?.id == direction.id &&
+            match?.trip?.id == selectedTrip?.id
+        ? match?.stopIndex
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -989,6 +1056,24 @@ class _DirectionDetailState extends State<_DirectionDetail> {
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         ],
+        if (matchedIndex != null && matchedIndex < stops.length)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () {
+                final target = _matchedRow.currentContext;
+                if (target != null) {
+                  Scrollable.ensureVisible(target, alignment: .35);
+                }
+              },
+              icon: const Icon(Icons.place_outlined),
+              label: Text(
+                trFormat(context, 'Vai alla fermata {stop}', {
+                  'stop': stops[matchedIndex].name,
+                }),
+              ),
+            ),
+          ),
         const SizedBox(height: 12),
         if (direction.dataWarning != null &&
             !_hideLineAReviewWarning(widget.line, direction.dataWarning!)) ...[
@@ -1001,12 +1086,19 @@ class _DirectionDetailState extends State<_DirectionDetail> {
             subtitle: 'Aggiungi il percorso dal gestionale.',
             icon: Icons.location_off_outlined,
           )
-        else
+        else ...[
+          TText(
+            'Fermate e orari della corsa',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
           Card(
             child: Column(
               children: [
                 for (var i = 0; i < stops.length; i++)
                   _StopRow(
+                    key: i == matchedIndex ? _matchedRow : null,
+                    highlighted: i == matchedIndex,
                     stop: stops[i],
                     first: i == 0,
                     last: i == stops.length - 1,
@@ -1021,6 +1113,7 @@ class _DirectionDetailState extends State<_DirectionDetail> {
               ],
             ),
           ),
+        ],
         const SizedBox(height: 12),
         TText(
           widget.isCircular
@@ -1322,15 +1415,19 @@ class _StopRow extends StatelessWidget {
     required this.first,
     required this.last,
     this.timeLabel,
+    this.highlighted = false,
+    super.key,
   });
   final TransitStopTime stop;
   final bool first;
   final bool last;
   final String? timeLabel;
+  final bool highlighted;
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
+    return Container(
+      color: highlighted ? JivaioColors.blueLight : null,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
         children: [
           SizedBox(
@@ -1367,8 +1464,6 @@ class _StopRow extends StatelessWidget {
           Expanded(
             child: Text(
               stop.name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontSize: 14,
                 color: JivaioColors.text,
@@ -1376,13 +1471,18 @@ class _StopRow extends StatelessWidget {
               ),
             ),
           ),
-          TText(
-            timeLabel ?? stop.time,
-            textAlign: TextAlign.end,
-            style: const TextStyle(
-              fontSize: 14,
-              color: JivaioColors.navy,
-              fontWeight: FontWeight.w800,
+          const SizedBox(width: 8),
+          Flexible(
+            child: TText(
+              stop.time.isEmpty || stop.time == '--:--'
+                  ? 'Orario non disponibile'
+                  : timeLabel ?? stop.time,
+              textAlign: TextAlign.end,
+              style: const TextStyle(
+                fontSize: 14,
+                color: JivaioColors.navy,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],
@@ -1485,6 +1585,25 @@ String _tripDepartureLabel(
 bool _hideLineAReviewWarning(TransitLine line, String warning) =>
     line.code.trim().toUpperCase() == 'A' &&
     warning.contains('La corsa delle 06:30 ha un orario stimato:');
+
+String _matchedStopTime(
+  BuildContext context,
+  TransitLine line,
+  TransitDirection direction,
+  TransitTrip trip,
+  TransitStopTime stop,
+) {
+  if (stop.time.isEmpty || stop.time == '--:--') {
+    return tr(context, 'Orario non disponibile');
+  }
+  final time = _stopTimeLabel(line, direction, trip, stop, context);
+  if (stop.gtfs?['arrivalTime'] != stop.gtfs?['departureTime'] &&
+      stop.gtfs?['arrivalTime'] != null &&
+      stop.gtfs?['departureTime'] != null) {
+    return time;
+  }
+  return trFormat(context, 'Orario alla fermata {time}', {'time': time});
+}
 
 String _stopTimeLabel(
   TransitLine line,
