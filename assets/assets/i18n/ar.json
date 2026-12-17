@@ -321,5 +321,6 @@
   "Cerca fermata": "البحث عن محطة",
   "Nessuna fermata trovata.": "لم يتم العثور على محطات.",
   "Nome fermata già in uso.": "اسم المحطة مستخدم بالفعل.",
-  "Il nome della fermata è obbligatorio.": "اسم المحطة مطلوب."
+  "Il nome della fermata è obbligatorio.": "اسم المحطة مطلوب.",
+  "Arrivo {arrival} · Partenza {departure}": "الوصول {arrival} · المغادرة {departure}"
 }
