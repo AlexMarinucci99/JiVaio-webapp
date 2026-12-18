@@ -66,7 +66,9 @@ class LineSearchIndex {
   final bool isAvailable;
   final String? reviewedAt;
 
-  static Future<LineSearchIndex> load() async {
+  static Future<LineSearchIndex>? _pending;
+  static Future<LineSearchIndex> load() => _pending ??= _read();
+  static Future<LineSearchIndex> _read() async {
     try {
       final data = jsonDecode(
         await rootBundle.loadString('assets/search/ama_search_index.json'),
@@ -82,6 +84,7 @@ class LineSearchIndex {
         reviewedAt: data['reviewedAt'] as String?,
       );
     } catch (_) {
+      _pending = null;
       // Search remains available for the live stops if the supplement fails.
       return const LineSearchIndex.unavailable();
     }
@@ -213,6 +216,19 @@ LineSearchMatch? searchLine(
   final term = _normalise(query);
   if (term.isEmpty) return null;
   final code = _normalise(line.code);
+  for (final direction in directions) {
+    if (direction.serviceId != 'FESTIVO') continue;
+    final alias = RegExp(r'\(([A-Za-z0-9]+)\)')
+        .firstMatch(direction.serviceLabel)
+        ?.group(1)
+        ?.toLowerCase();
+    if (alias != null &&
+        (term == alias ||
+            term == 'linea $alias' ||
+            (alias == '2uf' && term == 'm2uf'))) {
+      return LineSearchMatch(LineMatchKind.direction, direction: direction);
+    }
+  }
   if (term == code || term == 'linea $code') {
     return const LineSearchMatch(LineMatchKind.line);
   }

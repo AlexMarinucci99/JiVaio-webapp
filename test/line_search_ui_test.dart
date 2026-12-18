@@ -211,6 +211,24 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets(
+      'il filtro del sabato vale anche nel dettaglio aperto di giovedì',
+      (tester) async {
+        await pumpLines(tester, DateTime.utc(2026, 12, 17, 5));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Festivo').first);
+        await tester.pumpAndSettle();
+        expect(find.text('07:00'), findsNothing);
+        await tester.tap(find.text('Sabato').first);
+        await tester.pumpAndSettle();
+        expect(find.text('11:00'), findsWidgets);
+        await openLine(tester, 'Vedi orari e fermate');
+        expect(find.text('Corsa delle 11:00'), findsWidgets);
+        expect(find.text('07:00'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('nei feriali vale la tabella curata e la fermata GTFS resta '
         'reperibile senza orari attuali', (tester) async {
       // Thursday 17 December 2026, 06:00 in L'Aquila.

@@ -21,6 +21,9 @@ import 'line_map_card.dart';
 import 'report_issue.dart';
 import 'reveal.dart';
 
+// Keep stored stars intact while the feature is put aside.
+const _showFavorites = bool.fromEnvironment('JIVAIO_FAVORITES');
+
 class HomePage extends StatelessWidget {
   const HomePage({required this.store, super.key});
   final JivaioStore store;
@@ -46,9 +49,11 @@ class HomePage extends StatelessWidget {
                 builder: (context, constraints) {
                   final ordered = store.visibleLines
                     ..sort((a, b) => compareLineCodes(a.code, b.code));
-                  final favorites = ordered
-                      .where((line) => store.isFavorite(line.id))
-                      .toList();
+                  final favorites = _showFavorites
+                      ? ordered
+                            .where((line) => store.isFavorite(line.id))
+                            .toList()
+                      : const <TransitLine>[];
                   final saved = _HomePanel(
                     title: 'Salvate',
                     icon: Icons.star_rounded,
@@ -104,7 +109,9 @@ class HomePage extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            trailing: _SaveLine(store, pair.line),
+                            trailing: _showFavorites
+                                ? _SaveLine(store, pair.line)
+                                : null,
                             onTap: () => Navigator.of(context).pushNamed(
                               '/line/${Uri.encodeComponent(pair.line.id)}',
                               arguments: pair.direction.id,
@@ -167,7 +174,7 @@ class HomePage extends StatelessWidget {
                         lines,
                         const SizedBox(height: 14),
                         alerts,
-                        if (favorites.isEmpty) ...[
+                        if (_showFavorites && favorites.isEmpty) ...[
                           const SizedBox(height: 14),
                           saved,
                         ],
@@ -181,7 +188,13 @@ class HomePage extends StatelessWidget {
                       const SizedBox(width: 20),
                       Expanded(
                         child: Column(
-                          children: [saved, const SizedBox(height: 16), alerts],
+                          children: [
+                            if (_showFavorites) ...[
+                              saved,
+                              const SizedBox(height: 16),
+                            ],
+                            alerts,
+                          ],
                         ),
                       ),
                     ],
@@ -307,6 +320,8 @@ class LinesPage extends StatefulWidget {
 
 class _LinesPageState extends State<LinesPage> {
   late final TextEditingController _search = TextEditingController();
+  CalendarKind? _filter;
+  Timer? _typing;
   bool _routeArgumentRead = false;
   LineSearchIndex _searchIndex = const LineSearchIndex.empty();
   bool _searchIndexLoading = true;
@@ -334,6 +349,7 @@ class _LinesPageState extends State<LinesPage> {
 
   @override
   void dispose() {
+    _typing?.cancel();
     _search.dispose();
     super.dispose();
   }
@@ -355,13 +371,35 @@ class _LinesPageState extends State<LinesPage> {
             if (directions.isEmpty) continue;
             // Cards and search use the timetable of the day, so a stop is
             // shown with times only when today's (or the next) service has it.
-            final current = [
+            final current = <TransitDirection>[
               for (final slot in directionSlots(line, directions))
-                ?_scheduleFor(slot.schedules, now).direction,
+                if (_filter == null)
+                  ?_scheduleFor(slot.schedules, now).direction
+                else
+                  ?_forFilter(slot.schedules, _filter!),
             ];
+            if (_filter == null && line.isCircular) {
+              final day = romeServiceDay(now);
+              final active = current
+                  .where((d) => scheduleForDay([d], day) != null)
+                  .toList();
+              if (active.isNotEmpty) {
+                current
+                  ..clear()
+                  ..addAll(active);
+              }
+            }
+            if (_filter != null && current.isEmpty) continue;
             final match = query.isEmpty
                 ? null
-                : _currentMatch(line, current, directions, query, _searchIndex);
+                : _filter == null
+                ? _currentMatch(line, current, directions, query, _searchIndex)
+                : searchLine(
+                    line,
+                    current,
+                    query,
+                    const LineSearchIndex.empty(),
+                  );
             if (query.isEmpty || match != null) {
               pairs.add(
                 _LineDirectionPair(
@@ -369,6 +407,7 @@ class _LinesPageState extends State<LinesPage> {
                   match?.direction ??
                       (current.isEmpty ? directions.first : current.first),
                   match: match,
+                  filter: _filter,
                 ),
               );
             }
@@ -396,16 +435,35 @@ class _LinesPageState extends State<LinesPage> {
                           ),
                           const SizedBox(height: 24),
                           PreviewNotice(store: widget.store),
-                          const HolidayNotice(compact: true),
+                          if (_filter == null)
+                            const HolidayNotice(compact: true),
                           const SizedBox(height: 18),
                           ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 520),
                             child: _LineFilters(
                               controller: _search,
-                              onSearchChanged: (_) => setState(() {}),
+                              onSearchChanged: (value) {
+                                _typing?.cancel();
+                                if (value.isEmpty) {
+                                  setState(() {});
+                                  return;
+                                }
+                                _typing = Timer(
+                                  const Duration(milliseconds: 80),
+                                  () => setState(() {}),
+                                );
+                              },
                             ),
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 12),
+                          CalendarLegend(
+                            active: _filter,
+                            onChanged: (value) =>
+                                setState(() => _filter = value),
+                          ),
+                          const SizedBox(height: 8),
+                          const FareKey(),
+                          const SizedBox(height: 14),
                           if (query.isNotEmpty &&
                               !_searchIndexLoading &&
                               !_searchIndex.isAvailable) ...[
@@ -438,7 +496,6 @@ class _LinesPageState extends State<LinesPage> {
                                   '${pairs.length} ${pairs.length == 1 ? 'linea' : 'linee'}',
                                   style: Theme.of(context).textTheme.bodyMedium,
                                 ),
-                                const CalendarLegend(),
                               ],
                             ),
                             const SizedBox(height: 12),
@@ -485,8 +542,15 @@ LineSearchMatch? _currentMatch(
   LineSearchIndex index,
 ) {
   final match = searchLine(line, current, query, index);
-  if (match != null) return match;
+  if (match != null ||
+      all.length == current.length && all.every(current.contains)) {
+    return match;
+  }
   final other = searchLine(line, all, query, index);
+  if (other?.direction?.serviceId == 'FESTIVO' &&
+      other?.kind == LineMatchKind.direction) {
+    return null;
+  }
   if (other == null || other.kind != LineMatchKind.stop) return other;
   return LineSearchMatch(
     LineMatchKind.historicalStop,
@@ -615,6 +679,7 @@ class _LineGridState extends State<_LineGrid> with WidgetsBindingObserver {
                       ),
                     ),
             );
+            if (columns == 1) return content;
             return Reveal(
               alreadyShown: _shownRows.contains(row),
               delayMs: row < 3 ? 55 * row : 0,
@@ -711,21 +776,38 @@ class _LineCard extends StatelessWidget {
     final publicDirections = _publicDirections(line);
     final directionIndex = publicDirections.indexOf(direction);
     final schedules = _slotOf(line, publicDirections, direction);
-    final upcoming = upcomingDepartures(schedules, now);
-    final today = scheduleForDay(schedules, romeServiceDay(now));
-    final next = upcoming.departures.isEmpty
+    final preview = pair.filter != null || direction.serviceId == 'NIGHT_THSAT';
+    final upcoming = preview
+        ? UpcomingDepartures(
+            departures: [
+              for (final source
+                  in direction.serviceId == 'NIGHT_THSAT'
+                      ? publicDirections
+                      : [direction])
+                for (final time in source.departures.toSet().take(4))
+                  UpcomingDeparture(direction: source, time: time),
+            ],
+            emptyReason: UpcomingEmptyReason.noTimes,
+          )
+        : upcomingDepartures(schedules, now);
+    final today = preview
+        ? direction
+        : scheduleForDay(schedules, romeServiceDay(now));
+    final next = !preview && upcoming.departures.isEmpty
         ? nextDeparture(schedules, now)
         : null;
     final today0 = romeServiceDay(now);
     final nextIsTomorrow =
         next != null &&
         next.day == DateTime.utc(today0.year, today0.month, today0.day + 1);
-    final minutesToFirst = upcoming.departures.isEmpty
+    final minutesToFirst = preview || upcoming.departures.isEmpty
         ? null
         : _minutesUntil(upcoming.departures.first.time, now);
     void open() => Navigator.of(context).pushNamed(
       '/line/${Uri.encodeComponent(line.id)}',
-      arguments: pair.match?.kind == LineMatchKind.stop
+      arguments: pair.filter != null
+          ? pair
+          : pair.match?.kind == LineMatchKind.stop
           ? pair.match
           : (today ?? direction).id,
     );
@@ -779,7 +861,9 @@ class _LineCard extends StatelessWidget {
                                   : today == null
                                   ? JivaioColors.secondary
                                   : calendarColorOf(today),
-                              label: line.isCircular
+                              label: preview
+                                  ? scheduleDayLabel(direction)
+                                  : line.isCircular
                                   ? _directionServiceTitle(
                                       line,
                                       direction,
@@ -799,9 +883,14 @@ class _LineCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  _SaveLine(store, line),
+                  if (_showFavorites) _SaveLine(store, line),
                 ],
               ),
+              if (line.code == 'NB')
+                const Padding(
+                  padding: EdgeInsets.only(top: 6),
+                  child: TText('Notturno (gio e sab)'),
+                ),
               if (pair.match?.value != null) ...[
                 const SizedBox(height: 10),
                 Text(
@@ -879,7 +968,9 @@ class _LineCard extends StatelessWidget {
               ],
               const SizedBox(height: 10),
               TText(
-                pair.match?.trip == null
+                preview
+                    ? 'Partenze'
+                    : pair.match?.trip == null
                     ? 'Prossime partenze'
                     : 'Prossime partenze dal capolinea',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -1090,21 +1181,46 @@ class _LineDetailPageState extends State<LineDetailPage>
             );
           }
           final arguments = ModalRoute.of(context)?.settings.arguments;
-          final stopMatch = arguments is LineSearchMatch ? arguments : null;
+          final selection = arguments is _LineDirectionPair ? arguments : null;
+          final filter = selection?.filter;
+          final stopMatch = arguments is LineSearchMatch
+              ? arguments
+              : selection?.match;
           final requestedDirection =
               stopMatch?.direction?.id ??
+              selection?.direction.id ??
               (arguments is String ? arguments : null);
           final directions = _publicDirections(line);
           final groups = _directionGroups(line, directions);
+          if (line.isCircular && filter == null) {
+            final active = groups
+                .where(
+                  (g) =>
+                      scheduleForDay(
+                        g.schedules,
+                        romeServiceDay(currentInstant()),
+                      ) !=
+                      null,
+                )
+                .toList();
+            if (active.isNotEmpty) groups.retainWhere(active.contains);
+          }
+          if (filter != null) {
+            groups.removeWhere((g) => _forFilter(g.schedules, filter) == null);
+          }
           final now = currentInstant();
           final daySchedules = [
-            for (final group in groups) _scheduleFor(group.schedules, now),
+            for (final group in groups)
+              if (filter == null)
+                _scheduleFor(group.schedules, now)
+              else
+                (direction: _forFilter(group.schedules, filter), day: null),
           ];
           final initial = groups.indexWhere(
             (group) => group.schedules.any((d) => d.id == requestedDirection),
           );
           return DefaultTabController(
-            key: ValueKey(line.id),
+            key: ValueKey((line.id, filter, groups.length)),
             length: groups.length,
             initialIndex: initial < 0 ? 0 : initial,
             child: PageFrame(
@@ -1131,7 +1247,7 @@ class _LineDetailPageState extends State<LineDetailPage>
                           label: const TText('Torna alle linee'),
                         ),
                       ),
-                      _SaveLine(widget.store, line),
+                      if (_showFavorites) _SaveLine(widget.store, line),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -1180,11 +1296,15 @@ class _LineDetailPageState extends State<LineDetailPage>
                     ],
                   ),
                   const SizedBox(height: 24),
+                  if (line.code == 'NB' || line.code == 'NC') ...[
+                    FareKey(code: line.code),
+                    const SizedBox(height: 12),
+                  ],
                   if (line.dataWarning != null) ...[
                     _PublicDataWarning(text: line.dataWarning!),
                     const SizedBox(height: 16),
                   ],
-                  if (directions.isEmpty) ...[
+                  if (groups.isEmpty) ...[
                     LineMapCard(
                       line: line,
                       lines: widget.store.visibleLines,
@@ -1283,7 +1403,9 @@ class _LineDetailPageState extends State<LineDetailPage>
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
-                                    _ScheduleBanner(schedule: schedule),
+                                    if (filter == null &&
+                                        direction.serviceId != 'NIGHT_THSAT')
+                                      _ScheduleBanner(schedule: schedule),
                                     const SizedBox(height: 12),
                                     _DirectionDetail(
                                       key: ValueKey(
@@ -1327,11 +1449,15 @@ class _LineDetailPageState extends State<LineDetailPage>
   }
 }
 
+final _tripIndexes = Expando<List<int>>();
+List<int> _distinct(TransitDirection direction) =>
+    _tripIndexes[direction] ??= distinctTripIndexes(direction);
+
 /// The trip shown when the page opens: the next one leaving today, so the
 /// stops and times on screen are those of the bus the person can still
 /// take. After the last trip, or for another day, the first of the day.
 int _firstTripIndex(TransitDirection direction) {
-  final distinct = distinctTripIndexes(direction);
+  final distinct = _distinct(direction);
   if (distinct.isEmpty) return 0;
   final ordered = [
     for (final position in timetableOrder([
@@ -1362,7 +1488,7 @@ int _initialTripIndex(TransitDirection direction, LineSearchMatch? match) {
       );
       if (index >= 0) return index;
     }
-    final distinct = distinctTripIndexes(direction);
+    final distinct = _distinct(direction);
     final order = timetableOrder([
       for (final index in distinct) direction.trips[index].departureTime,
     ]);
@@ -1420,6 +1546,24 @@ class _SelectedTripNote extends StatelessWidget {
       },
     );
   }
+}
+
+TransitDirection? _forFilter(
+  List<TransitDirection> schedules,
+  CalendarKind filter,
+) {
+  TransitDirection? fallback;
+  for (final d in schedules) {
+    final kind = calendarKindOf(d);
+    if (kind != filter &&
+        !(kind == CalendarKind.night && filter == CalendarKind.saturday)) {
+      continue;
+    }
+    if (d.trips.isEmpty && d.departures.isEmpty) continue;
+    if (d.gtfsCalendar == null) return d;
+    fallback ??= d;
+  }
+  return fallback;
 }
 
 typedef _DaySchedule = ({TransitDirection? direction, DateTime? day});
@@ -1619,7 +1763,7 @@ class _DirectionDetailState extends State<_DirectionDetail> {
   Widget build(BuildContext context) {
     final direction = widget.direction;
     final trips = direction.trips;
-    final distinctTrips = distinctTripIndexes(direction);
+    final distinctTrips = _distinct(direction);
     final tripOrder = [
       for (final position in timetableOrder([
         for (final index in distinctTrips) trips[index].departureTime,
@@ -1814,9 +1958,11 @@ class _DirectionDetailState extends State<_DirectionDetail> {
           const SizedBox(height: 8),
           TweenAnimationBuilder<double>(
             key: ValueKey(selectedTrip?.id),
-            duration: MediaQuery.disableAnimationsOf(context)
+            duration:
+                MediaQuery.disableAnimationsOf(context) ||
+                    MediaQuery.sizeOf(context).width < 650
                 ? Duration.zero
-                : const Duration(milliseconds: 230),
+                : const Duration(milliseconds: 180),
             tween: Tween(begin: 0, end: 1),
             curve: Curves.easeOutCubic,
             builder: (context, value, child) => Transform.translate(
@@ -2316,7 +2462,13 @@ class _LocalDataCaption extends StatelessWidget {
 }
 
 class _LineDirectionPair {
-  const _LineDirectionPair(this.line, this.direction, {this.match});
+  const _LineDirectionPair(
+    this.line,
+    this.direction, {
+    this.match,
+    this.filter,
+  });
+  final CalendarKind? filter;
   final LineSearchMatch? match;
   final TransitLine line;
   final TransitDirection direction;
@@ -2448,6 +2600,12 @@ List<_DirectionGroup> _directionGroups(
   List<TransitDirection> directions,
 ) {
   if (directions.isEmpty) return [];
+  if (line.code == 'NB') {
+    return [
+      for (final slot in directionSlots(line, directions))
+        if (slot.schedules.isNotEmpty) slot,
+    ];
+  }
   if (line.isCircular) {
     return [
       for (final (index, direction) in directions.indexed)

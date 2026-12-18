@@ -79,6 +79,11 @@ void main() {
   ) async {
     await pump(tester, DateTime.utc(2026, 12, 17, 6, 45));
     final save = find.byTooltip('Salva linea');
+    if (!const bool.fromEnvironment('JIVAIO_FAVORITES')) {
+      expect(save, findsNothing);
+      expect(find.byTooltip('Rimuovi dai preferiti'), findsNothing);
+      return;
+    }
     await tester.ensureVisible(save);
     await tester.pumpAndSettle();
     await tester.tap(save);

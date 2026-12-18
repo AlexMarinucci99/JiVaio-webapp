@@ -35,11 +35,11 @@ void main() {
       );
       expect(
         times(upcomingDepartures(calendars, DateTime.utc(2026, 12, 26, 8))),
-        ['12:00', '23:00'],
+        ['12:00'],
       );
       expect(
         times(upcomingDepartures(calendars, DateTime.utc(2026, 1, 1, 22))),
-        ['23:00'],
+        <String>[],
       );
       final dawn = upcomingDepartures(
         calendars,

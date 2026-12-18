@@ -12,10 +12,11 @@ List<int> timetableOrder(List<String> times) {
         int.parse(match.group(3) ?? '0');
   }
 
+  final parsed = times.map(seconds).toList();
   final indices = List.generate(times.length, (index) => index);
   indices.sort((a, b) {
-    final first = seconds(times[a]);
-    final second = seconds(times[b]);
+    final first = parsed[a];
+    final second = parsed[b];
     if (first == null && second == null) return a.compareTo(b);
     if (first == null) return 1;
     if (second == null) return -1;

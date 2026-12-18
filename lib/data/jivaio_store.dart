@@ -23,6 +23,7 @@ class JivaioStore extends ChangeNotifier {
   int _generation = 0;
   bool _disposed = false;
   bool _writing = false;
+  bool _checking = false;
   Map<String, int> _lineRevisions = {};
   Map<String, int> _alertRevisions = {};
 
@@ -90,7 +91,9 @@ class JivaioStore extends ChangeNotifier {
         }
         _cloud = CloudTransitRepository(Supabase.instance.client);
         _refreshTimer = Timer.periodic(const Duration(seconds: 20), (_) {
-          if (!_writing) unawaited(_checkForChanges());
+          if (!_writing && !_checking && !isLoading && !web.document.hidden) {
+            unawaited(_checkForChanges());
+          }
         });
         await refreshCloud(throwOnError: true);
       } else {
@@ -139,6 +142,7 @@ class JivaioStore extends ChangeNotifier {
     final cloud = _cloud;
     if (cloud == null) return;
     try {
+      _checking = true;
       if (loadError != null ||
           await cloud.hasChanges(_lineRevisions, _alertRevisions)) {
         if (!_writing) await refreshCloud();
@@ -146,6 +150,8 @@ class JivaioStore extends ChangeNotifier {
     } catch (_) {
       loadError = 'Connessione ai dati condivisi non riuscita. Riprova.';
       _notify();
+    } finally {
+      _checking = false;
     }
   }
 

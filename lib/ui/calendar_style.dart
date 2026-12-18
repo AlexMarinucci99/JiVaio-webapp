@@ -65,15 +65,63 @@ class CalendarDot extends StatelessWidget {
 /// One quiet line that explains the colours. The calendar in use is
 /// written in bold; the others stay light.
 class CalendarLegend extends StatelessWidget {
-  const CalendarLegend({this.active, super.key});
+  const CalendarLegend({this.active, this.onChanged, super.key});
+  final ValueChanged<CalendarKind?>? onChanged;
   final CalendarKind? active;
 
   @override
   Widget build(BuildContext context) {
-    const kinds = [
+    if (onChanged != null) {
+      return Wrap(
+        spacing: 6,
+        runSpacing: 4,
+        children: [
+          for (final kind in <CalendarKind?>[null, ...CalendarKind.values])
+            Semantics(
+              selected: active == kind,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: active == kind
+                      ? kind?.color ?? JivaioColors.navy
+                      : Colors.white,
+                  foregroundColor: active == kind
+                      ? Colors.white
+                      : JivaioColors.navy,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  minimumSize: const Size(0, 40),
+                  side: BorderSide(
+                    color: active == kind
+                        ? Colors.transparent
+                        : JivaioColors.border,
+                  ),
+                ),
+                onPressed: () => onChanged!(kind),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (kind != null) ...[
+                      CalendarDot(
+                        color: active == kind ? Colors.white : kind.color,
+                        size: 8,
+                      ),
+                      const SizedBox(width: 5),
+                    ],
+                    TText(
+                      kind?.label ?? 'Tutte',
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      );
+    }
+    final kinds = [
       CalendarKind.weekday,
       CalendarKind.saturday,
       CalendarKind.holiday,
+      if (active == CalendarKind.night) CalendarKind.night,
     ];
     return Semantics(
       container: true,
@@ -104,6 +152,40 @@ class CalendarLegend extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class FareKey extends StatelessWidget {
+  const FareKey({this.code, super.key});
+  final String? code;
+  @override
+  Widget build(BuildContext context) {
+    const center = 'NC · Gratis dal lunedì al sabato, a pagamento nei festivi.';
+    const night =
+        'NB · Giovedì e sabato non festivi. Gratis solo per studenti con documento che attesti lo status.';
+    const rossi = 'Ex Caserma Rossi · Gratis nei feriali.';
+    if (code != null) return TText(code == 'NB' ? night : center);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(
+          Icons.confirmation_number_outlined,
+          size: 18,
+          color: JivaioColors.secondary,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: DefaultTextStyle(
+            style: Theme.of(context).textTheme.bodySmall!
+                .copyWith(color: JivaioColors.secondary, height: 1.45),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [TText(center), TText(night), TText(rossi)],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

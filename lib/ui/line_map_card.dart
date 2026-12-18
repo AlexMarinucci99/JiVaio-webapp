@@ -36,8 +36,20 @@ class LineMapCard extends StatelessWidget {
   final DateTime Function() clock;
   final Future<(StopLocations, RouteShapes)> Function() loadLocations;
 
-  static Future<(StopLocations, RouteShapes)> _loadLocations() async =>
-      (await StopLocations.bundled, await RouteShapes.bundled);
+  static final _bundled =
+      Future.wait<Object>([StopLocations.bundled, RouteShapes.bundled]).then(
+        (values) => (values.first as StopLocations, values.last as RouteShapes),
+      );
+  static Future<(StopLocations, RouteShapes)> _loadLocations() => _bundled;
+  static final _paths = Expando<({RouteShapes shapes, List<LatLng> path})>();
+  List<LatLng> _path(RouteShapes shapes, List<LatLng> points) {
+    final key = route!;
+    final cached = _paths[key];
+    if (cached != null && identical(shapes, cached.shapes)) return cached.path;
+    final path = shapes.pathThrough(points);
+    _paths[key] = (shapes: shapes, path: path);
+    return path;
+  }
 
   static Future<bool> _openMaps(Uri url) =>
       launchUrl(url, mode: LaunchMode.externalApplication);
@@ -54,12 +66,15 @@ class LineMapCard extends StatelessWidget {
       final routePoints = locations == null
           ? const <LatLng>[]
           : [
-              for (final stop in mappedStops(route ?? stops, locations))
+              for (final stop
+                  in (route == null || identical(stops, route)
+                      ? points
+                      : mappedStops(route!, locations)))
                 stop.point,
             ];
       final path = shapes == null || route == null
           ? const <LatLng>[]
-          : shapes.pathThrough(routePoints);
+          : _path(shapes, routePoints);
       void open() => showDialog<void>(
         context: context,
         builder: (_) => _DirectionsDialog(

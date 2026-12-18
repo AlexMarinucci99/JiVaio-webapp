@@ -71,18 +71,32 @@ UpcomingDepartures upcomingDepartures(
   var hasUnknownCalendar = false;
   var order = 0;
 
+  // Resolve each service day just once for all departures on the card.
+  final today = serviceDayOf(now);
+  final active = schedulesForDay(siblings, today).map((d) => d.id).toSet();
+  Set<String>? previous;
   for (final direction in siblings) {
+    final kind = _scheduleKind(direction);
     for (final raw in direction.departures) {
       final time = raw.trim();
       final parsed = _serviceTime(time);
       if (parsed == null) continue;
       hasTimes = true;
-      if (_scheduleKind(direction) == _ScheduleKind.unknown) {
+      if (kind == _ScheduleKind.unknown) {
         hasUnknownCalendar = true;
         continue;
       }
-      final minute = _upcomingMinute(direction, parsed, now, siblings);
-      if (minute == null) continue;
+      final minute = parsed % 1440;
+      if (minute < now.hour * 60 + now.minute) continue;
+      final overnight =
+          parsed >= 1440 || (kind == _ScheduleKind.night && parsed < 720);
+      final ids = overnight
+          ? (previous ??= schedulesForDay(
+              siblings,
+              today.subtract(const Duration(days: 1)),
+            ).map((d) => d.id).toSet())
+          : active;
+      if (!ids.contains(direction.id)) continue;
       if (!seen.add('${direction.id}|$parsed')) continue;
       matches.add((
         minute: minute,
@@ -409,7 +423,8 @@ bool _runsOn(String service, DateTime serviceDay) {
     '2' => !holiday && weekday == DateTime.saturday,
     'FESTIVO' => holiday || weekday == DateTime.sunday,
     'NIGHT_THSAT' =>
-      weekday == DateTime.thursday || weekday == DateTime.saturday,
+      !holiday &&
+          (weekday == DateTime.thursday || weekday == DateTime.saturday),
     _ => false,
   };
 }

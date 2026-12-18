@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/transit_models.dart';
 import '../services/stop_names.dart';
+import 'public_timetables.dart';
 
 class CloudSnapshot {
   const CloudSnapshot({
@@ -71,9 +72,41 @@ class CloudTransitRepository {
     }
   }
 
+  final _public = PublicTimetables();
+
+  Future<List<Map<String, dynamic>>> _lineRows(bool useBundle) async {
+    const cols = 'id,revision,updated_at';
+    if (!useBundle) {
+      return client.from('app_lines').select('id,payload,revision');
+    }
+    final ready = _public.ready;
+    final rows = await client
+        .from('app_lines')
+        .select(cols)
+        .eq('is_visible', true);
+    await ready;
+    final missing = <String>[];
+    for (final row in rows) {
+      final hit = _public.lookup(row);
+      if (hit == null) {
+        missing.add(row['id'] as String);
+      } else {
+        row['cached'] = hit;
+      }
+    }
+    if (missing.isEmpty) return rows;
+    final changed = await client
+        .from('app_lines')
+        .select('$cols,payload')
+        .eq('is_visible', true)
+        .inFilter('id', missing);
+    return [...rows.where((r) => !missing.contains(r['id'])), ...changed];
+  }
+
   Future<CloudSnapshot> load() async {
+    final useBundle = client.auth.currentSession == null;
     final rows = await Future.wait([
-      client.from('app_lines').select('id,payload,revision'),
+      _lineRows(useBundle),
       client.from('app_alerts').select('id,payload,revision'),
     ]);
     final lines = <TransitLine>[];
@@ -81,9 +114,10 @@ class CloudTransitRepository {
     final lineRevisions = <String, int>{};
     final alertRevisions = <String, int>{};
     for (final row in rows[0]) {
-      final line = TransitLine.fromJson(
-        Map<String, dynamic>.from(row['payload'] as Map),
-      );
+      final line = row.containsKey('payload')
+          ? TransitLine.fromJson(row['payload'] as Map<String, dynamic>)
+          : row['cached'] as TransitLine;
+      if (useBundle && row.containsKey('payload')) _public.remember(row, line);
       lines.add(line);
       lineRevisions[line.id] = (row['revision'] as num).toInt();
     }
