@@ -433,10 +433,21 @@ class _LinesPageState extends State<LinesPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          PageHeading(
-                            title: 'Elenco linee',
-                            subtitle: 'Consulta le linee disponibili e apri il dettaglio completo.',
-                          ),
+                          if (box.maxWidth < 650)
+                            Semantics(
+                              header: true,
+                              child: TText(
+                                'Elenco linee',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineMedium,
+                              ),
+                            )
+                          else
+                            const PageHeading(
+                              title: 'Elenco linee',
+                              subtitle: 'Consulta le linee disponibili e apri il dettaglio completo.',
+                            ),
                           const SizedBox(height: 12),
                           PreviewNotice(store: widget.store),
                           if (_filter == null)
@@ -488,7 +499,35 @@ class _LinesPageState extends State<LinesPage> {
                             ],
                           ),
                           const SizedBox(height: 8),
-                          if (_section == null) const FareKey(),
+                          if (_section == null)
+                            if (box.maxWidth < 650)
+                              TextButton.icon(
+                                icon: const Icon(
+                                  Icons.confirmation_number_outlined,
+                                  size: 18,
+                                ),
+                                label: const TText(
+                                  'Navette gratuite e tariffe',
+                                ),
+                                onPressed: () => showModalBottomSheet<void>(
+                                  context: context,
+                                  showDragHandle: true,
+                                  useSafeArea: true,
+                                  builder: (_) => const SafeArea(
+                                    child: SingleChildScrollView(
+                                      padding: EdgeInsets.fromLTRB(
+                                        20,
+                                        0,
+                                        20,
+                                        24,
+                                      ),
+                                      child: FareKey(),
+                                    ),
+                                  ),
+                                ),
+                              )
+                            else
+                              const FareKey(),
                           if (_section == LineSection.school)
                             const TText(
                               'Corse per le scuole. Verifica le note nei giorni di chiusura.',
