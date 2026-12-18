@@ -49,13 +49,64 @@ void main() {
     );
   });
 
-  test('poli Univaq, conservatorio e collegamenti del prospetto AMA', () {
-    expect(
-      codes(LineSection.university),
-      containsAll(['A', 'B', '1', '11A', '2U', '14D', '8', '9']),
-    );
-    expect(codes(LineSection.university), isNot(contains('LN')));
-    expect(codes(LineSection.university, service: 'FESTIVO'), {'2U', '14D'});
+  test(
+    'Coppito, Roio e Centro mostrano solo le corse con fermate del polo',
+    () {
+      expect(LineSection.campuses, [
+        LineSection.coppito,
+        LineSection.roio,
+        LineSection.centro,
+      ]);
+      expect(
+        codes(LineSection.coppito),
+        containsAll(['A', 'B', '1', '2U', '14D']),
+      );
+      expect(codes(LineSection.roio), {'11', '11A'});
+      expect(
+        codes(LineSection.centro),
+        containsAll(['A', 'B', '1', 'NC', 'CR']),
+      );
+      expect(codes(LineSection.roio, service: 'FESTIVO'), isEmpty);
+      expect(codes(LineSection.coppito, service: 'FESTIVO'), {'2U'});
+      expect(codes(LineSection.centro, service: 'FESTIVO'), {'2U', 'NC'});
+      for (final section in LineSection.campuses) {
+        expect(codes(section), isNot(contains('TAS')));
+        for (final line in lines) {
+          for (final d in section.select(line).directions) {
+            expect(d.departures, d.trips.map((t) => t.departureTime));
+            for (final trip in d.trips) {
+              expect(
+                trip.stops.any((s) => section.servesCampusStop(line.code, s)),
+                isTrue,
+              );
+            }
+          }
+        }
+      }
+    },
+  );
+
+  test('ex Caserma Rossi mantiene i passaggi non pubblicati senza stime', () {
+    final cr = lines.singleWhere((l) => l.code == 'CR');
+    expect(cr.directions.map((d) => d.serviceId), ['1', '2']);
+    for (final d in cr.directions) {
+      expect(d.trips, hasLength(45));
+      expect(d.departures.first, '07:30');
+      expect(d.departures.last, '20:30');
+      expect(d.trips[1].stops, hasLength(5));
+      expect(d.trips[1].stops[1].time, '--:--');
+      expect(d.trips.last.stops.last.time, '20:40');
+    }
+  });
+
+  test('Thales distingue le partenze dei due sensi e il sabato', () {
+    final tas = lines.singleWhere((l) => l.code == 'TAS');
+    List<String> departures(String id) =>
+        tas.directions.singleWhere((d) => d.id == id).departures;
+    expect(departures('0-1'), ['07:30', '07:35', '08:20', '09:51', '15:45']);
+    expect(departures('0-2'), departures('0-1'));
+    expect(departures('1-1'), ['16:20', '17:25', '17:55', '18:15']);
+    expect(departures('1-2'), ['16:20']);
   });
 
   test('scuole, orari ai plessi, esclusioni e assenza di festivi', () {

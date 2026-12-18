@@ -5,8 +5,37 @@ import 'school_trips.dart';
 /// A category is a view of trips, never a new line in the gestionale.
 enum LineSection {
   station('Stazione FS'),
-  university('Università'),
-  school('Scuole');
+  school('Scuole'),
+  coppito('Università Coppito'),
+  roio('Università Roio'),
+  centro('Università Centro');
+
+  static const campuses = [coppito, roio, centro];
+  bool get isCampus => campuses.contains(this);
+
+  // The main stops in AMA's Punti di interesse, under Univaq. Do not
+  // match the whole district, the Conservatorio, or unrelated offices.
+  bool servesCampusStop(String code, TransitStopTime stop) {
+    final name = stop.name.trim().toLowerCase();
+    return switch (this) {
+      coppito =>
+        name == "universita' via vetoio" ||
+            name == 'università via vetoio' ||
+            name == 'università coppito' ||
+            name == 'ospedale via vetoio' ||
+            name.startsWith('ospedale/università') ||
+            (code == '1' && name == 'università') ||
+            // In the 2UF PDF the column headed Ospedale is the combined stop.
+            (code == '2U' && name == 'ospedale'),
+      roio => name == 'monteluco ingegneria' || name == 'università roio',
+      centro =>
+        name.startsWith('fontana luminosa') ||
+            name.startsWith('viale gran sasso') ||
+            name == 'viale croce rossa bivio viale ovidio' ||
+            name == 'viale nizza',
+      _ => false,
+    };
+  }
 
   const LineSection(this.label);
   final String label;
@@ -25,57 +54,19 @@ enum LineSection {
           ) ||
           trip.note.toLowerCase().contains('via stazione f.s.'),
     school => servesSchool(code, trip),
-    university =>
-      trip.stops.any((s) => _campus(code, s.name.toLowerCase().trim())) ||
-          // 2UF calls the shared stop Ospedale. The M14F outbound route
-          // continues from there past Reiss Romoli and Optimes to L'Aquilone.
-          (trip.headsign == '2UF' &&
-              trip.stops.any((s) => s.name == 'Ospedale')) ||
-          (trip.headsign == 'M14F' &&
-              trip.stops.any((s) => s.name == "L'Aquilone")),
+    coppito ||
+    roio ||
+    centro => trip.stops.any((s) => servesCampusStop(code, s)),
   };
-
-  static bool _campus(String code, String name) {
-    if (name.contains('universit') || name == 'monteluco ingegneria') {
-      return true;
-    }
-    // For indirect access use both the actual stop and the AMA list for
-    // that campus. Former line 19 is now a variant of line 2.
-    if (name.startsWith('fontana luminosa') ||
-        name.startsWith('viale gran sasso')) {
-      return const {'A', 'B', '1', '3'}.contains(code);
-    }
-    if (name.contains('bivio viale ovidio')) {
-      return const {'A', 'B', '1', '2U', '12', '12A', '15', '2'}.contains(code);
-    }
-    if (name.contains('optimes')) {
-      return const {'1', '2', '14D', '11', '12', '12A'}.contains(code);
-    }
-    if (name.contains('centi colella')) {
-      return const {'A', 'B', '2', '12', '12A', '13', '15'}.contains(code);
-    }
-    return name.contains('conservatorio') &&
-        const {
-          '8',
-          '9',
-          '6S',
-          '6D',
-          '5',
-          '10',
-          '11',
-          '12',
-          '13',
-          '15',
-          '16',
-          '2',
-          '3',
-        }.contains(code);
-  }
 
   static final _cache = Expando<Map<LineSection, TransitLine>>();
   TransitLine select(TransitLine line) {
     final views = _cache[line] ??= {};
     return views.putIfAbsent(this, () {
+      // TAS is an index of existing bus services, not another bus at a stop.
+      if (line.code == 'TAS') {
+        return line.copyWith(directions: const [], stopCount: 0);
+      }
       final directions = <TransitDirection>[];
       final stops = <String>{};
       for (final d in line.directions) {

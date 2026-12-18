@@ -151,6 +151,8 @@ List<NearbyStop> nearbyLineStops({
   }
   final now = romeWallTime(instant);
   for (final line in lines) {
+    // The Thales timetable summarizes services already present in lines.
+    if (line.code == 'TAS') continue;
     for (final slot in directionSlots(line, line.directions)) {
       for (final direction in slot.schedules) {
         for (final trip in direction.trips) {

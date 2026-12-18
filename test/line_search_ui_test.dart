@@ -170,7 +170,11 @@ void main() {
       ],
     );
 
-    Future<JivaioStore> pumpLines(WidgetTester tester, DateTime now) async {
+    Future<JivaioStore> pumpLines(
+      WidgetTester tester,
+      DateTime now, {
+      TransitLine? source,
+    }) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -181,7 +185,7 @@ void main() {
       final store = JivaioStore()..isLoading = false;
       addTearDown(store.dispose);
       addTearDown(language.dispose);
-      store.lines = [line];
+      store.lines = [source ?? line];
       await tester.pumpWidget(
         LanguageScope(
           language: language,
@@ -210,6 +214,45 @@ void main() {
       await tester.tap(open);
       await tester.pumpAndSettle();
     }
+
+    testWidgets('Università cambia polo e apre la corsa con la fermata utile', (
+      tester,
+    ) async {
+      final source = line.copyWith(
+        directions: [
+          line.directions.first.copyWith(
+            departures: const ['09:00'],
+            trips: [
+              TransitTrip(
+                id: 'roio',
+                departureTime: '09:00',
+                stops: [
+                  origin,
+                  const TransitStopTime(
+                    name: 'MONTELUCO INGEGNERIA',
+                    stopId: 'x',
+                    time: '09:15',
+                  ),
+                  destination,
+                ],
+              ),
+            ],
+          ),
+        ],
+      );
+      await pumpLines(tester, DateTime.utc(2026, 12, 17, 5), source: source);
+      tester.view.physicalSize = const Size(950, 1500);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Università').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Coppito · 0'), findsOneWidget);
+      expect(find.text('Centro · 0'), findsOneWidget);
+      await tester.tap(find.text('Roio · 1'));
+      await tester.pumpAndSettle();
+      await openLine(tester, 'Vedi orari e fermate');
+      expect(find.textContaining('Fermata per il polo'), findsWidgets);
+      expect(find.text('Orario alla fermata 09:15'), findsWidgets);
+    });
 
     testWidgets(
       'il filtro del sabato vale anche nel dettaglio aperto di giovedì',
