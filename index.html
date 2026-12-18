@@ -1,49 +1,63 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="/JiVaio-webapp/">
-
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F9FAFC">
+  <meta name="theme-color" content="#F5F7FA">
   <meta name="description" content="Linee, orari e avvisi del trasporto pubblico dell’Aquila.">
-
-  <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="JiVaio">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>JiVaio</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+  <title>JiVaio</title>
+  <style>
+    html, body { margin: 0; background: #f5f7fa; color: #102e52; }
+    #journey {
+      position: fixed; inset: 0; display: grid; place-content: center;
+      text-align: center; font: 800 36px/1 system-ui, sans-serif;
+      letter-spacing: -2px; pointer-events: none;
+    }
+    #journey span { color: #30568d; }
+    #journey svg { width: 194px; margin: 0 auto 16px; }
+    #bus { transform: translateX(77px); }
+    @media (prefers-reduced-motion: no-preference) {
+      #bus { animation: travel 2.4s ease-in-out infinite; }
+      @keyframes travel {
+        0% { transform: translateX(-45px); }
+        43%, 55% { transform: translateX(77px); }
+        100% { transform: translateX(200px); }
+      }
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.fcf3d26.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <div id="journey" role="status" aria-label="JiVaio" aria-busy="true">
+    <svg viewBox="0 0 194 74" aria-hidden="true">
+      <circle cx="142" cy="24" r="13" fill="#ffc364"/>
+      <path d="M4 62 47 28 62 35 94 5 118 26 126 21 183 62" fill="#c5e1f4"/>
+      <path d="M71 27 94 5 118 26 102 20 99 25 92 16 84 25 82 21Z" fill="#fff"/>
+      <path d="M7 62 51 39 64 44 108 30 134 44 152 39 190 62" fill="#86bada"/>
+      <path d="M4 66H190" stroke="#30568d" stroke-width="2.6" stroke-linecap="round"/>
+      <g id="bus">
+        <path d="M0 60V44Q0 41 4 41H33Q37 41 38 45L41 55V60Q41 62 39 62H3Q0 62 0 60Z" fill="#102e52"/>
+        <path d="M3 44H12V53H3ZM14 44H23V53H14ZM25 44H34L37 53H25Z" fill="#f5f7fa"/>
+        <path d="M1 56H40" stroke="#51d7c9" stroke-width="3"/>
+        <g fill="#eaf0f8" stroke="#102e52" stroke-width="3">
+          <circle cx="9" cy="62" r="3.5"/><circle cx="32" cy="62" r="3.5"/>
+        </g>
+      </g>
+    </svg>
+    <div>Ji<span>Vaio</span></div>
+  </div>
   <noscript>JiVaio ha bisogno di JavaScript per mostrare linee e orari.</noscript>
-  <script src="flutter_bootstrap.fcf3d26.js" async></script>
+  <script>
+    window.addEventListener('flutter-first-frame', () => {
+      document.getElementById('journey')?.remove();
+    }, {once: true});
+  </script>
+  <script src="flutter_bootstrap.c983f59.js" async></script>
 </body>
 </html>
