@@ -54,7 +54,7 @@ void main() {
       codes(LineSection.university),
       containsAll(['A', 'B', '1', '11A', '2U', '14D', '8', '9']),
     );
-    expect(codes(LineSection.university), isNot(contains('NB')));
+    expect(codes(LineSection.university), isNot(contains('LN')));
     expect(codes(LineSection.university, service: 'FESTIVO'), {'2U', '14D'});
   });
 
@@ -63,7 +63,7 @@ void main() {
       codes(LineSection.school),
       containsAll(['1', 'B', '14D', '6', '9', '6S']),
     );
-    expect(codes(LineSection.school), isNot(contains('NB')));
+    expect(codes(LineSection.school), isNot(contains('LN')));
     expect(codes(LineSection.school, service: 'FESTIVO'), isEmpty);
     final m6 = LineSection.school.select(
       lines.singleWhere((l) => l.code == '6'),

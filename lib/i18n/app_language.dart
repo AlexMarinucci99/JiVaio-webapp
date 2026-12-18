@@ -210,7 +210,9 @@ class AppLanguage extends ChangeNotifier {
   );
 
   String routeName(String name, String id) =>
-      name == 'Linea $id' || name == 'Linea da verificare (GTFS route_id $id)'
+      name == 'Linea Notturna' ||
+          name == 'Linea $id' ||
+          name == 'Linea da verificare (GTFS route_id $id)'
       ? translate(name)
       : name;
 

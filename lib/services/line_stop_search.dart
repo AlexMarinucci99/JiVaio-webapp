@@ -229,6 +229,9 @@ LineSearchMatch? searchLine(
       return LineSearchMatch(LineMatchKind.direction, direction: direction);
     }
   }
+  if (code == 'ln' && term == 'navetta notturna') {
+    return const LineSearchMatch(LineMatchKind.line);
+  }
   if (term == code || term == 'linea $code') {
     return const LineSearchMatch(LineMatchKind.line);
   }

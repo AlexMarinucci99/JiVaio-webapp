@@ -957,7 +957,7 @@ class _LineCard extends StatelessWidget {
                   if (_showFavorites) _SaveLine(store, line),
                 ],
               ),
-              if (line.code == 'NB')
+              if (line.code == 'LN')
                 const Padding(
                   padding: EdgeInsets.only(top: 6),
                   child: TText('Notturno (gio e sab)'),
@@ -1379,7 +1379,7 @@ class _LineDetailPageState extends State<LineDetailPage>
                     ],
                   ),
                   const SizedBox(height: 24),
-                  if (line.code == 'NB' || line.code == 'NC') ...[
+                  if (line.code == 'LN' || line.code == 'NC') ...[
                     FareKey(code: line.code),
                     const SizedBox(height: 12),
                   ],
@@ -2642,7 +2642,7 @@ String _stopTimeLabel(
       stop.time == '06:47';
   final time = _serviceTimeLabel(direction, stop.time);
   if (stop.isEstimated &&
-      (line.code.trim().toUpperCase() == 'NB' ||
+      (line.code.trim().toUpperCase() == 'LN' ||
           direction.serviceId == 'NIGHT_THSAT')) {
     return '$time\norario previsto (stima)';
   }
@@ -2685,7 +2685,7 @@ List<_DirectionGroup> _directionGroups(
   List<TransitDirection> directions,
 ) {
   if (directions.isEmpty) return [];
-  if (line.code == 'NB') {
+  if (line.code == 'LN') {
     return [
       for (final slot in directionSlots(line, directions))
         if (slot.schedules.isNotEmpty) slot,
@@ -2763,5 +2763,6 @@ String _lineTitle(BuildContext context, TransitLine line) {
 
 /// Whether "Linea <code>" adds something under the title.
 bool _showsCodeLabel(BuildContext context, TransitLine line) =>
+    line.code != 'LN' &&
     line.code.trim().length <= 6 &&
     _lineTitle(context, line) != tr(context, 'Linea ${line.code}');

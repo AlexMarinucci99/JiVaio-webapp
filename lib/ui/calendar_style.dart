@@ -163,9 +163,9 @@ class FareKey extends StatelessWidget {
   Widget build(BuildContext context) {
     const center = 'NC · Gratis dal lunedì al sabato, a pagamento nei festivi.';
     const night =
-        'NB · Giovedì e sabato non festivi. Gratis solo per studenti con documento che attesti lo status.';
+        'Linea Notturna (LN) · Giovedì e sabato non festivi. Gratis solo per studenti con documento che attesti lo status.';
     const rossi = 'Ex Caserma Rossi · Gratis nei feriali.';
-    if (code != null) return TText(code == 'NB' ? night : center);
+    if (code != null) return TText(code == 'LN' ? night : center);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

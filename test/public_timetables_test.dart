@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:master_lines/data/public_timetables.dart';
 import 'package:master_lines/models/transit_models.dart';
+import 'package:master_lines/services/line_stop_search.dart';
 import 'package:master_lines/services/upcoming_departures.dart';
 
 void main() {
@@ -24,7 +25,21 @@ void main() {
         expect(cache.lookup(row), same(line));
         expect(cache.lookup({...row, 'revision': -1}), isNull);
         expect(cache.lookup({...row, 'updated_at': 'changed'}), isNull);
-        if (line.code == 'NB') {
+        if (line.code == 'LN') {
+          expect(line.name, 'Linea Notturna');
+          expect(line.id, '31');
+          for (final query in ['LN', 'Linea Notturna', 'Navetta Notturna']) {
+            expect(
+              searchLine(
+                line,
+                line.directions,
+                query,
+                const LineSearchIndex.empty(),
+              )?.kind,
+              LineMatchKind.line,
+              reason: query,
+            );
+          }
           expect(
             schedulesForDay(line.directions, DateTime.utc(2026, 12, 26)),
             isEmpty,
@@ -38,7 +53,7 @@ void main() {
           );
         }
       }
-      expect(codes, containsAll(['A', 'B', 'NC', 'NB']));
+      expect(codes, containsAll(['A', 'B', 'NC', 'LN']));
     },
   );
 }
