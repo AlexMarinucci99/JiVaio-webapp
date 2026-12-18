@@ -48,4 +48,13 @@ void main() {
       hasLength(22),
     );
   });
+
+  test('poli Univaq, conservatorio e collegamenti del prospetto AMA', () {
+    expect(
+      codes(LineSection.university),
+      containsAll(['A', 'B', '1', '11A', '2U', '14D', '8', '9']),
+    );
+    expect(codes(LineSection.university), isNot(contains('NB')));
+    expect(codes(LineSection.university, service: 'FESTIVO'), {'2U', '14D'});
+  });
 }

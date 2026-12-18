@@ -3,7 +3,8 @@ import '../models/transit_models.dart';
 /// AMA Elenco linee and Punti di interesse (pdi_160926.pdf).
 /// A category is a view of trips, never a new line in the gestionale.
 enum LineSection {
-  station('Stazione FS');
+  station('Stazione FS'),
+  university('Università');
 
   const LineSection(this.label);
   final String label;
@@ -21,7 +22,51 @@ enum LineSection {
             }.contains(s.name.toLowerCase().trim()),
           ) ||
           trip.note.toLowerCase().contains('via stazione f.s.'),
+    university =>
+      trip.stops.any((s) => _campus(code, s.name.toLowerCase().trim())) ||
+          // 2UF calls the shared stop Ospedale. The M14F outbound route
+          // continues from there past Reiss Romoli and Optimes to L'Aquilone.
+          (trip.headsign == '2UF' &&
+              trip.stops.any((s) => s.name == 'Ospedale')) ||
+          (trip.headsign == 'M14F' &&
+              trip.stops.any((s) => s.name == "L'Aquilone")),
   };
+
+  static bool _campus(String code, String name) {
+    if (name.contains('universit') || name == 'monteluco ingegneria')
+      return true;
+    // For indirect access use both the actual stop and the AMA list for
+    // that campus. Former line 19 is now a variant of line 2.
+    if (name.startsWith('fontana luminosa') ||
+        name.startsWith('viale gran sasso')) {
+      return const {'A', 'B', '1', '3'}.contains(code);
+    }
+    if (name.contains('bivio viale ovidio')) {
+      return const {'A', 'B', '1', '2U', '12', '12A', '15', '2'}.contains(code);
+    }
+    if (name.contains('optimes')) {
+      return const {'1', '2', '14D', '11', '12', '12A'}.contains(code);
+    }
+    if (name.contains('centi colella')) {
+      return const {'A', 'B', '2', '12', '12A', '13', '15'}.contains(code);
+    }
+    return name.contains('conservatorio') &&
+        const {
+          '8',
+          '9',
+          '6S',
+          '6D',
+          '5',
+          '10',
+          '11',
+          '12',
+          '13',
+          '15',
+          '16',
+          '2',
+          '3',
+        }.contains(code);
+  }
 
   static final _cache = Expando<Map<LineSection, TransitLine>>();
   TransitLine select(TransitLine line) {
