@@ -9,6 +9,7 @@ import '../data/jivaio_store.dart';
 import '../features/home/presentation/widgets/home_hero.dart';
 import '../models/transit_models.dart';
 import '../services/line_code_order.dart';
+import '../services/line_section.dart';
 import '../services/upcoming_departures.dart';
 import '../services/timetable_order.dart';
 import '../services/line_stop_search.dart';
@@ -321,6 +322,7 @@ class LinesPage extends StatefulWidget {
 class _LinesPageState extends State<LinesPage> {
   late final TextEditingController _search = TextEditingController();
   CalendarKind? _filter;
+  LineSection? _section;
   Timer? _typing;
   bool _routeArgumentRead = false;
   LineSearchIndex _searchIndex = const LineSearchIndex.empty();
@@ -366,7 +368,8 @@ class _LinesPageState extends State<LinesPage> {
           final lines = widget.store.visibleLines
             ..sort((a, b) => compareLineCodes(a.code, b.code));
           final pairs = <_LineDirectionPair>[];
-          for (final line in lines) {
+          for (final source in lines) {
+            final line = _section?.select(source) ?? source;
             final directions = _publicDirections(line);
             if (directions.isEmpty) continue;
             // Cards and search use the timetable of the day, so a stop is
@@ -392,7 +395,7 @@ class _LinesPageState extends State<LinesPage> {
             if (_filter != null && current.isEmpty) continue;
             final match = query.isEmpty
                 ? null
-                : _filter == null
+                : _filter == null && _section == null
                 ? _currentMatch(line, current, directions, query, _searchIndex)
                 : searchLine(
                     line,
@@ -408,6 +411,7 @@ class _LinesPageState extends State<LinesPage> {
                       (current.isEmpty ? directions.first : current.first),
                   match: match,
                   filter: _filter,
+                  section: _section,
                 ),
               );
             }
@@ -462,6 +466,17 @@ class _LinesPageState extends State<LinesPage> {
                                 setState(() => _filter = value),
                           ),
                           const SizedBox(height: 8),
+                          Wrap(spacing: 6, runSpacing: 4, children: [
+                            for(final section in LineSection.values)
+                              FilterChip(
+                                visualDensity: VisualDensity.compact,
+                                labelPadding: const EdgeInsets.symmetric(horizontal: 3),
+                                label: TText(section.label, style: const TextStyle(fontSize:13)),
+                                selected: _section == section,
+                                onSelected: (yes)=>setState(()=>_section=yes?section:null),
+                              ),
+                          ]),
+                          const SizedBox(height:8),
                           const FareKey(),
                           const SizedBox(height: 14),
                           if (query.isNotEmpty &&
@@ -805,7 +820,7 @@ class _LineCard extends StatelessWidget {
         : _minutesUntil(upcoming.departures.first.time, now);
     void open() => Navigator.of(context).pushNamed(
       '/line/${Uri.encodeComponent(line.id)}',
-      arguments: pair.filter != null
+      arguments: pair.filter != null || pair.section != null
           ? pair
           : pair.match?.kind == LineMatchKind.stop
           ? pair.match
@@ -1163,7 +1178,11 @@ class _LineDetailPageState extends State<LineDetailPage>
       child: AnimatedBuilder(
         animation: widget.store,
         builder: (context, _) {
-          final line = widget.store.visibleLineById(widget.lineId);
+          final source = widget.store.visibleLineById(widget.lineId);
+          final arguments = ModalRoute.of(context)?.settings.arguments;
+          final selection = arguments is _LineDirectionPair ? arguments : null;
+          final section = selection?.section;
+          final line = source == null ? null : section?.select(source) ?? source;
           if (line == null && widget.store.isLoading) {
             return Center(
               child: CircularProgressIndicator(
@@ -1180,8 +1199,6 @@ class _LineDetailPageState extends State<LineDetailPage>
               ),
             );
           }
-          final arguments = ModalRoute.of(context)?.settings.arguments;
-          final selection = arguments is _LineDirectionPair ? arguments : null;
           final filter = selection?.filter;
           final stopMatch = arguments is LineSearchMatch
               ? arguments
@@ -1192,6 +1209,7 @@ class _LineDetailPageState extends State<LineDetailPage>
               (arguments is String ? arguments : null);
           final directions = _publicDirections(line);
           final groups = _directionGroups(line, directions);
+          if (section != null) groups.removeWhere((g)=>g.schedules.isEmpty);
           if (line.isCircular && filter == null) {
             final active = groups
                 .where(
@@ -1282,6 +1300,7 @@ class _LineDetailPageState extends State<LineDetailPage>
                                           : 'Linea ${line.code} · ${line.stopCount} fermate'),
                                 style: Theme.of(context).textTheme.bodyLarge,
                               ),
+                              if (section != null) TText(section.label, style: const TextStyle(fontWeight: FontWeight.w700)),
                               _SelectedTripNote(
                                 schedules: [
                                   for (final day in daySchedules) day.direction,
@@ -2467,7 +2486,9 @@ class _LineDirectionPair {
     this.direction, {
     this.match,
     this.filter,
+    this.section,
   });
+  final LineSection? section;
   final CalendarKind? filter;
   final LineSearchMatch? match;
   final TransitLine line;
