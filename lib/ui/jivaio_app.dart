@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import 'reveal.dart';
@@ -7,7 +9,7 @@ import '../i18n/app_language.dart';
 import '../data/jivaio_store.dart';
 import '../theme/jivaio_theme.dart';
 
-class PublicScaffold extends StatelessWidget {
+class PublicScaffold extends StatefulWidget {
   const PublicScaffold({
     required this.store,
     required this.child,
@@ -20,7 +22,29 @@ class PublicScaffold extends StatelessWidget {
   final bool flatNavigation;
 
   @override
+  State<PublicScaffold> createState() => _PublicScaffoldState();
+}
+
+class _PublicScaffoldState extends State<PublicScaffold> {
+  final _scrolling = ValueNotifier(false);
+
+  @override
+  void dispose() {
+    _scrolling.dispose();
+    super.dispose();
+  }
+
+  bool _onScroll(ScrollNotification notification) {
+    if (notification.depth == 0 && notification.metrics.axis == Axis.vertical) {
+      if (notification is ScrollStartNotification) _scrolling.value = true;
+      if (notification is ScrollEndNotification) _scrolling.value = false;
+    }
+    return false;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final store = widget.store;
     final path = ModalRoute.of(context)?.settings.name ?? '/';
     final selected = path.startsWith('/line') ? '/lines' : path;
     final base = Theme.of(context);
@@ -38,7 +62,7 @@ class PublicScaffold extends StatelessWidget {
         ),
       ),
       child: Scaffold(
-        extendBody: false,
+        extendBody: !widget.flatNavigation,
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -58,13 +82,19 @@ class PublicScaffold extends StatelessWidget {
                         ],
                       ),
               ),
-              Expanded(child: child),
+              Expanded(
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: _onScroll,
+                  child: widget.child,
+                ),
+              ),
             ],
           ),
         ),
         bottomNavigationBar: _MobileNavigation(
           selected: selected,
-          flat: flatNavigation,
+          flat: widget.flatNavigation,
+          scrolling: _scrolling,
         ),
       ),
     );
@@ -244,7 +274,12 @@ class _NavLink extends StatelessWidget {
 }
 
 class _MobileNavigation extends StatelessWidget {
-  const _MobileNavigation({required this.selected, required this.flat});
+  const _MobileNavigation({
+    required this.selected,
+    required this.flat,
+    required this.scrolling,
+  });
+  final ValueNotifier<bool> scrolling;
   final String selected;
   final bool flat;
 
@@ -268,80 +303,125 @@ class _MobileNavigation extends StatelessWidget {
           Icons.format_list_bulleted_rounded,
           Icons.campaign_outlined,
         ];
+        final solid = flat || MediaQuery.highContrastOf(context);
+        const radius = BorderRadius.all(Radius.circular(32));
         return SafeArea(
           top: false,
-          minimum: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+          minimum: const EdgeInsets.fromLTRB(16, 4, 16, 10),
           child: Center(
             heightFactor: 1,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 360),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(28),
-                  boxShadow: flat
+                  borderRadius: radius,
+                  boxShadow: solid
                       ? null
                       : const [
                           BoxShadow(
-                            color: Color(0x14182C45),
+                            color: Color(0x21102E52),
                             blurRadius: 16,
-                            offset: Offset(0, 4),
+                            spreadRadius: -3,
+                            offset: Offset(0, 5),
+                          ),
+                          BoxShadow(
+                            color: Color(0x15102E52),
+                            blurRadius: 4,
+                            offset: Offset(0, 1),
                           ),
                         ],
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(28),
-                  child: Material(
-                    color: Colors.white,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: JivaioColors.surface,
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(
-                          color: JivaioColors.surface.withValues(alpha: .90),
-                        ),
-                      ),
-                      padding: const EdgeInsets.all(3),
-                      child: Row(
-                        children: [
-                          for (var i = 0; i < labels.length; i++)
-                            Expanded(
-                              child: Semantics(
-                                selected: i == index,
-                                child: TextButton(
-                                  onPressed: () => _go(context, routes[i]),
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: i == index
-                                        ? JivaioColors.navy
-                                        : JivaioColors.secondary,
-                                    backgroundColor: i == index
-                                        ? JivaioColors.blue.withValues(
-                                            alpha: .11,
-                                          )
-                                        : Colors.transparent,
-                                    minimumSize: const Size(48, 52),
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 4,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(24),
-                                    ),
-                                    textStyle: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                  borderRadius: radius,
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: scrolling,
+                    builder: (_, moving, controls) {
+                      // Avoid sampling the moving list on every scroll frame.
+                      final blur = !solid && !moving;
+                      return BackdropFilter(
+                        enabled: blur,
+                        filter: ImageFilter.blur(sigmaX: 9, sigmaY: 9),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: solid ? Colors.white : null,
+                            gradient: solid
+                                ? null
+                                : LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: blur
+                                        ? const [
+                                            Color(0xE0FFFFFF),
+                                            Color(0xB0E4EFFF),
+                                            Color(0xD6FFFFFF),
+                                          ]
+                                        : const [
+                                            Color(0xFCFFFFFF),
+                                            Color(0xF5E9F2FC),
+                                            Color(0xFCFFFFFF),
+                                          ],
                                   ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(icons[i], size: 22),
-                                      const SizedBox(height: 2),
-                                      TText(labels[i], maxLines: 1),
-                                    ],
+                            borderRadius: radius,
+                            border: Border.all(
+                              color: const Color(0xF5FFFFFF),
+                              width: 1.2,
+                            ),
+                          ),
+                          child: controls,
+                        ),
+                      );
+                    },
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: Row(
+                          children: [
+                            for (var i = 0; i < labels.length; i++)
+                              Expanded(
+                                child: Semantics(
+                                  selected: i == index,
+                                  child: TextButton(
+                                    onPressed: () => _go(context, routes[i]),
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: i == index
+                                          ? JivaioColors.navy
+                                          : const Color(0xFF354D68),
+                                      backgroundColor: i == index
+                                          ? (solid
+                                                ? JivaioColors.blueLight
+                                                : const Color(0xE0FFFFFF))
+                                          : Colors.transparent,
+                                      side: i == index && !solid
+                                          ? const BorderSide(
+                                              color: Colors.white,
+                                            )
+                                          : null,
+                                      minimumSize: const Size(48, 52),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 4,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(26),
+                                      ),
+                                      textStyle: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(icons[i], size: 22),
+                                        const SizedBox(height: 2),
+                                        TText(labels[i], maxLines: 1),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

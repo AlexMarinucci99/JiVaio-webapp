@@ -10,6 +10,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(rootBundle.clear);
+  testWidgets('vince l’ultima scelta anche durante il caricamento', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final language = await AppLanguage.load();
+    final pending = language.select('uk');
+    await language.select('it');
+    await pending;
+    expect(language.code, 'it');
+    await language.select('uk');
+    expect(language.translate('3 fermate'), 'Зупинок: 3');
+    language.dispose();
+  });
+
   testWidgets('language choice persists and translates dynamic labels', (
     tester,
   ) async {

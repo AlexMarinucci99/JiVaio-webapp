@@ -97,10 +97,15 @@ class TransitTrip {
     departureTime: json['departureTime'] as String? ?? '',
     headsign: json['headsign'] as String? ?? '',
     note: json['note'] as String? ?? '',
-    stops: (json['stops'] as List<dynamic>? ?? const [])
-        .whereType<Map<String, dynamic>>()
-        .map(TransitStopTime.fromJson)
-        .toList(),
+    stops: switch (json['stops']) {
+      final List<TransitStopTime> stops => stops,
+      final List stops =>
+        stops
+            .whereType<Map<String, dynamic>>()
+            .map(TransitStopTime.fromJson)
+            .toList(),
+      _ => <TransitStopTime>[],
+    },
   );
 }
 

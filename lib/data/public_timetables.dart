@@ -44,31 +44,57 @@ class PublicTimetables {
   }
 }
 
+// Almost every stop in the bundle is a (template, time) pair. Expand it
+// directly into a stop, keeping the shared metadata until a map or trip
+// actually needs the GTFS fields. The cloud/backup format stays unchanged.
 Map<String, dynamic> unpackLine(Map<String, dynamic> row) {
   final payload = row['payload'] as Map<String, dynamic>;
-  final templates = row['templates'] as List;
+  final templates = (row['templates'] as List)
+      .cast<Map<String, dynamic>>()
+      .map(TransitStopTime.fromJson)
+      .toList(growable: false);
   for (final d in payload['directions'] as List) {
     for (final t in d['trips'] as List) {
       final stops = t['stops'] as List;
-      for (var i = 0; i < stops.length; i++) {
+      t['stops'] = List<TransitStopTime>.generate(stops.length, (i) {
         final entry = stops[i];
-        if (entry is! List) continue;
-        final base = templates[entry[0] as int] as Map<String, dynamic>;
-        final time = entry[1] as String;
-        final gtfs = base['gtfs'] as Map<String, dynamic>?;
-        stops[i] = <String, dynamic>{
-          ...base,
-          'time': time,
-          if (gtfs != null && gtfs['sequence'] == 0)
-            'gtfs': <String, dynamic>{
-              ...gtfs,
-              'sequence': i + 1,
-              'arrivalTime': '$time:00',
-              'departureTime': '$time:00',
-            },
-        };
-      }
+        if (entry is! List) {
+          return TransitStopTime.fromJson(entry as Map<String, dynamic>);
+        }
+        final base = templates[entry[0] as int];
+        return _ScheduledStop(base, entry[1] as String, i + 1);
+      }, growable: false);
     }
   }
   return payload;
+}
+
+class _ScheduledStop extends TransitStopTime {
+  _ScheduledStop(TransitStopTime base, String time, this.sequence)
+    : super(
+        stopId: base.stopId,
+        name: base.name,
+        time: time,
+        isEstimated: base.isEstimated,
+        gtfs: base.gtfs,
+      );
+
+  final int sequence;
+
+  late final Map<String, dynamic>? _expanded = _metadata();
+
+  @override
+  Map<String, dynamic>? get gtfs => _expanded;
+
+  Map<String, dynamic>? _metadata() {
+    final shared = super.gtfs;
+    if (shared == null || shared['sequence'] != 0) return shared;
+    final stamp = '$time:00';
+    return <String, dynamic>{
+      ...shared,
+      'sequence': sequence,
+      'arrivalTime': stamp,
+      'departureTime': stamp,
+    };
+  }
 }

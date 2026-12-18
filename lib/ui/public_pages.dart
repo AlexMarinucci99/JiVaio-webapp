@@ -333,10 +333,9 @@ class _LinesPageState extends State<LinesPage> {
     super.initState();
     (widget.loadSearchIndex ?? LineSearchIndex.load)().then((index) {
       if (!mounted) return;
-      setState(() {
-        _searchIndex = index;
-        _searchIndexLoading = false;
-      });
+      _searchIndex = index;
+      _searchIndexLoading = false;
+      if (_search.text.trim().isNotEmpty) setState(() {});
     });
   }
 
@@ -623,7 +622,11 @@ class _LinesPageState extends State<LinesPage> {
                       pairs.isNotEmpty)
                     SliverPadding(
                       padding: EdgeInsets.symmetric(horizontal: side),
-                      sliver: _LineGrid(pairs: pairs, store: widget.store),
+                      sliver: _LineGrid(
+                        pairs: pairs,
+                        store: widget.store,
+                        width: box.maxWidth - 2 * side,
+                      ),
                     ),
                   SliverToBoxAdapter(
                     child: Padding(
@@ -762,7 +765,12 @@ class _LineFilters extends StatelessWidget {
 }
 
 class _LineGrid extends StatefulWidget {
-  const _LineGrid({required this.pairs, required this.store});
+  const _LineGrid({
+    required this.pairs,
+    required this.store,
+    required this.width,
+  });
+  final double width;
   final List<_LineDirectionPair> pairs;
   final JivaioStore store;
 
@@ -816,52 +824,50 @@ class _LineGridState extends State<_LineGrid> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final now = currentInstant();
-    return SliverLayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.crossAxisExtent;
-        final columns = width >= 1110
-            ? 3
-            : width >= 740
-            ? 2
-            : 1;
-        Widget card(int i) => _LineCard(
-          pair: widget.pairs[i],
-          store: widget.store,
-          now: now,
-          alignButtons: columns > 1,
+    // The width comes from the viewport, so scrolling doesn't recreate
+    // the delegate or rebuild the cards that are already on screen.
+    final width = widget.width;
+    final columns = width >= 1110
+        ? 3
+        : width >= 740
+        ? 2
+        : 1;
+    Widget card(int i) => _LineCard(
+      pair: widget.pairs[i],
+      store: widget.store,
+      now: now,
+      alignButtons: columns > 1,
+    );
+    return SliverList.builder(
+      itemCount: (widget.pairs.length + columns - 1) ~/ columns,
+      itemBuilder: (context, row) {
+        final start = row * columns;
+        final content = Padding(
+          padding: EdgeInsets.only(bottom: columns == 1 ? 12 : 18),
+          child: columns == 1
+              ? card(start)
+              : IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var j = 0; j < columns; j++) ...[
+                        if (j > 0) const SizedBox(width: 18),
+                        Expanded(
+                          child: start + j < widget.pairs.length
+                              ? card(start + j)
+                              : const SizedBox.shrink(),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
         );
-        return SliverList.builder(
-          itemCount: (widget.pairs.length + columns - 1) ~/ columns,
-          itemBuilder: (context, row) {
-            final start = row * columns;
-            final content = Padding(
-              padding: EdgeInsets.only(bottom: columns == 1 ? 12 : 18),
-              child: columns == 1
-                  ? card(start)
-                  : IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (var j = 0; j < columns; j++) ...[
-                            if (j > 0) const SizedBox(width: 18),
-                            Expanded(
-                              child: start + j < widget.pairs.length
-                                  ? card(start + j)
-                                  : const SizedBox.shrink(),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-            );
-            if (columns == 1) return content;
-            return Reveal(
-              alreadyShown: _shownRows.contains(row),
-              delayMs: row < 3 ? 55 * row : 0,
-              onShown: () => _shownRows.add(row),
-              child: content,
-            );
-          },
+        if (columns == 1) return content;
+        return Reveal(
+          alreadyShown: _shownRows.contains(row),
+          delayMs: row < 3 ? 55 * row : 0,
+          onShown: () => _shownRows.add(row),
+          child: content,
         );
       },
     );

@@ -8,7 +8,7 @@ import 'i18n/app_language.dart';
 import 'data/jivaio_store.dart';
 import 'data/supabase_config.dart';
 import 'theme/jivaio_theme.dart';
-import 'ui/admin_access_page.dart';
+import 'ui/admin_access_page.dart' deferred as admin;
 import 'ui/desktop_scroll_behavior.dart';
 import 'ui/public_pages.dart';
 
@@ -18,8 +18,10 @@ Future<void> main() async {
   // pulsante nascosto: lo attiviamo subito per lettori di schermo e
   // navigazione da tastiera.
   if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
-  await SupabaseConfig.initialize();
-  final language = await AppLanguage.load();
+  final (_, language) = await (
+    SupabaseConfig.initialize(),
+    AppLanguage.load(),
+  ).wait;
   runApp(JivaioRoot(language: language));
 }
 
@@ -84,12 +86,9 @@ class _JivaioRootState extends State<JivaioRoot> {
     }
     return MaterialPageRoute<void>(
       settings: settings,
-      builder: (_) => switch (name) {
-        '/lines' => LinesPage(store: _store),
-        '/alerts' => AlertsPage(store: _store),
-        '/admin' => AdminAccessPage(store: _store),
-        _ => HomePage(store: _store),
-      },
+      builder: (_) => name == '/admin'
+          ? _AdminRoute(store: _store)
+          : HomePage(store: _store),
     );
   }
 
@@ -114,4 +113,39 @@ class _JivaioRootState extends State<JivaioRoot> {
       ),
     );
   }
+}
+
+// Keep the management UI out of the passenger's initial download.
+class _AdminRoute extends StatefulWidget {
+  const _AdminRoute({required this.store});
+  final JivaioStore store;
+
+  @override
+  State<_AdminRoute> createState() => _AdminRouteState();
+}
+
+class _AdminRouteState extends State<_AdminRoute> {
+  late Future<void> _loading = admin.loadLibrary();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<void>(
+    future: _loading,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.done &&
+          !snapshot.hasError) {
+        return admin.AdminAccessPage(store: widget.store);
+      }
+      return Scaffold(
+        body: Center(
+          child: snapshot.hasError
+              ? FilledButton(
+                  onPressed: () =>
+                      setState(() => _loading = admin.loadLibrary()),
+                  child: const TText('Riprova'),
+                )
+              : const CircularProgressIndicator(),
+        ),
+      );
+    },
+  );
 }

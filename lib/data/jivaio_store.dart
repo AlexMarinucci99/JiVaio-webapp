@@ -68,14 +68,16 @@ class JivaioStore extends ChangeNotifier {
 
   Future<void> load() async {
     try {
-      final saved = web.window.localStorage.getItem(_storageKey);
+      final savedFavorites = web.window.localStorage.getItem(_favoritesKey);
+      final saved = usesCloud && savedFavorites != null
+          ? null
+          : web.window.localStorage.getItem(_storageKey);
       dynamic decoded;
       try {
         decoded = saved == null || saved.isEmpty ? null : jsonDecode(saved);
       } catch (_) {
         decoded = null;
       }
-      final savedFavorites = web.window.localStorage.getItem(_favoritesKey);
       final favoriteData = savedFavorites == null
           ? (decoded is Map<String, dynamic> ? decoded['favorites'] : null)
           : _decodeFavorites(savedFavorites);

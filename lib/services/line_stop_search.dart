@@ -207,6 +207,39 @@ String _stopLabel(String name) {
   return _stopLabels.putIfAbsent(name, () => _normalise(name));
 }
 
+// Within one direction, equal names get the same query rank. Keep the
+// strongest example of each name, in original order for ties. A timetable
+// edit creates a new direction and releases its old index automatically.
+typedef _StopCandidate = ({
+  TransitTrip? trip,
+  int index,
+  String name,
+  int score,
+});
+final _candidates = Expando<List<_StopCandidate>>();
+
+List<_StopCandidate> _indexStops(TransitDirection direction) {
+  final best = <String, _StopCandidate>{};
+  void add(TransitTrip? trip) {
+    final stops = trip?.stops ?? direction.stops;
+    for (final (i, stop) in stops.indexed) {
+      final score =
+          (trip == null ? 0 : 4) +
+          (trip != null && i > 0 && i < stops.length - 1 ? 2 : 0) +
+          (stop.time.isNotEmpty && stop.time != '--:--' ? 1 : 0);
+      if ((best[stop.name]?.score ?? -1) >= score) continue;
+      best.remove(stop.name);
+      best[stop.name] = (trip: trip, index: i, name: stop.name, score: score);
+    }
+  }
+
+  for (final trip in direction.trips) {
+    add(trip);
+  }
+  add(null);
+  return best.values.toList(growable: false);
+}
+
 LineSearchMatch? searchLine(
   TransitLine line,
   List<TransitDirection> directions,
@@ -248,34 +281,23 @@ LineSearchMatch? searchLine(
 
   var best = 0;
   LineSearchMatch? match;
-  void visit(TransitDirection direction, TransitTrip? trip) {
-    final stops = trip?.stops ?? direction.stops;
-    for (final (i, stop) in stops.indexed) {
-      final rank = rankName(stop.name);
+  for (final direction in directions) {
+    final candidates = _candidates[direction] ??= _indexStops(direction);
+    for (final item in candidates) {
+      final rank = rankName(item.name);
       if (rank == 0) continue;
-      final intermediate = trip != null && i > 0 && i < stops.length - 1;
-      final score =
-          rank * 8 +
-          (trip == null ? 0 : 4) +
-          (intermediate ? 2 : 0) +
-          (stop.time.isNotEmpty && stop.time != '--:--' ? 1 : 0);
+      final score = rank * 8 + item.score;
       if (score <= best) continue;
       best = score;
       match = LineSearchMatch(
         LineMatchKind.stop,
-        value: stop.name,
+        value: item.name,
         direction: direction,
-        trip: trip,
-        stopIndex: i,
+        trip: item.trip,
+        stopIndex: item.index,
       );
+      if (score == 31) return match;
     }
-  }
-
-  for (final direction in directions) {
-    for (final trip in direction.trips) {
-      visit(direction, trip);
-    }
-    visit(direction, null);
   }
   if (match != null) return match;
 

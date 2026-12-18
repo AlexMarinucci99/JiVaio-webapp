@@ -29,13 +29,7 @@ class AppLanguage extends ChangeNotifier {
 
   @visibleForTesting
   AppLanguage.forTesting({bool automatic = false, NoticeTranslator? translator})
-    : this._(
-        'it',
-        const {},
-        const {},
-        automatic: automatic,
-        translator: translator,
-      );
+    : this._('it', {}, {}, automatic: automatic, translator: translator);
   final Map<String, Map<String, String>> _notices;
   String code;
   final Map<String, Map<String, String>> _translations;
@@ -53,11 +47,6 @@ class AppLanguage extends ChangeNotifier {
   }
 
   static Future<AppLanguage> load() async {
-    final maps = <String, Map<String, String>>{};
-    for (final code in languageNames.keys.where((code) => code != 'it')) {
-      final raw = await rootBundle.loadString('assets/i18n/$code.json');
-      maps[code] = Map<String, String>.from(jsonDecode(raw) as Map);
-    }
     String code = 'it';
     try {
       final preferences = await SharedPreferences.getInstance();
@@ -66,11 +55,61 @@ class AppLanguage extends ChangeNotifier {
     } catch (_) {
       // The interface still works if browser storage is unavailable.
     }
-    final rawNotices = await rootBundle.loadString('assets/i18n/notices.json');
-    final notices = (jsonDecode(rawNotices) as Map<String, dynamic>).map(
-      (key, value) => MapEntry(key, Map<String, String>.from(value as Map)),
-    );
-    return AppLanguage._(code, maps, notices, automatic: kIsWeb);
+    final language = AppLanguage._('it', {}, {}, automatic: kIsWeb);
+    if (await language._prepare(code)) language.code = code;
+    return language;
+  }
+
+  static Future<void>? _arabicFonts;
+  static Future<void> _loadArabicFonts() async {
+    final loader = FontLoader('NotoSansArabic');
+    for (final weight in ['Regular', 'Bold']) {
+      loader.addFont(
+        rootBundle.load('assets/fonts/NotoSansArabic-$weight.ttf'),
+      );
+    }
+    try {
+      await loader.load();
+    } catch (_) {
+      _arabicFonts = null;
+      rethrow;
+    }
+  }
+
+  int _selection = 0;
+  bool _catalogLoaded = false;
+
+  // Italian strings are built in. Other dictionaries are fetched once, when
+  // requested. A failed transfer must not block opening or changing language.
+  Future<bool> _prepare(String next) async {
+    if (next == 'it' || _translations.containsKey(next)) return true;
+    try {
+      final (results, _) = await (
+        Future.wait([
+          rootBundle.loadString('assets/i18n/$next.json'),
+          if (!_catalogLoaded)
+            rootBundle.loadString('assets/i18n/notices.json'),
+        ]),
+        next == 'ar' && kIsWeb
+            ? (_arabicFonts ??= _loadArabicFonts())
+            : Future<void>.value(),
+      ).wait;
+      if (results.length == 2) {
+        _notices.addAll(
+          (jsonDecode(results.last) as Map<String, dynamic>).map(
+            (key, value) =>
+                MapEntry(key, Map<String, String>.from(value as Map)),
+          ),
+        );
+        _catalogLoaded = true;
+      }
+      _translations[next] = Map<String, String>.from(
+        jsonDecode(results.first) as Map,
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   // Compile dynamic label patterns once; route lists may contain many items.
@@ -263,7 +302,14 @@ class AppLanguage extends ChangeNotifier {
   }
 
   Future<void> select(String next) async {
-    if (!languageNames.containsKey(next) || next == code) return;
+    if (!languageNames.containsKey(next)) return;
+    final selection = ++_selection;
+    if (next == code ||
+        !await _prepare(next) ||
+        _disposed ||
+        selection != _selection) {
+      return;
+    }
     code = next;
     notifyListeners();
     try {

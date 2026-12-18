@@ -103,6 +103,36 @@ void main() {
     },
   );
 
+  test(
+    'l’indice mantiene priorità, ordine a parità di punteggio e aggiornamenti',
+    () {
+      TransitStopTime stop(String name) =>
+          TransitStopTime(stopId: name, name: name, time: '08:15');
+      final d = line.directions.first.copyWith(
+        trips: [
+          TransitTrip(
+            id: 't',
+            departureTime: '08:00',
+            stops: [
+              stop('Roma Nord'),
+              stop('Roma Sud'),
+              stop('Roma Nord'),
+              stop('Fine'),
+            ],
+          ),
+        ],
+      );
+      LineSearchMatch? match(TransitDirection direction, String term) =>
+          searchLine(line, [direction], term, const LineSearchIndex.empty());
+      expect(match(d, 'Roma')!.stopIndex, 1);
+      expect(match(d, 'Roma Nord')!.stopIndex, 2);
+      expect(
+        match(d.copyWith(trips: const [], stops: const []), 'Roma'),
+        isNull,
+      );
+    },
+  );
+
   testWidgets(
     'indice verificato include dati AMA e candidati per le linee previste',
     (tester) async {
