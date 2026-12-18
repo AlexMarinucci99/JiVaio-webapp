@@ -1,4 +1,8 @@
 {
+  "Partenze": "Departures",
+  "NC · Gratis dal lunedì al sabato, a pagamento nei festivi.": "NC · Free Monday to Saturday, paid on Sundays and public holidays.",
+  "NB · Giovedì e sabato non festivi. Gratis solo per studenti con documento che attesti lo status.": "NB · Thursdays and Saturdays except public holidays. Free only with proof of student status.",
+  "Ex Caserma Rossi · Gratis nei feriali.": "Ex Caserma Rossi · Free Monday to Saturday except public holidays.",
   "Segnala un problema o un bug": "Report a problem or bug",
   "Descrivi cosa è successo. Se riguarda una corsa, indica linea, fermata e orario.": "Describe what happened. For a specific trip, include the route, stop and time.",
   "Apri email": "Open email",
