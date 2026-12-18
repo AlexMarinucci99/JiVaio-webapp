@@ -437,7 +437,7 @@ class _LinesPageState extends State<LinesPage> {
                             title: 'Elenco linee',
                             subtitle: 'Consulta le linee disponibili e apri il dettaglio completo.',
                           ),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 12),
                           PreviewNotice(store: widget.store),
                           if (_filter == null)
                             const HolidayNotice(compact: true),
@@ -466,18 +466,33 @@ class _LinesPageState extends State<LinesPage> {
                                 setState(() => _filter = value),
                           ),
                           const SizedBox(height: 8),
-                          Wrap(spacing: 6, runSpacing: 4, children: [
-                            for(final section in LineSection.values)
-                              FilterChip(
-                                visualDensity: VisualDensity.compact,
-                                labelPadding: const EdgeInsets.symmetric(horizontal: 3),
-                                label: TText(section.label, style: const TextStyle(fontSize:13)),
-                                selected: _section == section,
-                                onSelected: (yes)=>setState(()=>_section=yes?section:null),
-                              ),
-                          ]),
-                          const SizedBox(height:8),
-                          const FareKey(),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            children: [
+                              for (final section in LineSection.values)
+                                FilterChip(
+                                  visualDensity: VisualDensity.compact,
+                                  labelPadding: const EdgeInsets.symmetric(
+                                    horizontal: 3,
+                                  ),
+                                  label: TText(
+                                    section.label,
+                                    style: const TextStyle(fontSize: 13),
+                                  ),
+                                  selected: _section == section,
+                                  onSelected: (yes) => setState(
+                                    () => _section = yes ? section : null,
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          if (_section == null) const FareKey(),
+                          if (_section == LineSection.school)
+                            const TText(
+                              'Corse per le scuole. Verifica le note nei giorni di chiusura.',
+                            ),
                           const SizedBox(height: 14),
                           if (query.isNotEmpty &&
                               !_searchIndexLoading &&
@@ -498,7 +513,9 @@ class _LinesPageState extends State<LinesPage> {
                           ] else if (pairs.isEmpty) ...[
                             _EmptyState(
                               title: 'Nessuna linea trovata',
-                              subtitle: 'Prova a cambiare la ricerca.',
+                              subtitle: _section == null
+                                  ? 'Prova a cambiare la ricerca.'
+                                  : 'Prova un altro giorno o deseleziona la sezione.',
                               icon: Icons.search_off,
                             ),
                           ] else ...[
@@ -1182,7 +1199,9 @@ class _LineDetailPageState extends State<LineDetailPage>
           final arguments = ModalRoute.of(context)?.settings.arguments;
           final selection = arguments is _LineDirectionPair ? arguments : null;
           final section = selection?.section;
-          final line = source == null ? null : section?.select(source) ?? source;
+          final line = source == null
+              ? null
+              : section?.select(source) ?? source;
           if (line == null && widget.store.isLoading) {
             return Center(
               child: CircularProgressIndicator(
@@ -1209,7 +1228,7 @@ class _LineDetailPageState extends State<LineDetailPage>
               (arguments is String ? arguments : null);
           final directions = _publicDirections(line);
           final groups = _directionGroups(line, directions);
-          if (section != null) groups.removeWhere((g)=>g.schedules.isEmpty);
+          if (section != null) groups.removeWhere((g) => g.schedules.isEmpty);
           if (line.isCircular && filter == null) {
             final active = groups
                 .where(
@@ -1300,7 +1319,13 @@ class _LineDetailPageState extends State<LineDetailPage>
                                           : 'Linea ${line.code} · ${line.stopCount} fermate'),
                                 style: Theme.of(context).textTheme.bodyLarge,
                               ),
-                              if (section != null) TText(section.label, style: const TextStyle(fontWeight: FontWeight.w700)),
+                              if (section != null)
+                                TText(
+                                  section.label,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               _SelectedTripNote(
                                 schedules: [
                                   for (final day in daySchedules) day.direction,

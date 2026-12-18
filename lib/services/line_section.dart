@@ -1,10 +1,12 @@
 import '../models/transit_models.dart';
+import 'school_trips.dart';
 
 /// AMA Elenco linee and Punti di interesse (pdi_160926.pdf).
 /// A category is a view of trips, never a new line in the gestionale.
 enum LineSection {
   station('Stazione FS'),
-  university('Università');
+  university('Università'),
+  school('Scuole');
 
   const LineSection(this.label);
   final String label;
@@ -22,6 +24,7 @@ enum LineSection {
             }.contains(s.name.toLowerCase().trim()),
           ) ||
           trip.note.toLowerCase().contains('via stazione f.s.'),
+    school => servesSchool(code, trip),
     university =>
       trip.stops.any((s) => _campus(code, s.name.toLowerCase().trim())) ||
           // 2UF calls the shared stop Ospedale. The M14F outbound route
@@ -33,8 +36,9 @@ enum LineSection {
   };
 
   static bool _campus(String code, String name) {
-    if (name.contains('universit') || name == 'monteluco ingegneria')
+    if (name.contains('universit') || name == 'monteluco ingegneria') {
       return true;
+    }
     // For indirect access use both the actual stop and the AMA list for
     // that campus. Former line 19 is now a variant of line 2.
     if (name.startsWith('fontana luminosa') ||
@@ -75,6 +79,10 @@ enum LineSection {
       final directions = <TransitDirection>[];
       final stops = <String>{};
       for (final d in line.directions) {
+        if (this == school &&
+            const {'FESTIVO', 'NIGHT_THSAT'}.contains(d.serviceId)) {
+          continue;
+        }
         final trips = d.trips.where((t) => includes(line.code, t)).toList();
         if (trips.isEmpty) continue;
         final served = {

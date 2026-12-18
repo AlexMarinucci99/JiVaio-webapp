@@ -57,4 +57,26 @@ void main() {
     expect(codes(LineSection.university), isNot(contains('NB')));
     expect(codes(LineSection.university, service: 'FESTIVO'), {'2U', '14D'});
   });
+
+  test('scuole, orari ai plessi, esclusioni e assenza di festivi', () {
+    expect(
+      codes(LineSection.school),
+      containsAll(['1', 'B', '14D', '6', '9', '6S']),
+    );
+    expect(codes(LineSection.school), isNot(contains('NB')));
+    expect(codes(LineSection.school, service: 'FESTIVO'), isEmpty);
+    final m6 = LineSection.school.select(
+      lines.singleWhere((l) => l.code == '6'),
+    );
+    expect(m6.directions.first.departures, containsAll(['12:10', '14:05']));
+    for (final l in lines) {
+      for (final d in LineSection.school.select(l).directions) {
+        expect(
+          d.trips.any((t) => t.note.toLowerCase().contains('non scolastica')),
+          isFalse,
+        );
+        expect(d.departures, d.trips.map((t) => t.departureTime));
+      }
+    }
+  });
 }
