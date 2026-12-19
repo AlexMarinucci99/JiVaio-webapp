@@ -31,6 +31,23 @@
         100% { transform: translateX(200px); }
       }
     }
+    /* The installed app already has a system launch screen. Keep the
+       compact header in place until Flutter paints its first frame. */
+    @media (display-mode: standalone) and (max-width: 799px) {
+      #journey {
+        display: block;
+        inset: 0 0 auto;
+        padding: env(safe-area-inset-top, 0px) 16px 0;
+        padding-left: calc(16px + env(safe-area-inset-left, 0px));
+        background: white;
+        box-shadow: inset 0 -1px #d9e1e9;
+        font: 900 28px/64px Roboto, system-ui, sans-serif;
+        letter-spacing: -1.6px;
+      }
+      #journey > div { width: 80px; }
+      #journey svg { display: none; }
+      #bus { animation: none; }
+    }
   </style>
 </head>
 <body>
